@@ -1,4 +1,6 @@
 <?php
+declare(strict_types=1);
+
 /**
  * BaloaStructureAuditorSEO\Free\Analyzers\HTMLInspector
  *
@@ -24,13 +26,14 @@ class HTMLInspector extends BaseAnalyzer {
     /**
      * Main entry point.
      *
-     * @param string $html Raw HTML string.
-     * @param string $url  Optional URL.
-     * @param array  $context Optional context.
-     * @return array Standard module result via ScoringEngine::build_result().
+     * @param \BaloaStructureAuditorSEO\Core\DTO\AnalysisContext $context
+     * @return \BaloaStructureAuditorSEO\Core\DTO\AnalyzerResult
      */
-    public static function analyze( string $html, string $url = '', array $context = [] ): array|\BaloaStructureAuditorSEO\Core\DTO\ModuleResult {
-        $dom     = self::load_dom( $html );
+    public function analyze( \BaloaStructureAuditorSEO\Core\DTO\AnalysisContext $context ): \BaloaStructureAuditorSEO\Core\DTO\AnalyzerResult {
+        $html = $context->html;
+        $url = $context->url;
+        $context_array = $context->extra;
+        $dom     = \BaloaStructureAuditorSEO\Core\Utils\DOMUtils::load_dom( $html );
         $xpath   = new \DOMXPath( $dom );
         $details = self::build_details( $dom, $xpath );
         $checks  = CheckPresenter::apply_en( self::run_checks( $details ) );
@@ -38,56 +41,25 @@ class HTMLInspector extends BaseAnalyzer {
         return ScoringEngine::build_result( $checks, $details );
     }
 
-    // â”€â”€ Tag counters â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-
-    private static function count_tag( \DOMDocument $dom, string $tag ): int {
-        return $dom->getElementsByTagName( $tag )->length;
-    }
-
-    private static function get_texts( \DOMDocument $dom, string $tag ): array {
-        $nodes = $dom->getElementsByTagName( $tag );
-        $texts = [];
-        foreach ( $nodes as $node ) {
-            $texts[] = trim( $node->textContent );
-        }
-        return array_filter( $texts );
-    }
-
-    // â”€â”€ Build raw details â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-
     private static function build_details( \DOMDocument $dom, \DOMXPath $xpath ): array {
         $tags    = [ 'body', 'header', 'main', 'footer', 'section', 'article', 'h1', 'h2', 'h3', 'p' ];
         $details = [];
 
         foreach ( $tags as $tag ) {
-            $count = self::count_tag( $dom, $tag );
+            $count = \BaloaStructureAuditorSEO\Core\Utils\DOMUtils::count_tag( $dom, $tag );
             $details[ $tag ] = [
                 'count' => $count,
                 'texts' => in_array( $tag, [ 'h1', 'h2', 'h3' ], true )
-                    ? array_values( self::get_texts( $dom, $tag ) )
+                    ? array_values( \BaloaStructureAuditorSEO\Core\Utils\DOMUtils::get_texts( $dom, $tag ) )
                     : [],
             ];
         }
 
-        $details['heading_order'] = self::get_heading_order( $dom );
+        $details['heading_order'] = \BaloaStructureAuditorSEO\Core\Utils\DOMUtils::get_headings( $dom );
+        $details['narrative_context'] = \BaloaStructureAuditorSEO\Core\Utils\DOMUtils::get_narrative_context( $dom );
 
         return $details;
     }
-
-    private static function get_heading_order( \DOMDocument $dom ): array {
-        $xpath    = new \DOMXPath( $dom );
-        $nodes    = $xpath->query( '//*[self::h1 or self::h2 or self::h3]' );
-        $headings = [];
-        foreach ( $nodes as $node ) {
-            $headings[] = [
-                'tag'  => $node->nodeName,
-                'text' => trim( $node->textContent ),
-            ];
-        }
-        return $headings;
-    }
-
-    // â”€â”€ Checks â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     /**
      * Returns array of standard checks.
@@ -97,175 +69,114 @@ class HTMLInspector extends BaseAnalyzer {
      * @return array[]
      */
     private static function run_checks( array $d ): array {
-        $checks = [];
+        return array_merge(
+            self::check_body( $d ),
+            self::check_h1( $d ),
+            self::check_heading_hierarchy( $d ),
+            self::check_heading_order( $d ),
+            self::check_narrative_context( $d ),
+            self::check_footer( $d ),
+            self::check_main( $d ),
+            self::check_semantic_tags( $d ),
+            self::check_paragraphs( $d ),
+            self::check_article_in_section( $d )
+        );
+    }
 
-        // â”€â”€ 1. Single <body> â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-        if ( $d['body']['count'] === 1 ) {
+    private static function check_narrative_context( array $d ): array {
+        $nc = $d['narrative_context'] ?? [];
+        $checks = [];
+        if ( ! empty( $nc ) && ! ( $nc['has_intro'] ?? false ) ) {
             $checks[] = [
-                'id'       => 'single_body',
-                'severity' => 'pass',
+                'id' => 'narrative_intro_missing',
+                'severity' => 'warning',
                 'category' => 'seo',
-                'context'  => [ 'count' => 1 ],
-            ];
-        } else {
-            $checks[] = [
-                'id'             => 'single_body',
-                'severity'       => 'error',
-                'category'       => 'seo',
-                'context'        => [ 'count' => $d['body']['count'] ],
+                'message' => 'Falta introducción y encuadre inicial antes de las subsecciones',
+                'recommendation' => 'Añade 1 o 2 párrafos introductorios al inicio para dar contexto a los motores de IA.',
             ];
         }
+        return $checks;
+    }
 
-        // â”€â”€ 2. Single <h1> â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    private static function check_body( array $d ): array {
+        if ( $d['body']['count'] === 1 ) {
+            return [ [ 'id' => 'single_body', 'severity' => 'pass', 'category' => 'seo', 'context' => [ 'count' => 1 ] ] ];
+        }
+        return [ [ 'id' => 'single_body', 'severity' => 'error', 'category' => 'seo', 'context' => [ 'count' => $d['body']['count'] ] ] ];
+    }
+
+    private static function check_h1( array $d ): array {
         $h1 = $d['h1']['count'];
         if ( $h1 === 1 ) {
-            $checks[] = [
-                'id'       => 'single_h1',
-                'severity' => 'pass',
-                'category' => 'seo',
-                'context'  => [ 'count' => 1, 'value' => ( $d['h1']['texts'][0] ?? '' ) ],
-            ];
-        } elseif ( $h1 === 0 ) {
-            $checks[] = [
-                'id'             => 'single_h1',
-                'severity'       => 'error',
-                'category'       => 'seo',
-                'context'        => [ 'count' => 0 ],
-            ];
-        } else {
-            $checks[] = [
-                'id'             => 'single_h1',
-                'severity'       => 'error',
-                'category'       => 'seo',
-                'context'        => [ 'count' => $h1, 'texts' => $d['h1']['texts'] ],
-            ];
+            return [ [ 'id' => 'single_h1', 'severity' => 'pass', 'category' => 'seo', 'context' => [ 'count' => 1, 'value' => ( $d['h1']['texts'][0] ?? '' ) ] ] ];
         }
+        if ( $h1 === 0 ) {
+            return [ [ 'id' => 'single_h1', 'severity' => 'error', 'category' => 'seo', 'context' => [ 'count' => 0 ] ] ];
+        }
+        return [ [ 'id' => 'single_h1', 'severity' => 'error', 'category' => 'seo', 'context' => [ 'count' => $h1, 'texts' => $d['h1']['texts'] ] ] ];
+    }
 
-        // â”€â”€ 3. h2 exists if h3 exists â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    private static function check_heading_hierarchy( array $d ): array {
         if ( $d['h3']['count'] > 0 && $d['h2']['count'] === 0 ) {
-            $checks[] = [
-                'id'             => 'heading_hierarchy',
-                'severity'       => 'error',
-                'category'       => 'seo',
-                'context'        => [ 'h2_count' => 0, 'h3_count' => $d['h3']['count'] ],
-            ];
-        } elseif ( $d['h2']['count'] > 0 ) {
-            $checks[] = [
-                'id'       => 'heading_hierarchy',
-                'severity' => 'pass',
-                'category' => 'seo',
-                'context'  => [ 'h2_count' => $d['h2']['count'] ],
-            ];
+            return [ [ 'id' => 'heading_hierarchy', 'severity' => 'error', 'category' => 'seo', 'context' => [ 'h2_count' => 0, 'h3_count' => $d['h3']['count'] ] ] ];
         }
+        if ( $d['h2']['count'] > 0 ) {
+            return [ [ 'id' => 'heading_hierarchy', 'severity' => 'pass', 'category' => 'seo', 'context' => [ 'h2_count' => $d['h2']['count'] ] ] ];
+        }
+        return [];
+    }
 
-        // â”€â”€ 4. Heading order (no skipping levels) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    private static function check_heading_order( array $d ): array {
         if ( count( $d['heading_order'] ) === 0 ) {
-            $checks[] = [
-                'id'       => 'heading_order',
-                'severity' => 'info',
-                'category' => 'seo',
-                'message'  => 'Informativo/No aplica: Esta página no utiliza encabezados',
-                'supports_autofix' => false,
-            ];
-        } else {
-            $order_issues = self::check_heading_order( $d['heading_order'] );
-            if ( empty( $order_issues ) ) {
-                $checks[] = [
-                    'id'       => 'heading_order',
-                    'severity' => 'pass',
-                    'category' => 'seo',
-                    'message'  => 'Heading hierarchy has no skipped levels (h1 -> h2 -> h3)',
-                ];
-            } else {
-                foreach ( $order_issues as $i => $oi ) {
-                    $checks[] = [
-                        'id'             => 'heading_order_' . $i,
-                        'severity'       => 'error',
-                        'category'       => 'seo',
-                        'message'        => $oi,
-                        'recommendation' => 'Fix heading order so levels are not skipped. Structure: h1 -> h2 -> h3.',
-                    ];
-                }
-            }
+            return [ [ 'id' => 'heading_order', 'severity' => 'info', 'category' => 'seo', 'message' => 'Informativo/No aplica: Esta página no utiliza encabezados', 'supports_autofix' => false ] ];
         }
 
-        // â”€â”€ 5. <footer> present â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        $order_issues = self::detect_heading_order_issues( $d['heading_order'] );
+        if ( empty( $order_issues ) ) {
+            return [ [ 'id' => 'heading_order', 'severity' => 'pass', 'category' => 'seo', 'message' => 'Heading hierarchy has no skipped levels (h1 -> h2 -> h3)' ] ];
+        }
+
+        $checks = [];
+        foreach ( $order_issues as $i => $oi ) {
+            $checks[] = [ 'id' => 'heading_order_' . $i, 'severity' => 'error', 'category' => 'seo', 'message' => $oi, 'recommendation' => 'Fix heading order so levels are not skipped. Structure: h1 -> h2 -> h3.' ];
+        }
+        return $checks;
+    }
+
+    private static function check_footer( array $d ): array {
         if ( $d['footer']['count'] >= 1 ) {
-            $checks[] = [
-                'id'       => 'has_footer',
-                'severity' => 'pass',
-                'category' => 'seo',
-                'context'  => [ 'count' => $d['footer']['count'] ],
-            ];
-        } else {
-            $checks[] = [
-                'id'             => 'has_footer',
-                'severity'       => 'warning',
-                'category'       => 'seo',
-            ];
+            return [ [ 'id' => 'has_footer', 'severity' => 'pass', 'category' => 'seo', 'context' => [ 'count' => $d['footer']['count'] ] ] ];
         }
+        return [ [ 'id' => 'has_footer', 'severity' => 'warning', 'category' => 'seo' ] ];
+    }
 
-        // â”€â”€ 6. <main> present â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    private static function check_main( array $d ): array {
         if ( $d['main']['count'] >= 1 ) {
-            $checks[] = [
-                'id'       => 'has_main',
-                'severity' => 'pass',
-                'category' => 'seo',
-                'context'  => [ 'count' => $d['main']['count'] ],
-            ];
-        } else {
-            $checks[] = [
-                'id'             => 'has_main',
-                'severity'       => 'warning',
-                'category'       => 'geo',
-            ];
+            return [ [ 'id' => 'has_main', 'severity' => 'pass', 'category' => 'seo', 'context' => [ 'count' => $d['main']['count'] ] ] ];
         }
+        return [ [ 'id' => 'has_main', 'severity' => 'warning', 'category' => 'seo' ] ];
+    }
 
-        // â”€â”€ 7. <section> or <article> used â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    private static function check_semantic_tags( array $d ): array {
         $has_semantic = $d['section']['count'] > 0 || $d['article']['count'] > 0;
         if ( $has_semantic ) {
-            $checks[] = [
-                'id'       => 'semantic_tags',
-                'severity' => 'pass',
-                'category' => 'geo',
-                'context'  => [ 'section_count' => $d['section']['count'], 'article_count' => $d['article']['count'] ],
-            ];
-        } else {
-            $checks[] = [
-                'id'             => 'semantic_tags',
-                'severity'       => 'warning',
-                'category'       => 'geo',
-            ];
+            return [ [ 'id' => 'semantic_tags', 'severity' => 'pass', 'category' => 'seo', 'context' => [ 'section_count' => $d['section']['count'], 'article_count' => $d['article']['count'] ] ] ];
         }
+        return [ [ 'id' => 'semantic_tags', 'severity' => 'warning', 'category' => 'seo' ] ];
+    }
 
-        // â”€â”€ 8. <p> tags present â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    private static function check_paragraphs( array $d ): array {
         if ( $d['p']['count'] > 0 ) {
-            $checks[] = [
-                'id'       => 'has_paragraphs',
-                'severity' => 'pass',
-                'category' => 'seo',
-                'context'  => [ 'count' => $d['p']['count'] ],
-            ];
-        } else {
-            $checks[] = [
-                'id'             => 'has_paragraphs',
-                'severity'       => 'error',
-                'category'       => 'seo',
-                'context'        => [ 'count' => 0 ],
-            ];
+            return [ [ 'id' => 'has_paragraphs', 'severity' => 'pass', 'category' => 'seo', 'context' => [ 'count' => $d['p']['count'] ] ] ];
         }
+        return [ [ 'id' => 'has_paragraphs', 'severity' => 'error', 'category' => 'seo', 'context' => [ 'count' => 0 ] ] ];
+    }
 
-        // â”€â”€ 9. <article> inside <section> â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    private static function check_article_in_section( array $d ): array {
         if ( $d['section']['count'] > 0 && $d['article']['count'] > 0 ) {
-            $checks[] = [
-                'id'       => 'article_in_section',
-                'severity' => 'pass',
-                'category' => 'geo',
-                'context'  => [ 'section_count' => $d['section']['count'], 'article_count' => $d['article']['count'] ],
-            ];
+            return [ [ 'id' => 'article_in_section', 'severity' => 'pass', 'category' => 'geo', 'context' => [ 'section_count' => $d['section']['count'], 'article_count' => $d['article']['count'] ] ] ];
         }
-
-        return $checks;
+        return [];
     }
 
     /**
@@ -274,7 +185,7 @@ class HTMLInspector extends BaseAnalyzer {
      * @param array $headings Flat list from get_heading_order().
      * @return string[] Error messages.
      */
-    private static function check_heading_order( array $headings ): array {
+    private static function detect_heading_order_issues( array $headings ): array {
         $level_map = [ 'h1' => 1, 'h2' => 2, 'h3' => 3 ];
         $errors    = [];
         $prev      = 0;
@@ -293,5 +204,9 @@ class HTMLInspector extends BaseAnalyzer {
         }
 
         return $errors;
+    }
+
+    public function id(): string {
+        return 'html';
     }
 }

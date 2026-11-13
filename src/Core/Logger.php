@@ -1,4 +1,6 @@
 <?php
+declare(strict_types=1);
+
 /**
  * BaloaStructureAuditorSEO\Core\Logger
  * Simple logging system for debugging and monitoring.

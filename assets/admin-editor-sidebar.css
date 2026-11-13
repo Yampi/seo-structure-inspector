@@ -1,0 +1,1382 @@
+/**
+ * Baloa Structure Auditor SEO - Gutenberg Editor Sidebar
+ * Design Line Governance: DLG-EXEC (Sobriedad Corporativa & WCAG AA)
+ */
+
+/* ── CONTENEDOR PRINCIPAL ── */
+.baloa-editor-sidebar-wrap {
+  padding: 16px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+  color: #1e1e1e;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* ── GUTENBERG TOPBAR PINNED BUTTON (DLG-EXEC) ── */
+.interface-pinned-items button[aria-label*="Baloa"],
+.edit-post-header button[aria-label*="Baloa"],
+.components-button.is-pressed[aria-label*="Baloa"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 4px 10px !important;
+  height: 32px !important;
+  border-radius: 6px !important;
+  background-color: #0073aa !important;
+  color: #ffffff !important;
+  border: 1px solid #005a87 !important;
+  font-weight: 700 !important;
+  font-size: 11px !important;
+  letter-spacing: 0.3px !important;
+  width: auto !important;
+  min-width: 96px !important;
+  transition: all 0.15s ease !important;
+}
+
+.interface-pinned-items button[aria-label*="Baloa"]::after,
+.edit-post-header button[aria-label*="Baloa"]::after,
+.components-button.is-pressed[aria-label*="Baloa"]::after {
+  content: "BALOA SEO" !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  color: #ffffff !important;
+  letter-spacing: 0.5px !important;
+  margin-left: 2px !important;
+  white-space: nowrap !important;
+}
+
+.interface-pinned-items button[aria-label*="Baloa"] svg,
+.edit-post-header button[aria-label*="Baloa"] svg,
+.components-button.is-pressed[aria-label*="Baloa"] svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+  fill: none !important;
+  width: 17px !important;
+  height: 17px !important;
+}
+
+.interface-pinned-items button[aria-label*="Baloa"]:hover,
+.edit-post-header button[aria-label*="Baloa"]:hover {
+  background-color: #005a87 !important;
+  border-color: #003c5a !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* ── HEADER / INTRODUCCIÓN ── */
+.baloa-sidebar-header {
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.baloa-sidebar-header-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e1e1e;
+  margin: 0 0 4px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.baloa-sidebar-header-desc {
+  font-size: 12px;
+  color: #646970;
+  margin: 0;
+}
+
+/* ── PALABRA CLAVE OBJETIVO (SIDEBAR) ── */
+.baloa-sidebar-keyword-box {
+  background: #f8f9fa;
+  border: 1px solid #dcdcde;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+
+.baloa-sidebar-keyword-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.baloa-sidebar-keyword-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #2c3338;
+}
+
+.baloa-keyword-saved-tag {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #1e4620;
+  background: #edf7ed;
+  padding: 1px 6px;
+  border-radius: 10px;
+}
+
+.baloa-sidebar-keyword-input {
+  width: 100%;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  border: 1px solid #8c8f94;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #1e1e1e;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.baloa-sidebar-keyword-input:focus {
+  border-color: #0073aa;
+  box-shadow: 0 0 0 1px #0073aa;
+}
+
+/* ── BOTÓN DE ACCIÓN PRINCIPAL ── */
+.baloa-sidebar-action-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: #0073aa;
+  color: #ffffff !important;
+  border: 1px solid #0073aa;
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  margin-bottom: 16px;
+  text-decoration: none;
+}
+
+.baloa-sidebar-action-btn:hover {
+  background-color: #005177;
+  border-color: #005177;
+}
+
+.baloa-sidebar-action-btn:focus-visible {
+  outline: 2px solid #0073aa;
+  outline-offset: 2px;
+}
+
+.baloa-sidebar-action-btn:disabled {
+  background-color: #f0f0f1;
+  color: #a7aaad !important;
+  border-color: #dcdcde;
+  cursor: not-allowed;
+}
+
+/* ── RESUMEN DE COBERTURA ── */
+.baloa-sidebar-stats-card {
+  background: #f6f7f7;
+  border: 1px solid #dcdcde;
+  border-radius: 6px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+
+.baloa-sidebar-stats-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.baloa-sidebar-stats-title {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+  color: #50575e;
+}
+
+.baloa-sidebar-coverage-val {
+  font-size: 15px;
+  font-weight: 700;
+  color: #1e1e1e;
+}
+
+.baloa-sidebar-stats-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.baloa-stat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-weight: 500;
+}
+
+.baloa-stat-chip--backed {
+  background: #edf7ed;
+  color: #1e4620;
+  border: 1px solid #c8e6c9;
+}
+
+.baloa-stat-chip--unbacked {
+  background: #fff8e1;
+  color: #7c4a03;
+  border: 1px solid #ffe082;
+}
+
+/* ── TARJETAS DE AFIRMACIÓN (CLAIMS) ── */
+.baloa-sidebar-claims-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.baloa-claim-card {
+  background: #ffffff;
+  border: 1px solid #dcdcde;
+  border-radius: 6px;
+  padding: 12px 14px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.baloa-claim-card:hover {
+  border-color: #a7aaad;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+}
+
+.baloa-claim-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.baloa-claim-type {
+  font-size: 11px;
+  font-weight: 600;
+  color: #50575e;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.baloa-claim-status-badge {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.baloa-claim-status-badge--backed {
+  background: #edf7ed;
+  color: #1e4620;
+}
+
+.baloa-claim-status-badge--unbacked {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.baloa-claim-phrase {
+  font-size: 12px;
+  font-style: italic;
+  color: #2c3338;
+  margin: 0 0 10px 0;
+  padding-left: 8px;
+  border-left: 3px solid #dcdcde;
+  line-height: 1.45;
+}
+
+/* ── BLOQUE DE FUENTE SUGERIDA ── */
+.baloa-suggested-source-box {
+  background: #f8f9fa;
+  border: 1px solid #e2e4e7;
+  border-radius: 4px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+}
+
+.baloa-source-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.baloa-source-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1e1e1e;
+}
+
+.baloa-source-tier-pill {
+  font-size: 10px;
+  font-weight: 500;
+  background: #e9ecef;
+  color: #495057;
+  padding: 1px 6px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
+.baloa-source-anchor-wrap {
+  font-size: 11px;
+  color: #646970;
+  margin-bottom: 4px;
+}
+
+.baloa-source-anchor-val {
+  font-weight: 600;
+  color: #0073aa;
+}
+
+.baloa-source-link-out {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: #0073aa;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.baloa-source-link-out:hover {
+  text-decoration: underline;
+}
+
+/* ── BOTONES DE ACCIÓN EN CADA AFIRMACIÓN ── */
+.baloa-claim-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.baloa-claim-btn {
+  background: #ffffff;
+  color: #2c3338;
+  border: 1px solid #dcdcde;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 11px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.15s ease;
+}
+
+.baloa-claim-btn:hover {
+  background: #f0f0f1;
+  border-color: #8c8f94;
+  color: #1e1e1e;
+}
+
+.baloa-claim-btn:focus-visible {
+  outline: 2px solid #0073aa;
+  outline-offset: 1px;
+}
+
+/* ── ACCIÓN GLOBAL: INSERTAR BIBLIOGRAFÍA ── */
+.baloa-sidebar-biblio-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #ffffff;
+  color: #1e1e1e;
+  border: 1px solid #8c8f94;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  margin-top: 16px;
+  transition: all 0.15s ease;
+}
+
+.baloa-sidebar-biblio-btn:hover {
+  background: #f6f7f7;
+  border-color: #1e1e1e;
+}
+
+.baloa-sidebar-biblio-btn:focus-visible {
+  outline: 2px solid #0073aa;
+  outline-offset: 2px;
+}
+
+/* ── TABS NAVEGACIÓN (DLG-EXEC) ── */
+/* ── TABS NAVEGACIÓN (DLG-EXEC - GRID EQUITATIVO) ── */
+.baloa-tab-panel .components-tab-panel__tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid #dcdcde;
+  margin-bottom: 14px;
+  background: #f6f7f7;
+  border-radius: 6px 6px 0 0;
+  padding: 4px;
+  gap: 3px;
+}
+
+.baloa-tab-panel .components-button.components-tab-panel__tabs-item {
+  width: 100%;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 500;
+  color: #50575e;
+  padding: 7px 2px;
+  height: auto;
+  border-radius: 4px;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  box-shadow: none;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  justify-content: center;
+}
+
+.baloa-tab-panel .components-button.components-tab-panel__tabs-item:hover {
+  color: #1e1e1e;
+  background: #ffffff;
+}
+
+.baloa-tab-panel .components-button.components-tab-panel__tabs-item.is-active {
+  color: #0073aa;
+  font-weight: 700;
+  background: #ffffff;
+  border-bottom: 2px solid #0073aa;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.baloa-tab-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ── MÓDULO 1: ÁRBOL DE ENCABEZADOS (OUTLINE) ── */
+.baloa-outline-summary-card {
+  background: #f6f7f7;
+  border: 1px solid #dcdcde;
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+
+.baloa-outline-summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+}
+
+.baloa-outline-alerts {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.baloa-outline-alert-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: #fff8e5;
+  color: #8a5a00;
+  border: 1px solid #ffe8a1;
+}
+
+.baloa-outline-alert-item--ok {
+  background: #edf7ed;
+  color: #1e4620;
+  border-color: #c8e6c9;
+}
+
+.baloa-outline-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.baloa-outline-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: #ffffff;
+  border: 1px solid #e2e4e7;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: left;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.baloa-outline-item:hover {
+  background: #f0f6fc;
+  border-color: #0073aa;
+}
+
+.baloa-outline-item:focus-visible {
+  outline: 2px solid #0073aa;
+  outline-offset: 1px;
+}
+
+.baloa-outline-item--h1 { margin-left: 0; }
+.baloa-outline-item--h2 { margin-left: 10px; width: calc(100% - 10px); }
+.baloa-outline-item--h3 { margin-left: 20px; width: calc(100% - 20px); }
+.baloa-outline-item--h4 { margin-left: 30px; width: calc(100% - 30px); }
+.baloa-outline-item--h5 { margin-left: 40px; width: calc(100% - 40px); }
+.baloa-outline-item--h6 { margin-left: 50px; width: calc(100% - 50px); }
+
+.baloa-heading-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: #e9ecef;
+  color: #2c3338;
+  flex-shrink: 0;
+}
+
+.baloa-heading-badge--h1 { background: #0073aa; color: #ffffff; }
+.baloa-heading-badge--h2 { background: #2271b1; color: #ffffff; }
+.baloa-heading-badge--h3 { background: #72aee6; color: #1e1e1e; }
+
+.baloa-heading-text {
+  font-size: 12px;
+  color: #1e1e1e;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.baloa-heading-warning-pill {
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: #fff3cd;
+  color: #856404;
+  border: 1px solid #ffeeba;
+  white-space: nowrap;
+}
+
+/* ── MÓDULO 2: AUDITOR DE IMÁGENES & ALT ── */
+.baloa-media-card {
+  background: #ffffff;
+  border: 1px solid #dcdcde;
+  border-radius: 6px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+}
+
+.baloa-media-card-top {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.baloa-media-thumb-wrap {
+  width: 50px;
+  height: 50px;
+  background: #f0f0f1;
+  border-radius: 4px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid #dcdcde;
+}
+
+.baloa-media-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.baloa-media-meta {
+  flex: 1;
+  overflow: hidden;
+}
+
+.baloa-media-filename {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #1e1e1e;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-bottom: 4px;
+}
+
+.baloa-media-status-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.baloa-media-status-badge--ok {
+  background: #edf7ed;
+  color: #1e4620;
+}
+
+.baloa-media-status-badge--warn {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.baloa-media-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.baloa-media-input-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: #50575e;
+}
+
+.baloa-media-alt-input {
+  width: 100%;
+  font-size: 12px;
+  padding: 5px 8px;
+  border: 1px solid #8c8f94;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+.baloa-media-alt-input:focus {
+  border-color: #0073aa;
+  outline: 1px solid #0073aa;
+}
+
+/* ── MÓDULO 3: AEO & SNIPPETS ── */
+.baloa-aeo-templates-wrap {
+  background: #ffffff;
+  border: 1px solid #dcdcde;
+  border-radius: 6px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.baloa-aeo-templates-title {
+  margin: 0 0 4px 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1e1e1e;
+}
+
+.baloa-aeo-template-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.baloa-aeo-template-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: #f6f7f7;
+  border: 1px solid #dcdcde;
+  border-radius: 6px;
+  padding: 8px 10px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s ease;
+}
+
+.baloa-aeo-template-btn:hover {
+  background: #f0f6fc;
+  border-color: #0073aa;
+  box-shadow: 0 1px 2px rgba(0, 115, 170, 0.1);
+}
+
+.baloa-aeo-template-btn--secondary {
+  opacity: 0.92;
+  background: #fafafa;
+}
+
+.baloa-aeo-template-icon {
+  font-size: 16px;
+  line-height: 1;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.baloa-aeo-template-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.baloa-aeo-template-info strong {
+  font-size: 12px;
+  color: #1e1e1e;
+  font-weight: 600;
+}
+
+.baloa-aeo-template-info span {
+  font-size: 11px;
+  color: #646970;
+  line-height: 1.35;
+}
+
+/* ── GUÍA PEDAGÓGICA Y BADGES AEO (DLG-EXEC) ── */
+.baloa-aeo-guide-card {
+  background: #f0f6fc;
+  border: 1px solid #c8e1ff;
+  border-radius: 6px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+
+.baloa-aeo-guide-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0969da;
+  margin: 0 0 6px 0;
+}
+
+.baloa-aeo-guide-text {
+  font-size: 11.5px;
+  color: #24292f;
+  line-height: 1.45;
+  margin: 0 0 10px 0;
+}
+
+.baloa-aeo-workflow-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #ffffff;
+  padding: 8px 10px;
+  border-radius: 4px;
+  border: 1px solid #d0d7de;
+}
+
+.baloa-aeo-workflow-step {
+  font-size: 11px;
+  color: #32373c;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.baloa-aeo-step-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
+.baloa-aeo-step-badge--start {
+  background: #edf7ed;
+  color: #1e4620;
+}
+
+.baloa-aeo-step-badge--draft {
+  background: #eef5fc;
+  color: #0073aa;
+}
+
+.baloa-aeo-step-badge--end {
+  background: #fbf0f8;
+  color: #82246c;
+}
+
+.baloa-aeo-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  flex-wrap: wrap;
+}
+
+.baloa-aeo-timing-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.baloa-aeo-timing-badge--start {
+  background: #edf7ed;
+  color: #1e4620;
+}
+
+.baloa-aeo-timing-badge--draft {
+  background: #f0f6fc;
+  color: #0969da;
+}
+
+.baloa-aeo-timing-badge--end {
+  background: #fcf2fb;
+  color: #82246c;
+}
+
+.baloa-aeo-location-pill {
+  font-size: 10px;
+  font-weight: 600;
+  background: #f6f7f7;
+  color: #50575e;
+  border: 1px solid #dcdcde;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+/* ── ACCIONES MASIVAS (1 CLIC) & DESHACER (DLG-EXEC) ── */
+.baloa-bulk-actions-card {
+  background: #f8f9fa;
+  border: 1px solid #c3c4c7;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.baloa-btn-apply-all {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #0073aa;
+  color: #ffffff !important;
+  border: 1px solid #005a87;
+  border-radius: 4px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  margin-bottom: 8px;
+}
+
+.baloa-btn-apply-all:hover {
+  background: #005a87;
+  border-color: #003c5a;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.baloa-bulk-secondary-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.baloa-claim-btn--secondary {
+  background: #f0f0f1;
+  color: #2c3338 !important;
+  border: 1px solid #c3c4c7;
+}
+
+.baloa-claim-btn--secondary:hover {
+  background: #e0e0e0;
+  border-color: #8c8f94;
+}
+
+.baloa-btn-undo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: #fcf0f0;
+  color: #d63638 !important;
+  border: 1px solid #f5c6cb;
+  border-radius: 4px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.baloa-btn-undo:hover {
+  background: #f8d7da;
+  border-color: #d63638;
+}
+
+.baloa-biblio-search-btn {
+  font-weight: 600 !important;
+  letter-spacing: 0.3px;
+}
+
+.baloa-aeo-card {
+  background: #ffffff;
+  border: 1px solid #dcdcde;
+  border-radius: 6px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.baloa-aeo-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.baloa-aeo-question {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1e1e1e;
+  margin: 0;
+  line-height: 1.35;
+}
+
+.baloa-aeo-answer-box {
+  background: #f8f9fa;
+  border-left: 3px solid #0073aa;
+  padding: 6px 10px;
+  border-radius: 0 4px 4px 0;
+  font-size: 11.5px;
+  color: #2c3338;
+  line-height: 1.45;
+}
+
+.baloa-aeo-metric-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: #50575e;
+}
+
+.baloa-aeo-count-chip {
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 10px;
+  font-size: 10.5px;
+}
+
+.baloa-aeo-count-chip--optimal {
+  background: #edf7ed;
+  color: #1e4620;
+}
+
+.baloa-aeo-count-chip--warn {
+  background: #fff8e1;
+  color: #7c4a03;
+}
+
+.baloa-aeo-advice {
+  font-size: 11px;
+  color: #646970;
+  margin: 0;
+}
+
+/* ── ESTADOS VACÍOS Y FEEDBACK ── */
+/* ── BUSCADOR DE TÉRMINOS & AUTORIDAD TEMÁTICA ── */
+.baloa-term-search-wrap {
+  margin-bottom: 14px;
+}
+
+.baloa-term-search-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #50575e;
+  margin-bottom: 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.baloa-term-search-row {
+  display: flex;
+  gap: 6px;
+}
+
+.baloa-term-search-input {
+  flex: 1;
+  font-size: 12px;
+  padding: 6px 10px;
+  border: 1px solid #8c8f94;
+  border-radius: 4px;
+  outline: none;
+}
+
+.baloa-term-search-input:focus {
+  border-color: #0073aa;
+  box-shadow: 0 0 0 1px #0073aa;
+}
+
+.baloa-term-search-submit {
+  background: #0073aa;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 0 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.baloa-term-search-submit:hover {
+  background: #005177;
+}
+
+.baloa-term-search-submit:disabled {
+  background: #c3c4c7;
+  cursor: not-allowed;
+}
+
+/* ── TARJETA DE TÉRMINO & ENTIDAD ── */
+.baloa-term-card {
+  background: #ffffff;
+  border: 1px solid #dcdcde;
+  border-radius: 6px;
+  padding: 12px 14px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  margin-bottom: 10px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.baloa-term-card:hover {
+  border-color: #a7aaad;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+}
+
+.baloa-term-card--lookup {
+  border-color: #0073aa;
+  background: #fdfefe;
+}
+
+.baloa-term-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.baloa-term-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1e1e1e;
+}
+
+.baloa-term-significance {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #646970;
+  background: #f0f0f1;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.baloa-term-def-box {
+  font-size: 12px;
+  color: #2c3338;
+  line-height: 1.45;
+  margin-bottom: 8px;
+  padding: 6px 8px;
+  background: #f6f7f7;
+  border-left: 3px solid #0073aa;
+  border-radius: 0 4px 4px 0;
+  font-style: italic;
+}
+
+.baloa-term-badges-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.baloa-term-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  text-decoration: none;
+}
+
+.baloa-term-badge--internal {
+  background: #edf7ed;
+  color: #1e4620;
+  border: 1px solid #c8e6c9;
+}
+
+.baloa-term-badge--external {
+  background: #f0f6fc;
+  color: #0969da;
+  border: 1px solid #c8e1ff;
+}
+
+.baloa-term-badge:hover {
+  text-decoration: underline;
+}
+
+.baloa-term-actions-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.baloa-sidebar-empty {
+  text-align: center;
+  padding: 24px 12px;
+  color: #646970;
+  font-size: 12.5px;
+}
+
+.baloa-sidebar-toast {
+  background: #1e1e1e;
+  color: #ffffff;
+  font-size: 11.5px;
+  padding: 6px 12px;
+  border-radius: 4px;
+  margin-bottom: 12px;
+  animation: baloaFadeIn 0.2s ease;
+}
+
+@keyframes baloaFadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── SALUD ESTRUCTURAL EN VIVO (DLG-EXEC) ── */
+.baloa-health-card {
+  background: #ffffff;
+  border: 1px solid #dcdcde;
+  border-radius: 6px;
+  padding: 12px;
+  margin-bottom: 14px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.baloa-health-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.baloa-health-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1e1e1e;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.baloa-health-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 12px;
+  letter-spacing: 0.3px;
+}
+
+.baloa-health-badge--good {
+  background: #edf7ed;
+  color: #1e4620;
+  border: 1px solid #c8e6c9;
+}
+
+.baloa-health-badge--warning {
+  background: #fcf8e3;
+  color: #8a6d3b;
+  border: 1px solid #faebcc;
+}
+
+.baloa-health-badge--poor {
+  background: #fde8e8;
+  color: #9c1a1a;
+  border: 1px solid #f8b4b4;
+}
+
+.baloa-health-bar-track {
+  width: 100%;
+  height: 6px;
+  background: #f0f0f1;
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.baloa-health-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+.baloa-health-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.baloa-health-chip {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: #f6f7f7;
+  color: #50575e;
+  border: 1px solid #dcdcde;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.baloa-health-chip--ok {
+  background: #f0f9eb;
+  color: #2e6930;
+  border-color: #c2e7b0;
+}
+
+.baloa-health-chip--warn {
+  background: #fff8e5;
+  color: #8c5e00;
+  border-color: #ffe699;
+}
+
+/* ── AUTOFIXES ACTIVOS EN FRONTEND ── */
+.baloa-active-fixes-box {
+  background: #f0f6fc;
+  border: 1px solid #c8e1ff;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+
+.baloa-active-fixes-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  user-select: none;
+}
+
+.baloa-active-fixes-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #0969da;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.baloa-active-fixes-count {
+  background: #0969da;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 10px;
+}
+
+.baloa-active-fixes-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #d0e3fc;
+}
+
+.baloa-active-fix-tag {
+  font-size: 10.5px;
+  background: #ffffff;
+  color: #1f2328;
+  border: 1px solid #c8e1ff;
+  border-radius: 4px;
+  padding: 2px 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* ── ACCIÓN DIRECTA AL DASHBOARD DE 14 MÓDULOS ── */
+.baloa-sidebar-dashboard-box {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.baloa-sidebar-dashboard-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  gap: 6px;
+  padding: 8px 12px;
+  background: #2271b1;
+  color: #ffffff !important;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 5px;
+  text-decoration: none;
+  border: 1px solid #135e96;
+  box-sizing: border-box;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.baloa-sidebar-dashboard-btn:hover {
+  background: #135e96;
+  border-color: #0a4b78;
+  color: #ffffff !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.baloa-sidebar-dashboard-hint {
+  font-size: 11px;
+  color: #646970;
+  text-align: center;
+  margin: 6px 0 0 0;
+  line-height: 1.35;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .baloa-sidebar-toast,
+  .baloa-sidebar-action-btn,
+  .baloa-claim-card,
+  .baloa-term-card,
+  .baloa-claim-btn,
+  .baloa-sidebar-biblio-btn,
+  .baloa-outline-item,
+  .baloa-health-bar-fill,
+  .baloa-sidebar-dashboard-btn,
+  .baloa-tab-panel .components-button.components-tab-panel__tabs-item {
+    transition: none !important;
+    animation: none !important;
+  }
+}

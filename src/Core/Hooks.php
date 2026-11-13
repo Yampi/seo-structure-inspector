@@ -1,4 +1,6 @@
 <?php
+declare(strict_types=1);
+
 /**
  * BaloaStructureAuditorSEO\Core\Hooks
  * Centralized hooks and filters for plugin extensibility.
@@ -71,7 +73,7 @@ class Hooks {
      * Filter: Modify specific module results.
      *
      * @param array  $module_results Results from a specific module.
-     * @param string $module_name   Name of the module (e.g., 'html', 'keyword').
+     * @param string $module_name   Name of the module (e.g., 'html', 'eeat').
      * @param string $url           Page URL.
      * @return array Modified module results.
      */

@@ -1,0 +1,1170 @@
+/**
+ * Baloa Structure Auditor for SEO - Images Module Styles
+ *
+ * Implements the SaaS UI design system:
+ * - Minimalist, premium, clean layout with ample whitespace
+ * - Visual & Progress (Hero gauge, 5-metric KPI summary, healthy state confirmation)
+ * - Action First (Priority issues with direct Solucionar ahora AutoFix / Review actions)
+ * - Progressive Disclosure (Visual Gallery -> Filter / Search -> Image Detail Card -> Technical Table Drawer)
+ * - Image as Protagonist (Visual thumbnails with direct status chips)
+ * - Responsive: Desktop, Tablet, Mobile (Touch targets >= 44px)
+ *
+ * @package BaloaStructureAuditorSEO
+ */
+
+/* ─────────────────────────────────────────────────────────────
+   1. CONTENEDOR PRINCIPAL & HEADER
+   ───────────────────────────────────────────────────────────── */
+.baloa-module-images {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.baloa-images-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+}
+
+.baloa-images-header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.baloa-images-header-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.baloa-images-header-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm, 8px);
+  background: rgba(99, 102, 241, 0.12);
+  color: var(--accent-bright, #818cf8);
+}
+
+.baloa-images-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+  letter-spacing: -0.02em;
+}
+
+.baloa-images-subtitle {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted, #94a3b8);
+  line-height: 1.5;
+  max-width: 680px;
+}
+
+.baloa-images-header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.baloa-images-btn-reanalyze {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  min-height: 38px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: var(--radius-sm, 8px);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.baloa-images-btn-reanalyze .btn-icon.is-spinning {
+  animation: baloaImagesSpin 1s linear infinite;
+}
+
+@keyframes baloaImagesSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   2. ESTADOS DE CARGA, ERROR Y EMPTY STATE
+   ───────────────────────────────────────────────────────────── */
+.baloa-images-skeleton-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.baloa-images-skeleton {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.03) 25%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0.03) 75%);
+  background-size: 200% 100%;
+  animation: baloaImagesSkeleton 1.5s infinite;
+  border-radius: var(--radius, 12px);
+}
+
+.baloa-images-skeleton-hero {
+  height: 140px;
+}
+
+.baloa-images-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  height: 220px;
+}
+
+.baloa-images-skeleton-card {
+  height: 100%;
+}
+
+@keyframes baloaImagesSkeleton {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.baloa-images-error-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 24px;
+  background: rgba(239, 68, 68, 0.06);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: var(--radius, 12px);
+}
+
+.baloa-images-error-icon {
+  color: var(--red, #ef4444);
+  flex-shrink: 0;
+}
+
+.baloa-images-error-content {
+  flex: 1;
+}
+
+.baloa-images-error-title {
+  margin: 0 0 6px 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+}
+
+.baloa-images-error-desc {
+  margin: 0 0 16px 0;
+  font-size: 13px;
+  color: var(--text-muted, #94a3b8);
+}
+
+.baloa-images-error-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.baloa-images-empty-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 48px 24px;
+  background: var(--bg-card, #161b2e);
+  border: 1px dashed var(--border, rgba(255, 255, 255, 0.12));
+  border-radius: var(--radius, 14px);
+  gap: 12px;
+}
+
+.baloa-images-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted, #94a3b8);
+}
+
+.baloa-images-empty-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+}
+
+.baloa-images-empty-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted, #94a3b8);
+  max-width: 480px;
+  line-height: 1.5;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   3. HERO DE ESTADO GENERAL (GAUGE + KPIS)
+   ───────────────────────────────────────────────────────────── */
+.baloa-images-hero-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px;
+  background: var(--bg-card, #161b2e);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius, 14px);
+  box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.2));
+}
+
+.baloa-images-hero-left {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.baloa-images-gauge-wrap {
+  position: relative;
+  width: 90px;
+  height: 90px;
+  flex-shrink: 0;
+}
+
+.baloa-images-gauge-svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.baloa-images-gauge-bg {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.08);
+  stroke-width: 8;
+}
+
+.baloa-images-gauge-fill {
+  fill: none;
+  stroke: var(--accent-bright, #818cf8);
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-dasharray: 326.7;
+  transition: stroke-dashoffset 0.6s cubic-bezier(0.16, 1, 0.3, 1), stroke 0.4s ease;
+}
+
+.baloa-images-gauge-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.baloa-images-score-num {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-primary, #f8fafc);
+  line-height: 1;
+  font-family: var(--font-mono, monospace);
+}
+
+.baloa-images-score-max {
+  font-size: 11px;
+  color: var(--text-muted, #94a3b8);
+  margin-top: 2px;
+  font-weight: 500;
+}
+
+.baloa-images-hero-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.baloa-images-hero-tag-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.baloa-images-tier-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: var(--radius-xs, 4px);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.baloa-images-tier-badge.tier-good {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--green, #10b981);
+}
+
+.baloa-images-tier-badge.tier-mid {
+  background: rgba(245, 158, 11, 0.15);
+  color: var(--orange, #f59e0b);
+}
+
+.baloa-images-tier-badge.tier-bad {
+  background: rgba(239, 68, 68, 0.15);
+  color: var(--red, #ef4444);
+}
+
+.baloa-images-hero-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+}
+
+.baloa-images-hero-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted, #94a3b8);
+  line-height: 1.4;
+  max-width: 500px;
+}
+
+/* KPI Summary Pills */
+.baloa-images-hero-metrics {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.baloa-images-kpi-pill {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  min-height: 44px;
+  background: var(--bg-secondary, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius, 10px);
+  transition: all 0.2s ease;
+}
+
+.baloa-images-kpi-pill:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.baloa-images-kpi-val {
+  font-size: 18px;
+  font-weight: 800;
+  font-family: var(--font-mono, monospace);
+  line-height: 1;
+  color: var(--text-primary, #f8fafc);
+}
+
+.baloa-images-kpi-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.baloa-images-kpi-info strong {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary, #f8fafc);
+  line-height: 1.2;
+}
+
+.baloa-images-kpi-info span {
+  font-size: 11px;
+  color: var(--text-muted, #94a3b8);
+}
+
+.baloa-images-kpi-pill.kpi-crit .baloa-images-kpi-val {
+  color: var(--red, #ef4444);
+}
+
+.baloa-images-kpi-pill.kpi-warn .baloa-images-kpi-val {
+  color: var(--orange, #f59e0b);
+}
+
+.baloa-images-kpi-pill.kpi-pass .baloa-images-kpi-val {
+  color: var(--green, #10b981);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   4. SECCIÓN REQUIERE ATENCIÓN (PROBLEMAS PRIORITARIOS)
+   ───────────────────────────────────────────────────────────── */
+.baloa-images-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.baloa-images-section-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.baloa-images-section-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.baloa-images-section-title {
+  margin: 0 0 4px 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+}
+
+.baloa-images-section-desc {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted, #94a3b8);
+  line-height: 1.4;
+}
+
+.baloa-images-issues-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.baloa-images-issues-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+.baloa-images-positive-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  background: rgba(16, 185, 129, 0.06);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  border-radius: var(--radius, 12px);
+}
+
+.baloa-images-positive-icon {
+  color: var(--green, #10b981);
+  flex-shrink: 0;
+}
+
+.baloa-images-positive-text h3 {
+  margin: 0 0 4px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary, #f8fafc);
+}
+
+.baloa-images-positive-text p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted, #94a3b8);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   5. GALERÍA / INVENTARIO VISUAL (IMAGEN PROTAGONISTA)
+   ───────────────────────────────────────────────────────────── */
+.baloa-images-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.baloa-images-filter-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-card, #161b2e);
+  padding: 4px;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius, 10px);
+}
+
+.baloa-filter-pill {
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted, #94a3b8);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm, 6px);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.baloa-filter-pill:hover {
+  color: var(--text-primary, #f8fafc);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.baloa-filter-pill.active {
+  color: #fff;
+  background: var(--accent-blue, #4f8ef7);
+}
+
+.baloa-images-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 240px;
+}
+
+.baloa-images-search-wrap .search-icon {
+  position: absolute;
+  left: 12px;
+  color: var(--text-muted, #94a3b8);
+  pointer-events: none;
+}
+
+.baloa-images-search-input {
+  width: 100%;
+  padding: 7px 12px 7px 34px;
+  font-size: 12px;
+  background: var(--bg-card, #161b2e);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-sm, 8px);
+  color: var(--text-primary, #f8fafc);
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.baloa-images-search-input:focus {
+  border-color: var(--accent-bright, #818cf8);
+}
+
+/* Grid de Imágenes */
+.baloa-images-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 1200px) {
+  .baloa-images-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .baloa-images-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .baloa-images-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.baloa-img-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-card, #161b2e);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius, 12px);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.baloa-img-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+}
+
+.baloa-img-card.has-critical {
+  border-left: 3px solid var(--red, #ef4444);
+}
+
+.baloa-img-card.has-warning:not(.has-critical) {
+  border-left: 3px solid var(--orange, #f59e0b);
+}
+
+.baloa-img-thumb-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: var(--bg-secondary, rgba(255, 255, 255, 0.02));
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.baloa-img-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.baloa-img-card:hover .baloa-img-thumb {
+  transform: scale(1.04);
+}
+
+.baloa-img-format-tag {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(4px);
+  color: var(--text-primary, #f8fafc);
+  border-radius: 4px;
+  letter-spacing: 0.04em;
+}
+
+.baloa-img-status-tag {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 2px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 4px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.baloa-img-status-tag.status-pass {
+  background: rgba(16, 185, 129, 0.85);
+  color: #fff;
+}
+
+.baloa-img-status-tag.status-warn {
+  background: rgba(245, 158, 11, 0.85);
+  color: #fff;
+}
+
+.baloa-img-status-tag.status-bad {
+  background: rgba(239, 68, 68, 0.85);
+  color: #fff;
+}
+
+.baloa-img-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.baloa-img-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary, #f8fafc);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+
+.baloa-img-chips-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.baloa-img-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 500;
+  border-radius: 4px;
+  background: var(--bg-secondary, rgba(255, 255, 255, 0.05));
+  color: var(--text-muted, #94a3b8);
+}
+
+.baloa-img-chip.is-pass {
+  background: rgba(16, 185, 129, 0.1);
+  color: var(--green, #10b981);
+}
+
+.baloa-img-chip.is-crit {
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--red, #ef4444);
+}
+
+.baloa-img-chip.is-warn {
+  background: rgba(245, 158, 11, 0.1);
+  color: var(--orange, #f59e0b);
+}
+
+.baloa-images-gallery-footer {
+  display: flex;
+  justify-content: center;
+  padding-top: 8px;
+}
+
+.baloa-images-empty-search {
+  padding: 32px;
+  text-align: center;
+  color: var(--text-muted, #94a3b8);
+  font-size: 13px;
+  background: var(--bg-card, #161b2e);
+  border-radius: var(--radius, 10px);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+}
+
+/* ─────────────────────────────────────────────────────────────
+   6. FICHA DE DETALLE DE IMAGEN (MODAL / INSPECTOR)
+   ───────────────────────────────────────────────────────────── */
+.baloa-images-detail-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.baloa-images-detail-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  max-width: 680px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-lg, 0 16px 40px rgba(0, 0, 0, 0.2));
+  animation: baloaModalIn 0.2s ease-out;
+}
+
+@keyframes baloaModalIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.baloa-images-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.baloa-images-detail-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.baloa-images-detail-close-btn {
+  background: transparent;
+  border: none;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: all 0.15s ease;
+}
+
+.baloa-images-detail-close-btn:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+.baloa-images-detail-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+}
+
+.baloa-detail-preview-box {
+  width: 100%;
+  max-height: 260px;
+  background: var(--bg-surface-subtle, var(--bg-hover));
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.baloa-detail-preview-img {
+  max-width: 100%;
+  max-height: 260px;
+  object-fit: contain;
+}
+
+.baloa-detail-fields-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+@media (max-width: 600px) {
+  .baloa-detail-fields-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.baloa-detail-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--bg-surface-subtle, var(--bg-hover));
+  border: 1px solid var(--border-subtle);
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+}
+
+.baloa-detail-field.is-full {
+  grid-column: 1 / -1;
+}
+
+.baloa-detail-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.baloa-detail-val {
+  font-size: 13px;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.baloa-detail-val.is-mono {
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+.baloa-detail-val-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   7. INFORMACIÓN PRO (ESTABILIDAD CLS & SEMÁNTICA)
+   ───────────────────────────────────────────────────────────── */
+.baloa-images-pro-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 768px) {
+  .baloa-images-pro-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.baloa-images-pro-card {
+  background: var(--bg-card, #161b2e);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius, 12px);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.baloa-images-pro-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.baloa-images-pro-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+}
+
+.baloa-images-pro-desc {
+  font-size: 12px;
+  color: var(--text-muted, #94a3b8);
+  line-height: 1.4;
+  margin: 0;
+}
+
+.baloa-images-bar-track {
+  width: 100%;
+  height: 8px;
+  background: var(--bg-secondary, rgba(255, 255, 255, 0.06));
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.baloa-images-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.5s ease;
+}
+
+.baloa-images-bar-fill.bar-cls {
+  background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+}
+
+.baloa-images-bar-fill.bar-warn {
+  background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   8. DETALLES TÉCNICOS (COLLAPSIBLE DRAWER & TABLA)
+   ───────────────────────────────────────────────────────────── */
+.baloa-images-drawer {
+  background: var(--bg-card, #161b2e);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius, 12px);
+  overflow: hidden;
+}
+
+.baloa-images-drawer-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.2s ease;
+}
+
+.baloa-images-drawer-btn:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.baloa-images-drawer-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.baloa-images-drawer-icon {
+  color: var(--accent-bright, #818cf8);
+}
+
+.baloa-images-drawer-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+  display: block;
+}
+
+.baloa-images-drawer-sub {
+  font-size: 12px;
+  color: var(--text-muted, #94a3b8);
+  margin: 2px 0 0 0;
+}
+
+.baloa-images-drawer-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.baloa-images-count-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--bg-secondary, rgba(255, 255, 255, 0.06));
+  color: var(--text-muted, #94a3b8);
+  font-family: var(--font-mono, monospace);
+}
+
+.baloa-images-drawer-arrow {
+  color: var(--text-muted, #94a3b8);
+  transition: transform 0.2s ease;
+}
+
+.baloa-images-drawer-arrow.is-open {
+  transform: rotate(180deg);
+}
+
+.baloa-images-drawer-body {
+  padding: 0 20px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.baloa-images-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.06));
+  border-radius: 8px;
+}
+
+.baloa-images-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  text-align: left;
+}
+
+.baloa-images-table th {
+  padding: 10px 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  color: var(--text-muted, #94a3b8);
+  background: rgba(255, 255, 255, 0.02);
+  border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.06));
+}
+
+.baloa-images-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  color: var(--text-primary, #f8fafc);
+  vertical-align: middle;
+}
+
+.baloa-images-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   9. PÁGINA ANALIZADA (FOOTER DISCRETO)
+   ───────────────────────────────────────────────────────────── */
+.baloa-images-page-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 18px;
+  background: var(--bg-card, #161b2e);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.06));
+  border-radius: var(--radius-sm, 8px);
+}
+
+.baloa-images-page-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.baloa-images-page-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-muted, #94a3b8);
+  flex-shrink: 0;
+}
+
+.baloa-images-page-url {
+  font-size: 12px;
+  font-family: var(--font-mono, monospace);
+  color: var(--text-primary, #f8fafc);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.baloa-images-page-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-bright, #818cf8);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: background 0.2s ease;
+}
+
+.baloa-images-page-btn:hover {
+  background: rgba(129, 140, 248, 0.1);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   10. RESPONSIVE DESIGN (TABLET & MOBILE)
+   ───────────────────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .baloa-images-hero-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .baloa-images-hero-metrics {
+    width: 100%;
+  }
+
+  .baloa-images-kpi-pill {
+    flex: 1;
+    min-width: 130px;
+  }
+}
+
+@media (max-width: 768px) {
+  .baloa-images-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .baloa-images-hero-left {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .baloa-images-hero-metrics {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .baloa-images-kpi-pill {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .baloa-images-page-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}

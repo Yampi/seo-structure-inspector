@@ -1,0 +1,1460 @@
+/**
+ * Baloa Structure Auditor for SEO - Links Module Styles
+ *
+ * Follows the SaaS UI design system:
+ * - Minimalist, premium, clean layout with ample whitespace
+ * - Visual & Progress (Hero gauge, 4-metric KPI summary, proportional distribution)
+ * - Action First (Priority issues with direct Review / AutoFix buttons)
+ * - Progressive Disclosure (Sample lists -> Expand all -> Link Detail Card -> Collapsible technical table)
+ * - Responsive: Desktop, Tablet, Mobile (Touch targets >= 44px)
+ *
+ * @package BaloaStructureAuditorSEO
+ */
+
+/* ─────────────────────────────────────────────────────────────
+   1. CONTENEDOR PRINCIPAL & HEADER
+   ───────────────────────────────────────────────────────────── */
+.baloa-module-links {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.baloa-links-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+}
+
+.baloa-links-header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.baloa-links-header-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.baloa-links-header-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm, 8px);
+  background: rgba(79, 142, 247, 0.12);
+  color: var(--accent-blue, #4f8ef7);
+}
+
+.baloa-links-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+  letter-spacing: -0.02em;
+}
+
+.baloa-links-subtitle {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted, #94a3b8);
+  line-height: 1.5;
+  max-width: 680px;
+}
+
+.baloa-links-header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.baloa-links-btn-reanalyze {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  min-height: 38px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: var(--radius-sm, 8px);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.baloa-links-btn-reanalyze .btn-icon.is-spinning {
+  animation: baloaLinksSpin 1s linear infinite;
+}
+
+@keyframes baloaLinksSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   2. ESTADOS DE CARGA Y ERROR
+   ───────────────────────────────────────────────────────────── */
+.baloa-links-skeleton-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.baloa-links-skeleton {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.03) 25%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0.03) 75%);
+  background-size: 200% 100%;
+  animation: baloaLinksSkeleton 1.5s infinite;
+  border-radius: var(--radius, 12px);
+}
+
+.baloa-links-skeleton-hero {
+  height: 140px;
+}
+
+.baloa-links-skeleton-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  height: 180px;
+}
+
+.baloa-links-skeleton-card {
+  height: 100%;
+}
+
+@keyframes baloaLinksSkeleton {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.baloa-links-error-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 24px;
+  background: rgba(239, 68, 68, 0.06);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: var(--radius, 12px);
+}
+
+.baloa-links-error-icon {
+  color: var(--red, #ef4444);
+  flex-shrink: 0;
+}
+
+.baloa-links-error-content {
+  flex: 1;
+}
+
+.baloa-links-error-title {
+  margin: 0 0 6px 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+}
+
+.baloa-links-error-desc {
+  margin: 0 0 16px 0;
+  font-size: 13px;
+  color: var(--text-muted, #94a3b8);
+}
+
+.baloa-links-error-actions {
+  display: flex;
+  gap: 10px;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   3. HERO DE ESTADO GENERAL (GAUGE + KPIS)
+   ───────────────────────────────────────────────────────────── */
+.baloa-links-hero-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px;
+  background: var(--bg-card, #161b2e);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius, 14px);
+  box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.2));
+}
+
+.baloa-links-hero-left {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.baloa-links-gauge-wrap {
+  position: relative;
+  width: 90px;
+  height: 90px;
+  flex-shrink: 0;
+}
+
+.baloa-links-gauge-svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.baloa-links-gauge-bg {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.08);
+  stroke-width: 8;
+}
+
+.baloa-links-gauge-fill {
+  fill: none;
+  stroke: var(--accent-blue, #4f8ef7);
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-dasharray: 326.7;
+  transition: stroke-dashoffset 0.6s cubic-bezier(0.16, 1, 0.3, 1), stroke 0.4s ease;
+}
+
+.baloa-links-gauge-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.baloa-links-score-num {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-primary, #f8fafc);
+  line-height: 1;
+  font-family: var(--font-mono, monospace);
+}
+
+.baloa-links-score-max {
+  font-size: 11px;
+  color: var(--text-muted, #94a3b8);
+  margin-top: 2px;
+  font-weight: 500;
+}
+
+.baloa-links-hero-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.baloa-links-hero-tag-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.baloa-links-tier-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: var(--radius-xs, 4px);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.baloa-links-tier-badge.tier-good {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--green, #10b981);
+}
+
+.baloa-links-tier-badge.tier-mid {
+  background: rgba(245, 158, 11, 0.15);
+  color: var(--orange, #f59e0b);
+}
+
+.baloa-links-tier-badge.tier-bad {
+  background: rgba(239, 68, 68, 0.15);
+  color: var(--red, #ef4444);
+}
+
+.baloa-links-hero-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+}
+
+.baloa-links-hero-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted, #94a3b8);
+  line-height: 1.4;
+  max-width: 500px;
+}
+
+/* Síntesis KPI Bar */
+.baloa-links-hero-metrics {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.baloa-links-kpi-pill {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  min-height: 44px;
+  background: var(--bg-secondary, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius, 10px);
+  transition: all 0.2s ease;
+}
+
+.baloa-links-kpi-pill:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.baloa-links-kpi-val {
+  font-size: 20px;
+  font-weight: 800;
+  font-family: var(--font-mono, monospace);
+  line-height: 1;
+  color: var(--text-primary, #f8fafc);
+}
+
+.baloa-links-kpi-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.baloa-links-kpi-info strong {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary, #f8fafc);
+  line-height: 1.2;
+}
+
+.baloa-links-kpi-info span {
+  font-size: 11px;
+  color: var(--text-muted, #94a3b8);
+}
+
+.baloa-links-kpi-pill.kpi-crit .baloa-links-kpi-val {
+  color: var(--red, #ef4444);
+}
+
+.baloa-links-kpi-pill.kpi-warn .baloa-links-kpi-val {
+  color: var(--orange, #f59e0b);
+}
+
+.baloa-links-kpi-pill.kpi-pass .baloa-links-kpi-val {
+  color: var(--green, #10b981);
+}
+
+.baloa-links-kpi-pill.kpi-crit.is-zero .baloa-links-kpi-val,
+.baloa-links-kpi-pill.kpi-warn.is-zero .baloa-links-kpi-val {
+  color: var(--text-muted, #94a3b8);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   4. SECCIÓN REQUIERE ATENCIÓN (PROBLEMAS PRIORITARIOS)
+   ───────────────────────────────────────────────────────────── */
+.baloa-links-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.baloa-links-section-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.baloa-links-section-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.baloa-links-section-title {
+  margin: 0 0 4px 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+}
+
+.baloa-links-section-desc {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted, #94a3b8);
+  line-height: 1.4;
+}
+
+.baloa-links-issues-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.baloa-prob-row {
+  background: var(--bg-card, #161b2e);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius, 10px);
+  transition: all 0.2s ease;
+  overflow: hidden;
+}
+
+.baloa-prob-row:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.baloa-prob-row.sev-critical {
+  border-left: 3px solid var(--red, #ef4444);
+}
+
+.baloa-prob-row.sev-warning {
+  border-left: 3px solid var(--orange, #f59e0b);
+}
+
+.baloa-prob-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  cursor: pointer;
+}
+
+.baloa-prob-icon-col {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.baloa-prob-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+
+.baloa-prob-icon.sev-critical {
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--red, #ef4444);
+}
+
+.baloa-prob-icon.sev-warning {
+  background: rgba(245, 158, 11, 0.12);
+  color: var(--orange, #f59e0b);
+}
+
+.baloa-prob-info-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.baloa-prob-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.baloa-prob-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary, #f8fafc);
+}
+
+.baloa-prob-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.baloa-prob-badge.sev-critical {
+  background: rgba(239, 68, 68, 0.15);
+  color: var(--red, #ef4444);
+}
+
+.baloa-prob-badge.sev-warning {
+  background: rgba(245, 158, 11, 0.15);
+  color: var(--orange, #f59e0b);
+}
+
+.baloa-prob-meta-row {
+  font-size: 12px;
+  color: var(--text-muted, #94a3b8);
+  line-height: 1.4;
+}
+
+.baloa-prob-action-col {
+  flex-shrink: 0;
+}
+
+.baloa-btn-action-dominant {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  min-height: 36px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+  border: none;
+  border-radius: var(--radius-sm, 6px);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 3px rgba(79, 70, 229, 0.3);
+}
+
+.baloa-btn-action-dominant:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(79, 70, 229, 0.4);
+}
+
+.baloa-btn-action-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  min-height: 36px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary, #f8fafc);
+  background: var(--bg-secondary, rgba(255, 255, 255, 0.05));
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
+  border-radius: var(--radius-sm, 6px);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.baloa-btn-action-secondary:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.baloa-links-issues-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+.baloa-links-positive-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  background: rgba(16, 185, 129, 0.06);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  border-radius: var(--radius, 12px);
+}
+
+.baloa-links-positive-icon {
+  color: var(--green, #10b981);
+  flex-shrink: 0;
+}
+
+.baloa-links-positive-text h3 {
+  margin: 0 0 4px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary, #f8fafc);
+}
+
+.baloa-links-positive-text p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted, #94a3b8);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   5. SECCIÓN ENLACES ROTOS Y REDIRECCIONES (PROTAGONISTA)
+   ───────────────────────────────────────────────────────────── */
+.baloa-links-broken-card {
+  background: var(--bg-card, #161b2e);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  border-radius: var(--radius, 12px);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.baloa-links-broken-card.is-redirect-only {
+  border-color: rgba(245, 158, 11, 0.25);
+}
+
+.baloa-links-broken-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.baloa-links-broken-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.baloa-links-broken-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+}
+
+.baloa-links-broken-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-family: var(--font-mono, monospace);
+}
+
+.baloa-links-broken-badge.badge-crit {
+  background: rgba(239, 68, 68, 0.15);
+  color: var(--red, #ef4444);
+}
+
+.baloa-links-broken-badge.badge-warn {
+  background: rgba(245, 158, 11, 0.15);
+  color: var(--orange, #f59e0b);
+}
+
+.baloa-links-broken-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.baloa-broken-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 16px;
+  background: var(--bg-secondary, rgba(255, 255, 255, 0.02));
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.06));
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+.baloa-broken-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.baloa-broken-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.baloa-broken-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: var(--font-mono, monospace);
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.baloa-broken-status-badge.status-bad {
+  background: rgba(239, 68, 68, 0.15);
+  color: var(--red, #ef4444);
+}
+
+.baloa-broken-status-badge.status-warn {
+  background: rgba(245, 158, 11, 0.15);
+  color: var(--orange, #f59e0b);
+}
+
+.baloa-broken-status-badge.status-pass {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--green, #10b981);
+}
+
+.baloa-broken-url-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.baloa-broken-url {
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  color: var(--text-primary, #f8fafc);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+}
+
+.baloa-broken-sub {
+  font-size: 11px;
+  color: var(--text-muted, #94a3b8);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   6. ESTRUCTURA & DISTRIBUCIÓN VISUAL DE ENLACES
+   ───────────────────────────────────────────────────────────── */
+.baloa-links-dist-card {
+  background: var(--bg-card, #161b2e);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius, 12px);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.baloa-links-dist-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.baloa-links-dist-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.baloa-links-dist-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.baloa-links-dist-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted, #94a3b8);
+}
+
+.baloa-links-dist-count {
+  font-size: 20px;
+  font-weight: 800;
+  font-family: var(--font-mono, monospace);
+  color: var(--text-primary, #f8fafc);
+}
+
+.baloa-links-bar-track {
+  width: 100%;
+  height: 8px;
+  background: var(--bg-secondary, rgba(255, 255, 255, 0.06));
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.baloa-links-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.5s ease;
+}
+
+.baloa-links-bar-fill.bar-internal {
+  background: linear-gradient(90deg, #4f8ef7 0%, #3b82f6 100%);
+}
+
+.baloa-links-bar-fill.bar-external {
+  background: linear-gradient(90deg, #9b72e8 0%, #8b5cf6 100%);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   7. LISTAS DE ENLACES INTERNOS Y EXTERNOS (PROGRESSIVE DISCLOSURE)
+   ───────────────────────────────────────────────────────────── */
+.baloa-links-columns-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.baloa-links-box {
+  background: var(--bg-card, #161b2e);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius, 12px);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.baloa-links-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.04));
+}
+
+.baloa-links-box-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.baloa-links-box-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+}
+
+.baloa-links-count-chip {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  background: var(--bg-secondary, rgba(255, 255, 255, 0.06));
+  color: var(--text-muted, #94a3b8);
+  border-radius: 999px;
+}
+
+.baloa-links-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.baloa-link-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--bg-secondary, rgba(255, 255, 255, 0.02));
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.04));
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.baloa-link-row:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
+  transform: translateX(2px);
+}
+
+.baloa-link-row-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.baloa-link-text {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary, #f8fafc);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.baloa-link-text.is-empty {
+  font-style: italic;
+  color: var(--orange, #f59e0b);
+}
+
+.baloa-link-url {
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  color: var(--text-muted, #94a3b8);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+}
+
+.baloa-link-row-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.baloa-link-pill {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-muted, #94a3b8);
+}
+
+.baloa-links-box-footer {
+  display: flex;
+  justify-content: center;
+  padding-top: 4px;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   8. SECCIÓN CANONICAL
+   ───────────────────────────────────────────────────────────── */
+.baloa-links-canonical-card {
+  background: var(--bg-card, #161b2e);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius, 12px);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.baloa-links-canonical-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.baloa-links-canonical-label-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.baloa-links-canonical-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+}
+
+.baloa-canonical-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 6px;
+}
+
+.baloa-canonical-status-badge.status-good {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--green, #10b981);
+}
+
+.baloa-canonical-status-badge.status-warn {
+  background: rgba(245, 158, 11, 0.15);
+  color: var(--orange, #f59e0b);
+}
+
+.baloa-canonical-status-badge.status-bad {
+  background: rgba(239, 68, 68, 0.15);
+  color: var(--red, #ef4444);
+}
+
+.baloa-links-canonical-url-box {
+  padding: 12px 14px;
+  background: var(--bg-secondary, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.06));
+  border-radius: 8px;
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  color: var(--accent-blue, #4f8ef7);
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+.baloa-links-canonical-url-box.is-missing {
+  color: var(--red, #ef4444);
+  font-style: italic;
+}
+
+.baloa-links-canonical-desc {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted, #94a3b8);
+  line-height: 1.4;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   9. FICHA DE DETALLE DE ENLACE (MODAL / INSPECTOR)
+   ───────────────────────────────────────────────────────────── */
+.baloa-links-detail-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100050;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.baloa-links-detail-card {
+  width: 100%;
+  max-width: 520px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg, 0 20px 40px rgba(0, 0, 0, 0.2));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: baloaLinksFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes baloaLinksFadeIn {
+  from { opacity: 0; transform: scale(0.96) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.baloa-links-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.baloa-links-detail-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.baloa-links-detail-close-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 20px;
+  cursor: pointer;
+  padding: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: all 0.15s ease;
+}
+
+.baloa-links-detail-close-btn:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+.baloa-links-detail-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.baloa-detail-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.baloa-detail-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.baloa-detail-val {
+  font-size: 13px;
+  color: var(--text-primary);
+  background: var(--bg-surface-subtle, var(--bg-hover));
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+}
+
+.baloa-detail-val.is-mono {
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   10. PRO INSIGHTS (OPORTUNIDADES DE OPTIMIZACIÓN)
+   ───────────────────────────────────────────────────────────── */
+.baloa-links-pro-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.baloa-links-pro-card {
+  background: var(--bg-card, #161b2e);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius, 12px);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.baloa-links-pro-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.baloa-links-pro-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+}
+
+.baloa-links-chips-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.baloa-links-chip-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  font-size: 11px;
+  background: rgba(99, 102, 241, 0.12);
+  color: var(--accent-bright, #818cf8);
+  border-radius: 4px;
+  border: 1px solid rgba(99, 102, 241, 0.2);
+}
+
+.baloa-links-chip-count {
+  font-family: var(--font-mono, monospace);
+  font-weight: 700;
+  font-size: 10px;
+  opacity: 0.8;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   11. DETALLES TÉCNICOS (COLLAPSIBLE DRAWER)
+   ───────────────────────────────────────────────────────────── */
+.baloa-links-drawer {
+  background: var(--bg-card, #161b2e);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius, 12px);
+  overflow: hidden;
+}
+
+.baloa-links-drawer-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.2s ease;
+}
+
+.baloa-links-drawer-btn:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.baloa-links-drawer-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.baloa-links-drawer-icon {
+  color: var(--accent-blue, #4f8ef7);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.baloa-links-drawer-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+  display: block;
+}
+
+.baloa-links-drawer-sub {
+  margin: 2px 0 0 0;
+  font-size: 12px;
+  color: var(--text-muted, #94a3b8);
+}
+
+.baloa-links-drawer-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.baloa-links-count-pill {
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--font-mono, monospace);
+  padding: 3px 8px;
+  background: var(--bg-secondary, rgba(255, 255, 255, 0.05));
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  border-radius: 999px;
+  color: var(--text-muted, #94a3b8);
+}
+
+.baloa-links-drawer-arrow {
+  color: var(--text-muted, #94a3b8);
+  transition: transform 0.25s ease;
+}
+
+.baloa-links-drawer-arrow.is-open {
+  transform: rotate(180deg);
+}
+
+.baloa-links-drawer-body {
+  padding: 20px;
+  border-top: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.baloa-links-filter-pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.baloa-filter-pill {
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--bg-secondary, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  border-radius: 999px;
+  color: var(--text-muted, #94a3b8);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.baloa-filter-pill:hover {
+  color: var(--text-primary, #f8fafc);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.baloa-filter-pill.active {
+  background: rgba(79, 142, 247, 0.15);
+  border-color: rgba(79, 142, 247, 0.3);
+  color: var(--accent-blue, #4f8ef7);
+  font-weight: 600;
+}
+
+.baloa-links-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  border-radius: 8px;
+}
+
+.baloa-links-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  text-align: left;
+}
+
+.baloa-links-table th {
+  padding: 10px 14px;
+  background: var(--bg-secondary, rgba(255, 255, 255, 0.03));
+  border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  font-weight: 600;
+  color: var(--text-muted, #94a3b8);
+}
+
+.baloa-links-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.04));
+  color: var(--text-primary, #f8fafc);
+}
+
+.baloa-links-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.baloa-links-mobile-cards {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.baloa-links-mob-item {
+  padding: 12px;
+  background: var(--bg-secondary, rgba(255, 255, 255, 0.02));
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.06));
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   12. FOOTER DISCRETO
+   ───────────────────────────────────────────────────────────── */
+.baloa-links-page-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 18px;
+  background: var(--bg-card, #161b2e);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius, 10px);
+}
+
+.baloa-links-page-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.baloa-links-page-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted, #94a3b8);
+}
+
+.baloa-links-page-url {
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  color: var(--text-primary, #f8fafc);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+}
+
+.baloa-links-page-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--bg-secondary, rgba(255, 255, 255, 0.05));
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
+  border-radius: 6px;
+  color: var(--text-primary, #f8fafc);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.baloa-links-page-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   13. RESPONSIVE BREAKPOINTS
+   ───────────────────────────────────────────────────────────── */
+@media (max-width: 992px) {
+  .baloa-links-hero-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .baloa-links-hero-metrics {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .baloa-links-columns-grid,
+  .baloa-links-pro-grid,
+  .baloa-links-dist-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .baloa-links-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .baloa-links-hero-left {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .baloa-links-hero-metrics {
+    width: 100%;
+  }
+
+  .baloa-links-kpi-pill {
+    flex: 1;
+    min-width: 100%;
+    min-height: 44px;
+  }
+
+  .baloa-prob-main {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .baloa-prob-action-col {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .baloa-broken-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .baloa-links-table-wrap {
+    display: none;
+  }
+
+  .baloa-links-mobile-cards {
+    display: flex;
+  }
+
+  .baloa-links-page-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

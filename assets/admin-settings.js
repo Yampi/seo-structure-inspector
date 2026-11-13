@@ -1,5 +1,6 @@
 jQuery(document).ready(function($) {
-    var sections = ['license', 'api', 'analysis', 'ui'];
+    var isPremium = window.BALOA && window.BALOA.is_premium;
+    var sections = isPremium ? ['license', 'api', 'analysis', 'ui'] : ['api', 'analysis', 'ui'];
     var form = $('.baloa-settings-form');
     
     // Obtener los elementos hijos del formulario (excepto inputs ocultos de settings_fields y el submit)
@@ -25,7 +26,11 @@ jQuery(document).ready(function($) {
     
     // Inicializar el estado de visibilidad
     $('.baloa-tab-content').hide();
-    $('#tab-baloa-settings-license').show();
+    if (isPremium) {
+        $('#tab-baloa-settings-license').show();
+    } else {
+        $('#tab-baloa-settings-api').show();
+    }
     
     // Manejador del click de pestañas
     $('.baloa-tab-btn').on('click', function(e) {

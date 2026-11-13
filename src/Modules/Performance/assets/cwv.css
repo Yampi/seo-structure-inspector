@@ -1,0 +1,878 @@
+/**
+ * Baloa Structure Auditor for SEO - Performance & CWV Module Styles
+ *
+ * Follows the SaaS UI design system:
+ * - Minimalist layout with clear visual hierarchy
+ * - Visual & Progress (Hero gauge, 5 Core Web Vitals metric cards)
+ * - Action First (Priority issues with direct Review action)
+ * - Progressive Disclosure (Lighthouse pills, Opportunities, Technical details drawer)
+ *
+ * @package BaloaStructureAuditorSEO
+ */
+
+/* ─────────────────────────────────────────────────────────────
+   1. CONTENEDOR PRINCIPAL & CONTEXT BAR
+   ───────────────────────────────────────────────────────────── */
+.baloa-module-cwv {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.baloa-cwv-context-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: var(--bg-card, #161b2e);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-sm, 8px);
+  gap: 12px;
+}
+
+.baloa-cwv-context-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.baloa-cwv-context-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+  color: var(--text-muted, #94a3b8);
+}
+
+.baloa-cwv-context-badge-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.baloa-cwv-context-type {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  background: rgba(99, 102, 241, 0.15);
+  color: var(--accent-bright, #818cf8);
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+
+.baloa-cwv-context-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary, #f8fafc);
+}
+
+.baloa-cwv-context-url {
+  font-size: 12px;
+  color: var(--text-muted, #94a3b8);
+}
+
+.baloa-cwv-strategy-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  background: var(--bg-secondary, #111626);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  border-radius: 20px;
+  color: var(--text-secondary, #cbd5e1);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   2. ESTADOS DE CARGA Y SKELETON
+   ───────────────────────────────────────────────────────────── */
+.baloa-cwv-skeleton-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.baloa-cwv-skeleton {
+  background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.07) 50%, rgba(255,255,255,0.03) 75%);
+  background-size: 200% 100%;
+  animation: baloaShimmer 1.5s infinite;
+  border-radius: var(--radius, 12px);
+}
+
+.baloa-cwv-skeleton-hero { height: 160px; }
+.baloa-cwv-skeleton-metrics { height: 140px; }
+.baloa-cwv-skeleton-issues { height: 200px; }
+
+@keyframes baloaShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.baloa-cwv-error-card,
+.baloa-cwv-empty-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 48px 24px;
+  background: var(--bg-card, #161b2e);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius, 12px);
+  gap: 16px;
+}
+
+.baloa-cwv-error-icon,
+.baloa-cwv-empty-icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(99, 102, 241, 0.1);
+  color: var(--accent-bright, #818cf8);
+}
+
+.baloa-cwv-error-icon {
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--red, #ef4444);
+}
+
+.baloa-cwv-empty-title,
+.baloa-cwv-error-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+}
+
+.baloa-cwv-empty-desc,
+.baloa-cwv-error-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary, #cbd5e1);
+  max-width: 540px;
+  line-height: 1.5;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   3. HERO DE ESTADO GENERAL
+   ───────────────────────────────────────────────────────────── */
+.baloa-cwv-main-view {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.baloa-cwv-hero-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.baloa-cwv-hero-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-card, #161b2e);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius, 12px);
+  padding: 24px 32px;
+  gap: 28px;
+  box-shadow: var(--shadow-sm, 0 2px 8px rgba(0,0,0,0.15));
+}
+
+.baloa-cwv-hero-left {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  flex: 1;
+}
+
+.baloa-cwv-hero-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.baloa-cwv-hero-tag-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.baloa-cwv-strategy-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: rgba(245, 158, 11, 0.12);
+  color: var(--orange, #f59e0b);
+}
+
+.baloa-cwv-hero-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-primary, #f8fafc);
+  letter-spacing: -0.02em;
+}
+
+.baloa-cwv-hero-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary, #cbd5e1);
+  line-height: 1.5;
+  max-width: 580px;
+}
+
+.baloa-cwv-hero-metrics {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 200px;
+}
+
+.baloa-cwv-kpi-pill {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--bg-secondary, #111626);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.06));
+  border-radius: var(--radius-sm, 8px);
+}
+
+.baloa-cwv-kpi-val {
+  font-size: 20px;
+  font-weight: 800;
+  font-family: var(--font-mono, monospace);
+  min-width: 28px;
+  text-align: center;
+}
+
+.baloa-cwv-kpi-pill.kpi-crit .baloa-cwv-kpi-val { color: var(--red, #ef4444); }
+.baloa-cwv-kpi-pill.kpi-warn .baloa-cwv-kpi-val { color: var(--orange, #f59e0b); }
+.baloa-cwv-kpi-pill.kpi-pass .baloa-cwv-kpi-val { color: var(--green, #10b981); }
+
+.baloa-cwv-kpi-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.baloa-cwv-kpi-info strong {
+  font-size: 12px;
+  color: var(--text-primary, #f8fafc);
+}
+
+.baloa-cwv-kpi-info span {
+  font-size: 11px;
+  color: var(--text-muted, #94a3b8);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   4. GRID DE MÉTRICAS CORE WEB VITALS (5 CARDS)
+   ───────────────────────────────────────────────────────────── */
+.baloa-cwv-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.baloa-cwv-section-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.baloa-cwv-section-title {
+  margin: 0 0 4px 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+}
+
+.baloa-cwv-section-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted, #94a3b8);
+}
+
+.baloa-cwv-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+.baloa-cwv-metric-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-card, #131D31);
+  border: 1px solid var(--border, rgba(59, 130, 246, 0.15));
+  border-radius: var(--radius-sm, 10px);
+  padding: 14px 12px;
+  gap: 10px;
+  box-shadow: var(--shadow-sm, 0 1px 3px rgba(0,0,0,0.12));
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.baloa-cwv-metric-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(59, 130, 246, 0.35);
+  box-shadow: var(--shadow-md, 0 4px 14px rgba(0,0,0,0.18));
+}
+
+.baloa-cwv-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.baloa-cwv-badge-code {
+  font-size: 11px;
+  font-weight: 800;
+  font-family: var(--font-mono, monospace);
+  color: var(--accent-bright, #3b82f6);
+  padding: 2px 6px;
+  background: rgba(59, 130, 246, 0.08);
+  border: 1px solid rgba(59, 130, 246, 0.18);
+  border-radius: 6px;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+.baloa-cwv-status-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.baloa-cwv-status-badge .status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.baloa-cwv-status-badge.badge-good {
+  background: rgba(34, 197, 94, 0.12);
+  color: var(--green, #10b981);
+  border: 1px solid rgba(34, 197, 94, 0.25);
+}
+
+.baloa-cwv-status-badge.badge-needs-improvement {
+  background: rgba(245, 158, 11, 0.12);
+  color: var(--orange, #f59e0b);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+}
+
+.baloa-cwv-status-badge.badge-poor {
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--red, #ef4444);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+}
+
+.baloa-cwv-status-badge.badge-pending {
+  background: rgba(148, 163, 184, 0.12);
+  color: var(--text-muted, #94a3b8);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.baloa-cwv-metric-val-wrap {
+  margin: 2px 0 0 0;
+  display: flex;
+  align-items: baseline;
+}
+
+.baloa-cwv-metric-num {
+  font-size: 24px;
+  font-weight: 800;
+  font-family: var(--font-mono, monospace);
+  color: var(--text-primary, #f8fafc);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.baloa-cwv-metric-num.color-good {
+  color: var(--green, #10b981);
+}
+
+.baloa-cwv-metric-num.color-needs-improvement {
+  color: var(--orange, #f59e0b);
+}
+
+.baloa-cwv-metric-num.color-poor {
+  color: var(--red, #ef4444);
+}
+
+.baloa-cwv-metric-num.color-pending {
+  color: var(--text-muted, #94a3b8);
+}
+
+/* Micro-Gauge (3 Zonas de Rendimiento) */
+.baloa-cwv-gauge {
+  margin: 2px 0 4px 0;
+}
+
+.baloa-cwv-gauge-track {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.08);
+  display: flex;
+  gap: 3px;
+  position: relative;
+  overflow: visible;
+}
+
+.baloa-cwv-gauge-track .gauge-seg {
+  flex: 1;
+  height: 100%;
+  border-radius: 2px;
+  opacity: 0.35;
+  transition: opacity 0.2s ease;
+}
+
+.baloa-cwv-gauge-track .gauge-seg.seg-good {
+  background: var(--green, #10b981);
+}
+
+.baloa-cwv-gauge-track .gauge-seg.seg-moderate {
+  background: var(--orange, #f59e0b);
+}
+
+.baloa-cwv-gauge-track .gauge-seg.seg-poor {
+  background: var(--red, #ef4444);
+}
+
+.status-good .baloa-cwv-gauge-track .gauge-seg.seg-good {
+  opacity: 0.95;
+}
+
+.status-needs-improvement .baloa-cwv-gauge-track .gauge-seg.seg-moderate {
+  opacity: 0.95;
+}
+
+.status-poor .baloa-cwv-gauge-track .gauge-seg.seg-poor {
+  opacity: 0.95;
+}
+
+.baloa-cwv-gauge-track .gauge-needle {
+  position: absolute;
+  top: -3px;
+  width: 4px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--text-primary, #ffffff);
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(0, 0, 0, 0.15);
+  transform: translateX(-50%);
+  transition: left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 2;
+}
+
+[data-theme="light"] .baloa-cwv-gauge-track .gauge-needle {
+  background: #0f172a;
+  box-shadow: 0 0 3px rgba(0, 0, 0, 0.25);
+}
+
+.baloa-cwv-metric-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+}
+
+.baloa-cwv-metric-title {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+  line-height: 1.25;
+}
+
+.baloa-cwv-metric-desc {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-secondary, #94a3b8);
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.baloa-cwv-metric-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.06));
+  font-size: 11px;
+  color: var(--text-muted, #64748b);
+  margin-top: auto;
+}
+
+.baloa-cwv-target-label {
+  color: var(--text-muted, #64748b);
+  font-weight: 500;
+}
+
+.baloa-cwv-target-val {
+  color: var(--text-secondary, #cbd5e1);
+  font-family: var(--font-mono, monospace);
+  font-weight: 700;
+  font-size: 11px;
+  background: rgba(59, 130, 246, 0.06);
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.06));
+}
+
+[data-theme="light"] .baloa-cwv-target-val {
+  color: var(--text-secondary, #475569);
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   5. LIGHTHOUSE CATEGORIES
+   ───────────────────────────────────────────────────────────── */
+.baloa-cwv-categories-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.baloa-cwv-cat-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-card, #161b2e);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-sm, 8px);
+  padding: 14px 18px;
+}
+
+.baloa-cwv-cat-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.baloa-cwv-cat-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+}
+
+.baloa-cwv-cat-status {
+  font-size: 11px;
+}
+
+.baloa-cwv-cat-status.status-good { color: var(--green, #10b981); }
+.baloa-cwv-cat-status.status-warn { color: var(--orange, #f59e0b); }
+.baloa-cwv-cat-status.status-bad { color: var(--red, #ef4444); }
+
+.baloa-cwv-cat-score {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.baloa-cwv-cat-score .cat-num {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.baloa-cwv-cat-score .cat-num.color-good { color: var(--green, #10b981); }
+.baloa-cwv-cat-score .cat-num.color-warn { color: var(--orange, #f59e0b); }
+.baloa-cwv-cat-score .cat-num.color-bad { color: var(--red, #ef4444); }
+
+.baloa-cwv-cat-score .cat-max {
+  font-size: 11px;
+  color: var(--text-muted, #94a3b8);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   6. OPORTUNIDADES DE OPTIMIZACIÓN
+   ───────────────────────────────────────────────────────────── */
+.baloa-cwv-opportunities-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.baloa-cwv-opp-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 18px;
+  background: var(--bg-card, #161b2e);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-sm, 8px);
+}
+
+.baloa-cwv-opp-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(139, 92, 246, 0.12);
+  color: var(--accent-purple-bright, #a78bfa);
+  flex-shrink: 0;
+}
+
+.baloa-cwv-opp-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.baloa-cwv-opp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.baloa-cwv-opp-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+}
+
+.baloa-cwv-opp-savings {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: rgba(16, 185, 129, 0.12);
+  color: var(--green, #10b981);
+}
+
+.baloa-cwv-opp-desc {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-secondary, #cbd5e1);
+  line-height: 1.4;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   7. REQUIERE ATENCIÓN (PROBLEMAS)
+   ───────────────────────────────────────────────────────────── */
+.baloa-cwv-issues-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.baloa-cwv-positive-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 20px 24px;
+  background: rgba(16, 185, 129, 0.05);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  border-radius: var(--radius, 12px);
+}
+
+.baloa-cwv-positive-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--green, #10b981);
+}
+
+.baloa-cwv-positive-text h3 {
+  margin: 0 0 4px 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--green, #10b981);
+}
+
+.baloa-cwv-positive-text p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-secondary, #cbd5e1);
+}
+
+.baloa-cwv-issues-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   8. DETALLES TÉCNICOS (DRAWER)
+   ───────────────────────────────────────────────────────────── */
+.baloa-cwv-drawer {
+  background: var(--bg-card, #161b2e);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius, 12px);
+  overflow: hidden;
+}
+
+.baloa-cwv-drawer-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 16px 20px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  gap: 16px;
+}
+
+.baloa-cwv-drawer-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.baloa-cwv-drawer-icon {
+  color: var(--accent-bright, #818cf8);
+}
+
+.baloa-cwv-drawer-title {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+}
+
+.baloa-cwv-drawer-sub {
+  margin: 2px 0 0 0;
+  font-size: 12px;
+  color: var(--text-muted, #94a3b8);
+}
+
+.baloa-cwv-drawer-arrow {
+  color: var(--text-muted, #94a3b8);
+  transition: transform 0.2s ease;
+}
+
+.baloa-cwv-drawer-arrow.is-open {
+  transform: rotate(180deg);
+}
+
+.baloa-cwv-drawer-body {
+  padding: 0 20px 20px 20px;
+  border-top: 1px solid var(--border, rgba(255, 255, 255, 0.06));
+}
+
+.baloa-cwv-tech-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.baloa-cwv-tech-card {
+  padding: 14px;
+  background: var(--bg-secondary, #111626);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.06));
+  border-radius: var(--radius-sm, 8px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.baloa-cwv-tech-card-title {
+  margin: 0 0 4px 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.baloa-cwv-tech-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.baloa-cwv-tech-row .tech-lbl {
+  color: var(--text-muted, #94a3b8);
+}
+
+.baloa-cwv-tech-row .tech-val {
+  font-family: monospace;
+  color: var(--accent-bright, #818cf8);
+  background: rgba(255, 255, 255, 0.04);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   9. RESPONSIVE DESIGN (DESKTOP, TABLET & MOBILE)
+   ───────────────────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .baloa-cwv-hero-card {
+    gap: 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .baloa-cwv-context-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .baloa-cwv-hero-card {
+    flex-direction: column;
+    padding: 20px;
+    align-items: stretch;
+  }
+
+  .baloa-cwv-hero-left {
+    flex-direction: column;
+    text-align: left;
+    gap: 16px;
+  }
+
+  .baloa-cwv-hero-metrics {
+    min-width: unset;
+    width: 100%;
+  }
+
+  .baloa-cwv-kpi-pill {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 960px) {
+  .baloa-cwv-metrics-grid {
+    grid-template-columns: repeat(5, minmax(160px, 1fr));
+    overflow-x: auto;
+    padding-bottom: 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 480px) {
+  .baloa-cwv-hero-metrics {
+    flex-direction: column;
+  }
+}

@@ -4,9 +4,9 @@
  * Plugin URI:        https://www.tecnicoelho.com
  * Description:       Advanced SEO analysis with HTML structure, schema validation,
  *                    AEO/GEO optimization, Core Web Vitals, and AI visibility checks.
- * Version:           2.0.0
+ * Version:           5.2.0
  * Requires at least: 6.0
- * Requires PHP:      8.1
+ * Requires PHP:      8.0
  * Author:            Brian Baloa (TecniCoelho)
  * Author URI:        https://tecnicoelho.com
  * License:           GPL v2 or later
@@ -15,14 +15,18 @@
  * Domain Path:       /languages
  */
 
+declare(strict_types=1);
+
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-// â”€â”€ Constants â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-define( 'BALOA_STRUCTURE_AUDITOR_SEO_VERSION',   '2.0.0' );
+// ── Constants ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+if ( ! defined( 'BALOA_STRUCTURE_AUDITOR_SEO_VERSION' ) ) {
+	define( 'BALOA_STRUCTURE_AUDITOR_SEO_VERSION', '5.2.0' );
+}
 define( 'BALOA_STRUCTURE_AUDITOR_SEO_DIR',       plugin_dir_path( __FILE__ ) );
 define( 'BALOA_STRUCTURE_AUDITOR_SEO_URL',       plugin_dir_url( __FILE__ ) );
 define( 'BALOA_STRUCTURE_AUDITOR_SEO_MIN_WP',    '6.0' );
-define( 'BALOA_STRUCTURE_AUDITOR_SEO_MIN_PHP',   '8.1' );
+define( 'BALOA_STRUCTURE_AUDITOR_SEO_MIN_PHP',   '8.0' );
 define( 'BALOA_STRUCTURE_AUDITOR_SEO_CRON_HOOK', 'baloa_structure_auditor_seo_run_scheduled' );
 
 // ── Autoload ──────────────────────────────────────────────────────────
@@ -54,4 +58,9 @@ if ( class_exists( '\BaloaStructureAuditorSEO\Core\HookRegistry' ) ) {
         echo esc_html__( 'Baloa Structure Auditor for SEO: no se pudieron cargar las clases del plugin. Revisa vendor/autoload.php.', 'baloa-structure-auditor-seo' );
         echo '</p></div>';
     } );
+}
+
+// ── Bootstrap PRO features if present ──────────────────────────────────────────
+if ( class_exists( '\BaloaStructureAuditorSEO\Pro\ProBootstrapper' ) ) {
+    \BaloaStructureAuditorSEO\Pro\ProBootstrapper::boot();
 }

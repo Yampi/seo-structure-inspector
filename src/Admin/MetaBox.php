@@ -1,4 +1,6 @@
 <?php
+declare(strict_types=1);
+
 /**
  * BaloaStructureAuditorSEO\Admin\MetaBox
  * Meta box â€” appears inside the post/page editor.
@@ -11,18 +13,27 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 class MetaBox {
 
     public static function register_hooks(): void {
-        add_action( 'add_meta_boxes', [ __CLASS__, 'add_meta_box' ] );
+        add_action( 'add_meta_boxes', [ __CLASS__, 'add_meta_box' ], 10, 2 );
         add_action( 'save_post', [ __CLASS__, 'save_keyword' ] );
     }
 
-    public static function add_meta_box(): void {
+    public static function add_meta_box( string $post_type = '', ?\WP_Post $post = null ): void {
+        // Option A: When Gutenberg block editor is active, omit legacy metabox to keep the editor clean.
+        $screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+        if ( $screen && method_exists( $screen, 'is_block_editor' ) && $screen->is_block_editor() ) {
+            return;
+        }
+        if ( $post instanceof \WP_Post && function_exists( 'use_block_editor_for_post' ) && use_block_editor_for_post( $post ) ) {
+            return;
+        }
+
         $screens = [ 'post', 'page' ];
-        foreach ( $screens as $screen ) {
+        foreach ( $screens as $s ) {
             add_meta_box(
                 'baloa-meta-box',
-                'â¬¡ Baloa Structure Auditor for SEO',
+                __( 'Baloa Structure Auditor for SEO', 'baloa-structure-auditor-seo' ),
                 [ __CLASS__, 'render' ],
-                $screen,
+                $s,
                 'normal',
                 'high'
             );

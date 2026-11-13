@@ -1,4 +1,6 @@
 <?php
+declare(strict_types=1);
+
 /**
  * BaloaStructureAuditorSEO\Core\ViewRenderer
  * Handles template rendering for admin components.

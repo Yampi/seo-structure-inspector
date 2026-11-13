@@ -1,4 +1,6 @@
 <?php
+declare(strict_types=1);
+
 /**
  * BaloaStructureAuditorSEO\Ajax\AjaxHelper
  * Trait for shared AJAX utilities, security checks, and rate-limiting.

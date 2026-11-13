@@ -1,4 +1,6 @@
 <?php
+declare(strict_types=1);
+
 /**
  * BaloaStructureAuditorSEO\Core\Http
  * Shared HTTP defaults for wp_remote_* calls.

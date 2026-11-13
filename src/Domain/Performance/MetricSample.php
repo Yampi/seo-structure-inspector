@@ -86,6 +86,13 @@ class MetricSample {
         if ( filter_var( $url, FILTER_VALIDATE_URL ) === false ) {
             throw new \InvalidArgumentException( "URL invalida." );
         }
+
+        $site_host = wp_parse_url( home_url(), PHP_URL_HOST );
+        $url_host  = wp_parse_url( $url, PHP_URL_HOST );
+        if ( empty( $site_host ) || empty( $url_host ) || strcasecmp( (string) $site_host, (string) $url_host ) !== 0 ) {
+            throw new \InvalidArgumentException( "La URL de telemetria debe pertenecer al dominio del sitio actual." );
+        }
+
         return $url;
     }
 }

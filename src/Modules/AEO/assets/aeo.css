@@ -1,0 +1,1229 @@
+/* ==========================================================================
+   ESTILOS: MÓDULO AEO (ANSWER ENGINE OPTIMIZATION & EVIDENCE ENGINE)
+   SaaS UI Design System: Dark mode, glowing purple/indigo accents, and responsive layout
+   ========================================================================== */
+.baloa-module-aeo {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  font-family: var(--font-main, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+  color: var(--text-primary);
+  box-sizing: border-box;
+}
+
+.baloa-module-aeo * {
+  box-sizing: border-box;
+}
+
+/* 1. Header del Módulo */
+.baloa-aeo-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.baloa-aeo-header-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.baloa-aeo-header-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(168, 85, 247, 0.15);
+  color: #c084fc;
+  border: 1px solid rgba(168, 85, 247, 0.3);
+}
+
+.baloa-aeo-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.baloa-aeo-version-badge {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #7c3aed, #4f46e5);
+  color: #ffffff;
+}
+
+.baloa-aeo-subtitle {
+  margin: 4px 0 0 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+  max-width: 680px;
+  line-height: 1.45;
+}
+
+.baloa-aeo-btn-reanalyze {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+}
+
+.baloa-aeo-btn-reanalyze:hover {
+  background: var(--bg-hover);
+  border-color: rgba(168, 85, 247, 0.4);
+}
+
+.is-spinning {
+  animation: baloaSpin 1s linear infinite;
+}
+
+/* 2. Barra de Contexto & Selector */
+.baloa-aeo-context-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 13px;
+  position: relative;
+  box-shadow: var(--shadow-sm);
+}
+
+.baloa-aeo-context-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.baloa-aeo-context-label {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.baloa-aeo-context-badge-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.baloa-aeo-context-type {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(124, 58, 237, 0.15);
+  color: var(--accent);
+  border: 1px solid rgba(124, 58, 237, 0.3);
+}
+
+.baloa-aeo-context-title {
+  color: var(--text-primary);
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+.baloa-aeo-context-url {
+  color: var(--text-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.baloa-aeo-btn-switch-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.baloa-aeo-btn-switch-content:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.dropdown-arrow {
+  font-size: 10px;
+  transition: transform 0.2s;
+}
+
+.dropdown-arrow.is-open {
+  transform: rotate(180deg);
+}
+
+/* Popover Selector */
+.baloa-aeo-content-popover {
+  position: absolute;
+  top: 100%;
+  right: 16px;
+  margin-top: 8px;
+  width: 380px;
+  max-width: 90vw;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+  z-index: 100;
+  padding: 14px;
+}
+
+.popover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.popover-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.popover-close-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.popover-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--bg-secondary);
+  padding: 3px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+
+.popover-tab {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.popover-tab.active {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.popover-search input {
+  width: 100%;
+  padding: 7px 10px;
+  font-size: 12px;
+  border-radius: 7px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  margin-bottom: 10px;
+}
+
+.popover-items-list {
+  max-height: 220px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.popover-item {
+  padding: 8px 10px;
+  background: var(--bg-secondary);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.popover-item:hover {
+  background: var(--bg-hover);
+}
+
+.popover-item-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.popover-item-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 3. Hero Card */
+.baloa-aeo-hero-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  padding: 22px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+@media (max-width: 900px) {
+  .baloa-aeo-hero-card {
+    grid-template-columns: 1fr;
+  }
+}
+
+.baloa-aeo-hero-left {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.baloa-aeo-gauge-wrap {
+  position: relative;
+  width: 100px;
+  height: 100px;
+  flex-shrink: 0;
+}
+
+.baloa-aeo-gauge-svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.baloa-aeo-gauge-bg {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 10;
+}
+
+.baloa-aeo-gauge-fill {
+  fill: none;
+  stroke: url(#aeoGradientFill) #a855f7;
+  stroke-width: 10;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.6s ease;
+}
+
+.baloa-aeo-gauge-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.baloa-aeo-score-num {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.baloa-aeo-score-max {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.baloa-aeo-hero-tag-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.baloa-aeo-tier-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  text-transform: uppercase;
+}
+
+.tier-excellent { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.3); }
+.tier-good { background: rgba(59, 130, 246, 0.2); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.3); }
+.tier-average { background: rgba(234, 179, 8, 0.2); color: #fde047; border: 1px solid rgba(234, 179, 8, 0.3); }
+.tier-critical { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); }
+
+.baloa-aeo-market-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+
+.baloa-aeo-hero-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.baloa-aeo-hero-desc {
+  margin: 6px 0 0 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+/* Hero Metrics Panel */
+.baloa-aeo-hero-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.baloa-aeo-kpi-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.kpi-pass { border-left: 3px solid #22c55e; }
+.kpi-warn { border-left: 3px solid #eab308; }
+.kpi-crit { border-left: 3px solid #ef4444; }
+
+.baloa-aeo-kpi-val {
+  font-size: 20px;
+  font-weight: 800;
+  font-family: var(--font-mono, monospace);
+  color: var(--text-primary);
+  min-width: 38px;
+}
+
+.baloa-aeo-kpi-pill.kpi-pass .baloa-aeo-kpi-val { color: var(--green, #22c55e); }
+.baloa-aeo-kpi-pill.kpi-warn .baloa-aeo-kpi-val { color: var(--orange, #eab308); }
+.baloa-aeo-kpi-pill.kpi-crit .baloa-aeo-kpi-val { color: var(--red, #ef4444); }
+
+.baloa-aeo-kpi-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.baloa-aeo-kpi-info strong {
+  font-size: 12px;
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.baloa-aeo-kpi-info span {
+  font-size: 11px;
+  color: var(--text-muted, var(--text-secondary));
+}
+
+/* 4. Action-First Priority Problems */
+.baloa-aeo-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.baloa-aeo-section-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.baloa-aeo-section-desc {
+  margin: 4px 0 0 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.baloa-aeo-issues-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.baloa-prob-row {
+  display: flex;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 16px;
+  transition: border-color 0.2s;
+}
+
+.baloa-prob-row:hover {
+  border-color: rgba(168, 85, 247, 0.35);
+}
+
+.baloa-prob-row.sev-error { border-left: 4px solid #ef4444; }
+.baloa-prob-row.sev-warning { border-left: 4px solid #eab308; }
+
+.baloa-prob-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 14px;
+  cursor: pointer;
+}
+
+.baloa-prob-icon-col {
+  flex-shrink: 0;
+}
+
+.baloa-prob-info-col {
+  flex: 1;
+}
+
+.baloa-prob-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.baloa-prob-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.baloa-prob-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.baloa-prob-badge.sev-error { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+.baloa-prob-badge.sev-warning { background: rgba(234, 179, 8, 0.2); color: #fde047; }
+
+.baloa-prob-meta-row {
+  margin-top: 4px;
+}
+
+.baloa-prob-summary-text {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.baloa-btn-action-dominant {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(124, 58, 237, 0.15);
+  border: 1px solid rgba(168, 85, 247, 0.4);
+  color: var(--accent);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.baloa-btn-action-dominant:hover {
+  background: rgba(124, 58, 237, 0.3);
+  color: #ffffff;
+}
+
+.baloa-aeo-positive-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  background: rgba(34, 197, 94, 0.08);
+  border: 1px solid rgba(34, 197, 94, 0.25);
+  border-radius: 12px;
+  color: var(--green);
+}
+
+.baloa-aeo-positive-text h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--green);
+}
+
+.baloa-aeo-positive-text p {
+  margin: 4px 0 0 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* 5. Tabs de Especialidad */
+.baloa-aeo-tabs-bar {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+  overflow-x: auto;
+}
+
+.baloa-aeo-tab-pane {
+  margin-top: 18px;
+  margin-bottom: 24px;
+}
+
+.baloa-aeo-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.baloa-aeo-tab-btn:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+.baloa-aeo-tab-btn.active {
+  background: rgba(124, 58, 237, 0.15);
+  color: var(--accent);
+  border: 1px solid rgba(168, 85, 247, 0.4);
+}
+
+.tab-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+}
+
+/* 6. Matriz de Afirmaciones */
+.baloa-matrix-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 14px 0;
+  flex-wrap: wrap;
+}
+
+.matrix-filter-group {
+  display: flex;
+  gap: 6px;
+}
+
+.matrix-filter-pill {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.matrix-filter-pill.active {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  border-color: var(--accent);
+}
+
+.matrix-filter-pill.pill-unbacked.active { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
+.matrix-filter-pill.pill-partial.active { background: rgba(234, 179, 8, 0.2); color: #fde047; border-color: rgba(234, 179, 8, 0.4); }
+.matrix-filter-pill.pill-backed.active { background: rgba(34, 197, 94, 0.2); color: #86efac; border-color: rgba(34, 197, 94, 0.4); }
+
+.matrix-search-box input {
+  padding: 7px 12px;
+  font-size: 12px;
+  border-radius: 8px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  min-width: 240px;
+}
+
+.baloa-claims-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.baloa-claim-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: none;
+}
+
+.baloa-claim-card.status-unbacked,
+.baloa-claim-card.status-partially_backed,
+.baloa-claim-card.status-backed {
+  border-left: 1px solid var(--border);
+}
+
+.claim-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.claim-type-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.claim-type-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(124, 58, 237, 0.15);
+  color: var(--accent);
+}
+
+.claim-priority-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+}
+
+.prio-Crítica { color: #fca5a5; background: rgba(239, 68, 68, 0.15); }
+.prio-Alta { color: #fde047; background: rgba(234, 179, 8, 0.15); }
+
+.claim-status-tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.tag-unbacked { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+.tag-partially_backed { background: rgba(234, 179, 8, 0.2); color: #fde047; }
+.tag-backed { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+
+.claim-phrase-box {
+  background: var(--bg-secondary);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.claim-phrase-text {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-primary);
+  line-height: 1.5;
+  font-style: italic;
+}
+
+.quote-mark {
+  color: var(--accent);
+  font-weight: 800;
+  font-size: 16px;
+}
+
+/* Evidence Box */
+.evidence-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.evidence-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.evidence-source-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.source-tier-pill {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(124, 58, 237, 0.2);
+  color: var(--accent);
+}
+
+.evidence-external-link {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-blue);
+  text-decoration: none;
+}
+
+.evidence-snippet-text {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.evidence-actions-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+
+.btn-copy-citation, .btn-copy-anchor {
+  padding: 6px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-primary);
+}
+
+.btn-copy-citation:hover, .btn-copy-anchor:hover {
+  background: var(--bg-hover);
+  border-color: var(--accent-blue);
+  color: var(--accent-blue);
+}
+
+.claim-unbacked-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.08);
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+
+.claims-empty-state {
+  background: var(--bg-card);
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  padding: 32px 20px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 13px;
+  margin: 16px 0 24px 0;
+}
+
+.claims-empty-state p {
+  margin: 0;
+}
+
+/* 7. Simulador RAG */
+.baloa-simulator-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.simulator-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sim-icon {
+  font-size: 24px;
+}
+
+.sim-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.sim-desc {
+  margin: 2px 0 0 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.sim-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(124, 58, 237, 0.15);
+  color: var(--accent);
+  border: 1px solid rgba(124, 58, 237, 0.3);
+}
+
+.sim-chat-box {
+  background: var(--bg-secondary);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border: 1px solid var(--border);
+}
+
+.sim-chat-sparkle {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.sim-generated-text {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-primary);
+}
+
+.sim-citations-footer {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sim-citations-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.sim-pills-wrap {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sim-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+.sim-pill .num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.sim-pill.pill-authority {
+  border-color: var(--accent);
+}
+
+/* 8. Chunking & Glosario */
+.baloa-chunking-card, .baloa-glossary-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.chunking-header, .glossary-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.chunking-title, .glossary-card-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.chunking-desc, .glossary-card-desc {
+  margin: 4px 0 0 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.chunking-score-badge {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(34, 197, 94, 0.15);
+  color: #86efac;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.chunking-info-bar {
+  display: flex;
+  gap: 20px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  background: var(--bg-secondary);
+  padding: 10px 14px;
+  border-radius: 8px;
+}
+
+.chunking-info-bar strong {
+  color: var(--text-primary);
+}
+
+.glossary-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.glossary-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-secondary);
+  padding: 10px 14px;
+  border-radius: 8px;
+}
+
+.glossary-item-info strong {
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.glossary-item-info p {
+  margin: 2px 0 0 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.glossary-empty {
+  background: var(--bg-secondary);
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 13px;
+  margin: 12px 0;
+}
+
+.glossary-empty p {
+  margin: 0;
+}
+
+/* 9. Acordeón Técnico */
+.baloa-aeo-tech-accordion {
+  margin-top: 32px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--bg-card);
+}
+
+.tech-accordion-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.tech-accordion-trigger:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.accordion-arrow {
+  font-size: 11px;
+  transition: transform 0.2s;
+}
+
+.accordion-arrow.is-open {
+  transform: rotate(180deg);
+}
+
+.tech-accordion-content {
+  padding: 14px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-secondary);
+}
+
+.tech-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.tech-card {
+  background: var(--bg-card);
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.tech-card h4 {
+  margin: 0 0 8px 0;
+  font-size: 12px;
+  color: var(--text-primary);
+}
+
+.tech-card p {
+  margin: 4px 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* 10. Toast */
+.baloa-aeo-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 18px;
+  border-radius: 8px;
+  box-shadow: var(--shadow-lg);
+  z-index: 9999;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   11. RESPONSIVE DESIGN (TABLET & MOBILE)
+   ───────────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .baloa-aeo-hero-card {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .baloa-aeo-hero-metrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .tech-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .baloa-aeo-context-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .baloa-aeo-context-left {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .baloa-aeo-hero-left {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .baloa-aeo-hero-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .baloa-aeo-kpi-pill {
+    min-height: 44px;
+  }
+
+  .baloa-aeo-tab-bar {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 8px;
+  }
+
+  .baloa-aeo-tab-btn {
+    min-height: 44px;
+    padding: 8px 12px;
+    white-space: nowrap;
+  }
+}

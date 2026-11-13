@@ -51,7 +51,7 @@ jQuery(document).ready(function($) {
                     
                     // Format active key details recursively
                     var keysFormatted = item.details.map(function(k) {
-                        var cleanKey = k.replace('_bsa_', '');
+                        var cleanKey = k.replace('_baloa_', '');
                         return '<code style="font-size: 11px; margin-right: 4px; margin-bottom: 4px; display: inline-block; background: rgba(255,255,255,0.06); border: 1px solid var(--border-color); padding: 1px 5px; border-radius: 4px; color: var(--text-secondary);">' + cleanKey + '</code>';
                     }).join(' ');
 

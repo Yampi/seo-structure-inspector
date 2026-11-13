@@ -1,4 +1,6 @@
 <?php
+declare(strict_types=1);
+
 /**
  * BaloaStructureAuditorSEO\Api\RestController
  * 
@@ -10,7 +12,6 @@ namespace BaloaStructureAuditorSEO\Api;
 
 use BaloaStructureAuditorSEO\Core\Capabilities;
 use BaloaStructureAuditorSEO\Services\AnalysisService;
-use BaloaStructureAuditorSEO\Pro\Services\HistoryService;
 use BaloaStructureAuditorSEO\Services\FetcherService;
 use BaloaStructureAuditorSEO\Core\ResultPresenter;
 
@@ -169,17 +170,9 @@ class RestController {
      * REST API endpoint for getting post history.
      */
     public static function get_history( \WP_REST_Request $request ): \WP_REST_Response {
-        $is_premium = \BaloaStructureAuditorSEO\Core\Plugin::get_instance()->get_license()->is_premium();
-        if ( ! $is_premium ) {
-            return new \WP_REST_Response( [
-                'success' => false,
-                'message' => __( 'Esta característica requiere la versión PRO de Baloa Structure Auditor for SEO.', 'baloa-structure-auditor-seo' ),
-            ], 403 );
-        }
-
         $post_id = $request->get_param( 'post_id' );
 
-        $history = HistoryService::get_history( $post_id );
+        $history = \BaloaStructureAuditorSEO\Services\HistoryService::get_history( $post_id );
 
         return new \WP_REST_Response( [
             'success'  => true,

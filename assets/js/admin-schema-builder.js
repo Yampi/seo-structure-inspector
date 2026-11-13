@@ -1,7 +1,10 @@
 jQuery(document).ready(function($) {
-    if (typeof bsaSchemaBuilder === 'undefined') return;
+    var builderConfig = typeof baloaSchemaBuilder !== 'undefined' ? baloaSchemaBuilder : (typeof bsaSchemaBuilder !== 'undefined' ? bsaSchemaBuilder : null);
+    if (!builderConfig) return;
 
-    console.log('Baloa Schema Builder Initialized for post: ' + bsaSchemaBuilder.post_id);
+    var postId = builderConfig.post_id || 0;
+    var nonce = builderConfig.nonce || '';
+    var ajaxUrl = typeof ajaxurl !== 'undefined' ? ajaxurl : (typeof BALOA !== 'undefined' ? BALOA.ajax_url : '/wp-admin/admin-ajax.php');
 
     /**
      * Sends schema nodes to the backend via AJAX for validation and persistence.
@@ -11,17 +14,18 @@ jQuery(document).ready(function($) {
      */
     window.bsaSaveSchema = function(nodes) {
         return $.ajax({
-            url: ajaxurl,
+            url: ajaxUrl,
             type: 'POST',
             dataType: 'json',
             data: {
                 action: 'baloa_structure_auditor_seo_save_schema',
-                nonce: bsaSchemaBuilder.nonce,
-                post_id: bsaSchemaBuilder.post_id,
+                nonce: nonce,
+                post_id: postId,
                 schema_nodes: JSON.stringify(nodes)
             }
         });
     };
+    window.baloaSaveSchema = window.bsaSaveSchema;
 
     $('#baloa-save-schema-btn').on('click', function(e) {
         e.preventDefault();

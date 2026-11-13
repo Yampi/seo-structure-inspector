@@ -1,4 +1,6 @@
 <?php
+declare(strict_types=1);
+
 /**
  * BaloaStructureAuditorSEO\Admin\SettingsPresenter
  * Presenter class handling the HTML rendering for plugin settings fields and panels.
@@ -87,77 +89,30 @@ class SettingsPresenter {
 		?>
 		<div class="seoi-dashboard-root" data-theme="<?php echo esc_attr( $theme ); ?>">
 			<!-- SIDEBAR -->
-			<aside class="sidebar">
-				<div class="logo">
-					<div class="logo-icon" aria-hidden="true">
-						<svg width="100%" height="100%" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-							<!-- Borde Hexagonal Blanco -->
-							<path d="M12 2.5L21.5 8V16L12 21.5L2.5 16V8L12 2.5Z" fill="#111422" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" />
-							
-							<!-- Detalle en el vértice inferior del hexágono -->
-							<circle cx="12" cy="21.5" r="0.6" fill="#ffffff" />
-							
-							<!-- Orejas del Búho -->
-							<path d="M7.5 8.5L4.5 5L9 6.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8" stroke-linejoin="round" />
-							<path d="M16.5 8.5L19.5 5L15 6.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8" stroke-linejoin="round" />
-							
-							<!-- Cuerpo/Cabeza Circular del Búho -->
-							<circle cx="12" cy="13.5" r="6.2" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8" />
-							
-							<!-- Ojos Grandes -->
-							<circle cx="9.3" cy="12.5" r="2.2" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8" />
-							<circle cx="14.7" cy="12.5" r="2.2" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8" />
-							
-							<!-- Pupilas Celestes Circulares -->
-							<circle cx="9.3" cy="12.5" r="1.1" fill="#06b6d4" />
-							<circle cx="14.7" cy="12.5" r="1.1" fill="#06b6d4" />
-							
-							<!-- Pico (Naranja) -->
-							<path d="M11.2 13.2H12.8L12 14.6Z" fill="#f59e0b" />
-							
-							<defs>
-								<linearGradient id="baloa-logo-grad" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse">
-									<stop stop-color="#4f8ef7"/>
-									<stop offset="1" stop-color="#9b72e8"/>
-								</linearGradient>
-							</defs>
-						</svg>
-					</div>
-					<div class="logo-text">
-						<strong>BALOA</strong>
-						<span>Structure Auditor</span>
-					</div>
-				</div>
-
-				<a class="nav-item" href="<?php echo esc_url( admin_url( 'admin.php?page=baloa-structure-auditor-seo' ) ); ?>">
-					<span class="nav-left"><span class="nav-icon">📊</span> <?php esc_html_e( 'Panel de Control', 'baloa-structure-auditor-seo' ); ?></span>
-				</a>
-				<a class="nav-item" href="<?php echo esc_url( admin_url( 'admin.php?page=baloa-glossary' ) ); ?>">
-					<span class="nav-left"><span class="nav-icon">📖</span> <?php esc_html_e( 'Glosario', 'baloa-structure-auditor-seo' ); ?></span>
-				</a>
-				
-				<div class="nav-divider"></div>
-
-				<a class="nav-item active" href="<?php echo esc_url( admin_url( 'admin.php?page=baloa-settings' ) ); ?>">
-					<span class="nav-left"><span class="nav-icon">⚙️</span> <?php esc_html_e( 'Configuración', 'baloa-structure-auditor-seo' ); ?></span>
-				</a>
-			</aside>
+			<?php
+			\BaloaStructureAuditorSEO\Core\ViewRenderer::render_echo( 'partials/sidebar', [
+				'current_page' => 'settings',
+				'is_spa'       => false,
+			] );
+			?>
 
 			<!-- MAIN CONTENT -->
 			<div class="main">
 				<header class="topbar">
-					<h2 style="font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; margin: 0; color: var(--text-primary);"><?php esc_html_e( 'Configuración General', 'baloa-structure-auditor-seo' ); ?></h2>
+					<h2 style="font-family: var(--font-main); font-size: 20px; font-weight: 700; margin: 0; color: var(--text-primary);"><?php esc_html_e( 'Configuración General', 'baloa-structure-auditor-seo' ); ?></h2>
 				</header>
 
-				<div class="content" style="padding: 24px; overflow-y: auto; max-height: calc(100vh - 80px);">
+				<div class="content">
 					
 					<!-- Pestañas de Navegación Modular -->
-					<div class="baloa-settings-tabs">
-						<button type="button" class="baloa-tab-btn active" data-tab="license"><?php esc_html_e( '🎫 Licencia', 'baloa-structure-auditor-seo' ); ?></button>
-						<button type="button" class="baloa-tab-btn" data-tab="api"><?php esc_html_e( '🔑 APIs y Claves', 'baloa-structure-auditor-seo' ); ?></button>
-						<button type="button" class="baloa-tab-btn" data-tab="analysis"><?php esc_html_e( '🔧 Opciones de Análisis', 'baloa-structure-auditor-seo' ); ?></button>
-						<button type="button" class="baloa-tab-btn" data-tab="ui"><?php esc_html_e( '🎨 Aspecto e Interfaz', 'baloa-structure-auditor-seo' ); ?></button>
-					</div>
+				<div class="baloa-settings-tabs">
+					<?php
+					$is_premium = \BaloaStructureAuditorSEO\Core\Plugin::get_instance()->get_license()->is_premium();
+					?>
+					<button type="button" class="baloa-tab-btn active" data-tab="api"><?php esc_html_e( '🔑 APIs y Claves', 'baloa-structure-auditor-seo' ); ?></button>
+					<button type="button" class="baloa-tab-btn" data-tab="analysis"><?php esc_html_e( '🔧 Opciones de Análisis', 'baloa-structure-auditor-seo' ); ?></button>
+					<button type="button" class="baloa-tab-btn" data-tab="ui"><?php esc_html_e( '🎨 Aspecto e Interfaz', 'baloa-structure-auditor-seo' ); ?></button>
+				</div>
 
 					<div class="baloa-settings-form-card">
 						<form action="options.php" method="post" class="baloa-settings-form">
@@ -182,10 +137,6 @@ class SettingsPresenter {
 		<?php
 	}
 
-	public static function render_section_license( array $args ): void {
-		echo '<p>' . esc_html__( 'Administra la clave de activación de tu licencia para desbloquear los módulos avanzados.', 'baloa-structure-auditor-seo' ) . '</p>';
-	}
-
 	public static function render_section_api( array $args ): void {
 		echo '<p>' . esc_html__( 'Configura las claves de API para servicios externos.', 'baloa-structure-auditor-seo' ) . '</p>';
 	}
@@ -198,46 +149,12 @@ class SettingsPresenter {
 		echo '<p>' . esc_html__( 'Personaliza la visualización y apariencia de la interfaz de administración del plugin.', 'baloa-structure-auditor-seo' ) . '</p>';
 	}
 
-	public static function render_field_license_key( array $args ): void {
-		$license_key = get_option( 'baloa_structure_auditor_seo_license_key', '' );
-		$provider    = \BaloaStructureAuditorSEO\Core\Plugin::get_instance()->get_license();
-		$is_premium  = $provider->is_premium();
-		$status      = $provider->get_license_status();
-		?>
-		<input
-			type="text"
-			name="baloa_structure_auditor_seo_license_key"
-			value="<?php echo esc_attr( $license_key ); ?>"
-			class="regular-text"
-			placeholder="<?php esc_attr_e( 'Clave de Licencia (ej. SI-PRO-LOCAL-TEST)', 'baloa-structure-auditor-seo' ); ?>"
-			style="font-family: monospace; letter-spacing: 0.5px;"
-		/>
-		<div style="margin-top: 12px; display: flex; align-items: center; gap: 8px;">
-			<?php if ( $is_premium ) : ?>
-				<span style="background: #e2fcdb; color: #1e5a14; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; border: 1px solid #c2f5b5;">
-					✓ <?php
-					/* translators: %s: Type of PRO license status. */
-					echo esc_html( sprintf( __( 'PRO ACTIVO (%s)', 'baloa-structure-auditor-seo' ), $status['type'] ) );
-					?>
-				</span>
-			<?php else : ?>
-				<span style="background: #fee2e2; color: #991b1b; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; border: 1px solid #fecaca;">
-					✗ <?php esc_html_e( 'LICENCIA FREE / INACTIVA', 'baloa-structure-auditor-seo' ); ?>
-				</span>
-			<?php endif; ?>
-		</div>
-		<p class="description">
-			<?php esc_html_e( 'Introduce tu clave de licencia para activar características como Auto-Fix, análisis automatizados por CRON, exportación de PDF, diagnóstico AEO/LLMs y batch-analysis. Para desarrollo y pruebas locales, puedes usar la clave SI-PRO-LOCAL-TEST.', 'baloa-structure-auditor-seo' ); ?>
-		</p>
-		<?php
-	}
-
 	public static function render_field_pagespeed_key( array $args ): void {
 		self::render_text_input(
 			'pagespeed_api_key',
 			'text',
 			'AIzaSy...',
-			__( 'Opcional. Sin clave, PageSpeed API tiene límites de rate. Obtén una clave en Google Cloud Console.', 'baloa-structure-auditor-seo' )
+			__( 'Opcional pero recomendada. Sin clave, Core Web Vitals usa la cuota gratuita compartida de Google, que suele agotarse. La clave es gratis: en Google Cloud Console crea un proyecto, activa «PageSpeed Insights API» y genera una clave en APIs y servicios > Credenciales.', 'baloa-structure-auditor-seo' )
 		);
 	}
 
@@ -246,7 +163,7 @@ class SettingsPresenter {
 			'openai_api_key',
 			'password',
 			'sk-proj-...',
-			__( 'Necesario si deseas usar OpenAI GPT-4o para el diagnóstico semántico.', 'baloa-structure-auditor-seo' )
+			__( 'Necesario si deseas usar OpenAI para el diagnóstico semántico.', 'baloa-structure-auditor-seo' )
 		);
 	}
 
@@ -255,7 +172,7 @@ class SettingsPresenter {
 			'gemini_api_key',
 			'password',
 			'AIzaSy...',
-			__( 'Necesario si deseas usar Google Gemini 1.5 Pro para el diagnóstico semántico.', 'baloa-structure-auditor-seo' )
+			__( 'Necesario si deseas usar Google Gemini para el diagnóstico semántico.', 'baloa-structure-auditor-seo' )
 		);
 	}
 
@@ -264,7 +181,7 @@ class SettingsPresenter {
 			'claude_api_key',
 			'password',
 			'sk-ant-...',
-			__( 'Necesario si deseas usar Anthropic Claude 3.5 Sonnet para el diagnóstico semántico.', 'baloa-structure-auditor-seo' )
+			__( 'Necesario si deseas usar Anthropic Claude para el diagnóstico semántico.', 'baloa-structure-auditor-seo' )
 		);
 	}
 
@@ -273,9 +190,9 @@ class SettingsPresenter {
 			'ai_provider',
 			[
 				'default' => __( '🤖 BSA Expert Engine (Local)', 'baloa-structure-auditor-seo' ),
-				'openai'  => __( '🔮 OpenAI GPT-4o', 'baloa-structure-auditor-seo' ),
-				'gemini'  => __( '♊ Google Gemini 1.5 Pro', 'baloa-structure-auditor-seo' ),
-				'claude'  => __( '🦉 Anthropic Claude 3.5 Sonnet', 'baloa-structure-auditor-seo' ),
+				'openai'  => __( '🔮 OpenAI', 'baloa-structure-auditor-seo' ),
+				'gemini'  => __( '♊ Google Gemini', 'baloa-structure-auditor-seo' ),
+				'claude'  => __( '🦉 Anthropic Claude', 'baloa-structure-auditor-seo' ),
 			],
 			__( 'Elige el motor de IA predeterminado para el análisis del grupo de expertos.', 'baloa-structure-auditor-seo' )
 		);
@@ -393,14 +310,18 @@ class SettingsPresenter {
 	}
 
 	public static function render_field_ai_crawler_control( array $args ): void {
+		if ( ! class_exists( '\BaloaStructureAuditorSEO\Pro\Services\AIControlService' ) ) {
+			return;
+		}
+
 		$agents = \BaloaStructureAuditorSEO\Pro\Services\AIControlService::get_configured_agents();
 		?>
-		<table class="wp-list-table widefat fixed striped" style="max-width: 600px; border-radius: 6px; border: 1px solid var(--border-color); overflow: hidden; margin-top: 8px;">
+		<table class="wp-list-table widefat fixed striped" style="max-width: 600px; border-radius: 6px; border: 1px solid var(--border); overflow: hidden; margin-top: 8px;">
 			<thead>
 				<tr>
-					<th style="padding: 10px; font-weight: 600;"><?php esc_html_e( 'Agente de IA', 'baloa-structure-auditor-seo' ); ?></th>
-					<th style="padding: 10px; font-weight: 600;"><?php esc_html_e( 'Directiva (Acceso)', 'baloa-structure-auditor-seo' ); ?></th>
-					<th style="padding: 10px; font-weight: 600;"><?php esc_html_e( 'Descripción', 'baloa-structure-auditor-seo' ); ?></th>
+					<th style="padding: 10px; font-weight: 600; color: var(--text-primary);"><?php esc_html_e( 'Agente de IA', 'baloa-structure-auditor-seo' ); ?></th>
+					<th style="padding: 10px; font-weight: 600; color: var(--text-primary);"><?php esc_html_e( 'Directiva (Acceso)', 'baloa-structure-auditor-seo' ); ?></th>
+					<th style="padding: 10px; font-weight: 600; color: var(--text-primary);"><?php esc_html_e( 'Descripción', 'baloa-structure-auditor-seo' ); ?></th>
 				</tr>
 			</thead>
 			<tbody>
@@ -410,14 +331,14 @@ class SettingsPresenter {
 					$dir  = $agent->get_directive();
 					?>
 					<tr>
-						<td style="padding: 10px; font-family: monospace; font-weight: bold;"><?php echo esc_html( $name ); ?></td>
+						<td style="padding: 10px; font-family: monospace; font-weight: bold; color: var(--text-primary);"><?php echo esc_html( $name ); ?></td>
 						<td style="padding: 10px;">
 							<select name="baloa_structure_auditor_seo_ai_crawler_options[<?php echo esc_attr( $name ); ?>][directive]">
 								<option value="Disallow" <?php selected( $dir, 'Disallow' ); ?>><?php esc_html_e( 'Bloquear (Disallow)', 'baloa-structure-auditor-seo' ); ?></option>
 								<option value="Allow" <?php selected( $dir, 'Allow' ); ?>><?php esc_html_e( 'Permitir (Allow)', 'baloa-structure-auditor-seo' ); ?></option>
 							</select>
 						</td>
-						<td style="padding: 10px; font-size: 12px; color: var(--text-muted);"><?php echo esc_html( $agent->get_description() ); ?></td>
+						<td style="padding: 10px; font-size: 12px; color: var(--text-secondary);"><?php echo esc_html( $agent->get_description() ); ?></td>
 					</tr>
 				<?php endforeach; ?>
 			</tbody>

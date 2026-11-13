@@ -56,7 +56,11 @@ class JsonLdGraph {
             '@graph'   => $this->nodes,
         ];
 
-        return (string) json_encode( $graph, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT );
+        $flags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+        if ( function_exists( 'wp_json_encode' ) ) {
+            return (string) wp_json_encode( $graph, $flags );
+        }
+        return (string) json_encode( $graph, $flags );
     }
 
     /**

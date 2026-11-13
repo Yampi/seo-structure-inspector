@@ -1,4 +1,6 @@
 <?php
+declare(strict_types=1);
+
 /**
  * BaloaStructureAuditorSEO\Services\AI\RecommendationBuilder
  *
@@ -80,12 +82,27 @@ class RecommendationBuilder {
             // Impact estimation
             $impact = self::get_impact_for_category( $role_info['role'], $title );
         } else {
-            // Context-based fallback for dynamic checks
+            // Context-based fallback for dynamic checks with populated WordPress entity data
             if ( str_contains( $check_id, 'schema_' ) ) {
                 $code_lang = 'json';
-                $code_content = "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"WebPage\"\n}";
+                $site_name = get_bloginfo( 'name' ) ?: 'Mi Sitio';
+                $site_url  = esc_url( $url ?: home_url() );
+                $schema_data = [
+                    '@context'  => 'https://schema.org',
+                    '@type'     => 'WebPage',
+                    'name'      => $title,
+                    'url'       => $site_url,
+                    'isPartOf'  => [
+                        '@type' => 'WebSite',
+                        'name'  => $site_name,
+                        'url'   => home_url(),
+                    ],
+                ];
+                $code_content = (string) wp_json_encode( $schema_data, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT );
+                $impact = __( 'Permite a Google y a modelos de IA indexar la página como una entidad estructurada con jerarquía canónica.', 'baloa-structure-auditor-seo' );
+            } else {
+                $impact = __( 'Optimiza la arquitectura del sitio para cumplir con los estándares técnicos de Google Search Central y W3C.', 'baloa-structure-auditor-seo' );
             }
-            $impact = __( 'Mejora la legibilidad e indexación del sitio.', 'baloa-structure-auditor-seo' );
         }
 
         $ai_prompt = sprintf(
@@ -136,12 +153,13 @@ class RecommendationBuilder {
                     'role'       => 'ui_ux',
                     'role_label' => __( 'Consultor UI-UX', 'baloa-structure-auditor-seo' ),
                 ];
-            case 'keyword':
+            case 'eeat':
             case 'schema':
             case 'metatags':
             case 'llms':
             case 'aeo':
             case 'geo':
+            case 'keyword':
                 return [
                     'role'       => 'seo_geo_aeo',
                     'role_label' => __( 'Especialista SEO-GEO-AEO', 'baloa-structure-auditor-seo' ),

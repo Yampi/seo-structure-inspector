@@ -1,4 +1,6 @@
 <?php
+declare(strict_types=1);
+
 /**
  * BaloaStructureAuditorSEO\Core\Contracts\AnalyzerInterface
  * 
@@ -7,17 +9,25 @@
 
 namespace BaloaStructureAuditorSEO\Core\Contracts;
 
+use BaloaStructureAuditorSEO\Core\DTO\AnalysisContext;
+use BaloaStructureAuditorSEO\Core\DTO\AnalyzerResult;
+
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 interface AnalyzerInterface {
 
     /**
+     * Unique identifier for this analyzer.
+     * 
+     * @return string
+     */
+    public function id(): string;
+
+    /**
      * Run the analysis.
      *
-     * @param string $html     HTML content of the page.
-     * @param string $url      URL of the page.
-     * @param array  $context  Optional context parameters.
-     * @return array|\BaloaStructureAuditorSEO\Core\DTO\ModuleResult Standard analysis result.
+     * @param AnalysisContext $context The context containing HTML, URL and extra parameters.
+     * @return AnalyzerResult
      */
-    public static function analyze( string $html, string $url = '', array $context = [] ): array|\BaloaStructureAuditorSEO\Core\DTO\ModuleResult;
+    public function analyze( AnalysisContext $context ): AnalyzerResult;
 }

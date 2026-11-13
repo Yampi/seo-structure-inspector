@@ -1,4 +1,6 @@
 <?php
+declare(strict_types=1);
+
 /**
  * BaloaStructureAuditorSEO\Core\Capabilities
  * Central capability checks for admin UI, AJAX, and REST.

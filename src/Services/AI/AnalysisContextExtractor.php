@@ -1,4 +1,6 @@
 <?php
+declare(strict_types=1);
+
 /**
  * BaloaStructureAuditorSEO\Services\AI\AnalysisContextExtractor
  *
@@ -11,6 +13,8 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
 class AnalysisContextExtractor {
 
+    const MODULES = [ 'html', 'keyword', 'eeat', 'schema', 'readability', 'metatags', 'llms', 'aeo', 'geo', 'cwv', 'links' ];
+
     /**
      * Extract failed checks (error/warning) from the localized analysis results array.
      *
@@ -18,10 +22,9 @@ class AnalysisContextExtractor {
      * @return array Failed checks with module metadata.
      */
     public static function extract_failed_checks( array $analysis_results ): array {
-        $modules = [ 'html', 'keyword', 'schema', 'readability', 'metatags', 'llms', 'aeo', 'geo', 'cwv', 'links' ];
         $failed_checks = [];
 
-        foreach ( $modules as $mod ) {
+        foreach ( self::MODULES as $mod ) {
             if ( ! isset( $analysis_results[ $mod ] ) || ! is_array( $analysis_results[ $mod ] ) ) {
                 continue;
             }
@@ -75,12 +78,12 @@ class AnalysisContextExtractor {
      */
     public static function get_check_category( array $check ): string {
         $module = $check['module_key'] ?? '';
-        
+
         switch ( $module ) {
             case 'html':
             case 'readability':
                 return 'ui_ux';
-            case 'keyword':
+            case 'eeat':
             case 'schema':
             case 'metatags':
             case 'llms':

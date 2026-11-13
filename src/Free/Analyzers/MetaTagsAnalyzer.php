@@ -1,4 +1,6 @@
 <?php
+declare(strict_types=1);
+
 /**
  * BaloaStructureAuditorSEO\Free\Analyzers\MetaTagsAnalyzer
  *
@@ -29,149 +31,101 @@ class MetaTagsAnalyzer extends BaseAnalyzer {
      * @param array  $context Optional context.
      * @return array Standard module result via ScoringEngine::build_result().
      */
-    public static function analyze( string $html, string $url = '', array $context = [] ): array|\BaloaStructureAuditorSEO\Core\DTO\ModuleResult {
-        $dom   = self::load_dom( $html );
+    public function analyze( \BaloaStructureAuditorSEO\Core\DTO\AnalysisContext $context ): \BaloaStructureAuditorSEO\Core\DTO\AnalyzerResult {
+		$html = $context->html;
+		$url = $context->url;
+		$context_array = $context->extra;
+        $dom   = \BaloaStructureAuditorSEO\Core\Utils\DOMUtils::load_dom( $html );
         $xpath = new \DOMXPath( $dom );
 
-        $checks  = [];
         $details = self::extract_all( $xpath );
+        $checks  = self::run_all_checks( $xpath, $details );
 
-        // â”€â”€ Standard SEO â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        $details['title']     = $details['title'] ?? '';
+        $details['desc']      = $details['desc'] ?? '';
+        $details['canonical'] = $details['canonical'] ?? '';
 
-        // Title
-        $title = trim( $xpath->query( '//title' )->item(0)?->textContent ?? '' );
+        $checks = CheckPresenter::apply_en( $checks );
+        return ScoringEngine::build_result( $checks, $details );
+    }
+
+    private static function run_all_checks( \DOMXPath $xpath, array &$details ): array {
+        return array_merge(
+            self::check_title( $xpath, $details ),
+            self::check_description( $xpath, $details ),
+            self::check_canonical( $xpath, $details ),
+            self::check_robots( $xpath ),
+            self::check_viewport( $xpath ),
+            self::check_open_graph( $xpath ),
+            self::check_twitter_card( $xpath )
+        );
+    }
+
+    private static function check_title( \DOMXPath $xpath, array &$details ): array {
+        $title     = trim( $xpath->query( '//title' )->item(0)?->textContent ?? '' );
         $title_len = mb_strlen( $title );
+        $details['title'] = $title;
 
         if ( ! $title ) {
-            $checks[] = [
-                'id'             => 'meta_title',
-                'severity'       => 'error',
-                'category'       => 'seo',
-                'context'        => [ 'length' => 0, 'value' => '' ],
-            ];
-        } elseif ( $title_len < 30 ) {
-            $checks[] = [
-                'id'             => 'meta_title',
-                'severity'       => 'warning',
-                'category'       => 'seo',
-                'context'        => [ 'length' => $title_len, 'value' => $title ],
-            ];
-        } elseif ( $title_len > 60 ) {
-            $checks[] = [
-                'id'             => 'meta_title',
-                'severity'       => 'warning',
-                'category'       => 'seo',
-                'context'        => [ 'length' => $title_len, 'value' => $title ],
-            ];
-        } else {
-            $checks[] = [
-                'id'       => 'meta_title',
-                'severity' => 'pass',
-                'category' => 'seo',
-                'context'  => [ 'length' => $title_len, 'value' => $title ],
-            ];
+            return [ [ 'id' => 'meta_title', 'severity' => 'error', 'category' => 'seo', 'context' => [ 'length' => 0, 'value' => '' ] ] ];
         }
+        if ( $title_len < 30 || $title_len > 60 ) {
+            $message = $title_len > 60
+                /* translators: 1: longitud del title, 2: title */
+                ? sprintf( __( 'El title tiene %1$d caracteres («%2$s»): a partir de unos 60, Google suele cortarlo con puntos suspensivos.', 'baloa-structure-auditor-seo' ), $title_len, $title )
+                /* translators: 1: longitud del title, 2: title */
+                : sprintf( __( 'El title tiene solo %1$d caracteres («%2$s»): deja sin usar espacio para decir qué ofreces.', 'baloa-structure-auditor-seo' ), $title_len, $title );
+            return [ [ 'id' => 'meta_title', 'severity' => 'warning', 'category' => 'seo', 'message' => $message, 'context' => [ 'length' => $title_len, 'value' => $title ] ] ];
+        }
+        return [ [ 'id' => 'meta_title', 'severity' => 'pass', 'category' => 'seo', 'context' => [ 'length' => $title_len, 'value' => $title ] ] ];
+    }
 
-        // Meta description
+    private static function check_description( \DOMXPath $xpath, array &$details ): array {
         $desc     = self::meta( $xpath, 'name', 'description' );
         $desc_len = mb_strlen( $desc );
+        $details['desc'] = $desc;
 
         if ( ! $desc ) {
-            $checks[] = [
-                'id'             => 'meta_description',
-                'severity'       => 'error',
-                'category'       => 'seo',
-                'context'        => [ 'length' => 0, 'value' => '' ],
-            ];
-        } elseif ( $desc_len < 70 ) {
-            $checks[] = [
-                'id'             => 'meta_description',
-                'severity'       => 'warning',
-                'category'       => 'seo',
-                'context'        => [ 'length' => $desc_len, 'value' => $desc ],
-            ];
-        } elseif ( $desc_len > 155 ) {
-            $checks[] = [
-                'id'             => 'meta_description',
-                'severity'       => 'warning',
-                'category'       => 'seo',
-                'context'        => [ 'length' => $desc_len, 'value' => $desc ],
-            ];
-        } else {
-            $checks[] = [
-                'id'       => 'meta_description',
-                'severity' => 'pass',
-                'category' => 'seo',
-                'context'  => [ 'length' => $desc_len, 'value' => $desc ],
-            ];
+            return [ [ 'id' => 'meta_description', 'severity' => 'error', 'category' => 'seo', 'context' => [ 'length' => 0, 'value' => '' ] ] ];
         }
+        if ( $desc_len < 70 || $desc_len > 155 ) {
+            return [ [ 'id' => 'meta_description', 'severity' => 'warning', 'category' => 'seo', 'context' => [ 'length' => $desc_len, 'value' => $desc ] ] ];
+        }
+        return [ [ 'id' => 'meta_description', 'severity' => 'pass', 'category' => 'seo', 'context' => [ 'length' => $desc_len, 'value' => $desc ] ] ];
+    }
 
-        // Canonical
+    private static function check_canonical( \DOMXPath $xpath, array &$details ): array {
         $canonical = $xpath->query( '//link[@rel="canonical"]/@href' )->item(0)?->nodeValue ?? '';
+        $details['canonical'] = $canonical;
 
         if ( ! $canonical ) {
-            $checks[] = [
-                'id'             => 'meta_canonical',
-                'severity'       => 'warning',
-                'category'       => 'seo',
-                'context'        => [ 'value' => '' ],
-            ];
-        } else {
-            $checks[] = [
-                'id'       => 'meta_canonical',
-                'severity' => 'pass',
-                'category' => 'seo',
-                'context'  => [ 'value' => $canonical ],
-            ];
+            return [ [ 'id' => 'meta_canonical', 'severity' => 'warning', 'category' => 'seo', 'context' => [ 'value' => '' ] ] ];
         }
+        return [ [ 'id' => 'meta_canonical', 'severity' => 'pass', 'category' => 'seo', 'context' => [ 'value' => $canonical ] ] ];
+    }
 
-        // Robots
+    private static function check_robots( \DOMXPath $xpath ): array {
         $robots = self::meta( $xpath, 'name', 'robots' );
 
         if ( ! $robots ) {
-            $checks[] = [
-                'id'             => 'meta_robots',
-                'severity'       => 'warning',
-                'category'       => 'seo',
-                'context'        => [ 'value' => '' ],
-            ];
-        } elseif ( str_contains( mb_strtolower( $robots ), 'noindex' ) ) {
-            $checks[] = [
-                'id'             => 'meta_robots',
-                'severity'       => 'error',
-                'category'       => 'seo',
-                'context'        => [ 'value' => $robots ],
-            ];
-        } else {
-            $checks[] = [
-                'id'       => 'meta_robots',
-                'severity' => 'pass',
-                'category' => 'seo',
-                'context'  => [ 'value' => $robots ],
-            ];
+            return [ [ 'id' => 'meta_robots', 'severity' => 'warning', 'category' => 'seo', 'context' => [ 'value' => '' ] ] ];
         }
+        if ( str_contains( mb_strtolower( $robots ), 'noindex' ) ) {
+            return [ [ 'id' => 'meta_robots', 'severity' => 'error', 'category' => 'seo', 'context' => [ 'value' => $robots ] ] ];
+        }
+        return [ [ 'id' => 'meta_robots', 'severity' => 'pass', 'category' => 'seo', 'context' => [ 'value' => $robots ] ] ];
+    }
 
-        // Viewport
+    private static function check_viewport( \DOMXPath $xpath ): array {
         $viewport = self::meta( $xpath, 'name', 'viewport' );
 
         if ( ! $viewport ) {
-            $checks[] = [
-                'id'             => 'meta_viewport',
-                'severity'       => 'error',
-                'category'       => 'seo',
-                'context'        => [ 'value' => '' ],
-            ];
-        } else {
-            $checks[] = [
-                'id'       => 'meta_viewport',
-                'severity' => 'pass',
-                'category' => 'seo',
-                'context'  => [ 'value' => $viewport ],
-            ];
+            return [ [ 'id' => 'meta_viewport', 'severity' => 'error', 'category' => 'seo', 'context' => [ 'value' => '' ] ] ];
         }
+        return [ [ 'id' => 'meta_viewport', 'severity' => 'pass', 'category' => 'seo', 'context' => [ 'value' => $viewport ] ] ];
+    }
 
-        // â”€â”€ Open Graph â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-
+    private static function check_open_graph( \DOMXPath $xpath ): array {
         $og_fields  = [
             'og:title'       => 'OG Title',
             'og:description' => 'OG Description',
@@ -180,64 +134,42 @@ class MetaTagsAnalyzer extends BaseAnalyzer {
             'og:url'         => 'OG URL',
         ];
         $og_missing = [];
+        $checks = [];
 
         foreach ( $og_fields as $prop => $label ) {
             $val = self::meta( $xpath, 'property', $prop );
             if ( $val ) {
-                $checks[] = [
-                    'id'       => 'og_' . str_replace( ':', '_', $prop ),
-                    'severity' => 'pass',
-                    'category' => 'seo',
-                    'message'  => "{$label}: " . mb_substr( $val, 0, 80 ),
-                    'context'  => [ 'value' => $val ],
-                ];
+                $checks[] = [ 'id' => 'og_' . str_replace( ':', '_', $prop ), 'severity' => 'pass', 'category' => 'seo', 'message' => "{$label}: " . mb_substr( $val, 0, 80 ), 'context' => [ 'value' => $val ] ];
             } else {
                 $og_missing[] = $prop;
             }
         }
 
         if ( ! empty( $og_missing ) ) {
-            $checks[] = [
-                'id'             => 'og_incomplete',
-                'severity'       => 'warning',
-                'category'       => 'seo',
-                'context'        => [ 'missing' => $og_missing ],
-            ];
+            $checks[] = [ 'id' => 'og_incomplete', 'severity' => 'warning', 'category' => 'seo', 'context' => [ 'missing' => $og_missing ] ];
         }
 
-        // â”€â”€ Twitter Card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        return $checks;
+    }
 
+    private static function check_twitter_card( \DOMXPath $xpath ): array {
         $tw_card = self::meta( $xpath, 'name', 'twitter:card' );
+        $checks = [];
 
         if ( ! $tw_card ) {
-            $checks[] = [
-                'id'             => 'twitter_card',
-                'severity'       => 'warning',
-                'category'       => 'seo',
-                'context'        => [ 'value' => '' ],
-            ];
+            $checks[] = [ 'id' => 'twitter_card', 'severity' => 'warning', 'category' => 'seo', 'context' => [ 'value' => '' ] ];
         } else {
-            $checks[] = [
-                'id'       => 'twitter_card',
-                'severity' => 'pass',
-                'category' => 'seo',
-                'context'  => [ 'value' => $tw_card ],
-            ];
+            $checks[] = [ 'id' => 'twitter_card', 'severity' => 'pass', 'category' => 'seo', 'context' => [ 'value' => $tw_card ] ];
         }
 
         $tw_fields  = [ 'twitter:title', 'twitter:description', 'twitter:image' ];
         $tw_missing = [];
 
         foreach ( $tw_fields as $name ) {
-            $val = self::meta( $xpath, 'name', $name );
+            // X usa og:title, og:description y og:image cuando falta la etiqueta twitter: equivalente.
+            $val = self::meta( $xpath, 'name', $name ) ?: self::meta( $xpath, 'property', str_replace( 'twitter:', 'og:', $name ) );
             if ( $val ) {
-                $checks[] = [
-                    'id'       => 'twitter_' . str_replace( 'twitter:', '', $name ),
-                    'severity' => 'pass',
-                    'category' => 'seo',
-                    'message'  => "{$name}: " . mb_substr( $val, 0, 80 ),
-                    'context'  => [ 'value' => $val ],
-                ];
+                $checks[] = [ 'id' => 'twitter_' . str_replace( 'twitter:', '', $name ), 'severity' => 'pass', 'category' => 'seo', 'message' => "{$name}: " . mb_substr( $val, 0, 80 ), 'context' => [ 'value' => $val ] ];
             } else {
                 $tw_missing[] = $name;
             }
@@ -245,23 +177,17 @@ class MetaTagsAnalyzer extends BaseAnalyzer {
 
         if ( ! empty( $tw_missing ) ) {
             $checks[] = [
-                'id'             => 'twitter_incomplete',
-                'severity'       => 'warning',
-                'category'       => 'seo',
-                'context'        => [ 'missing' => $tw_missing ],
+                'id'       => 'twitter_incomplete',
+                'severity' => 'warning',
+                'category' => 'seo',
+                /* translators: %s: etiquetas que faltan */
+                'message'  => sprintf( __( 'A la vista previa en X (Twitter) le falta: %s.', 'baloa-structure-auditor-seo' ), implode( ', ', array_map( static fn( $t ) => $t . ' (ni ' . str_replace( 'twitter:', 'og:', $t ) . ')', $tw_missing ) ) ),
+                'context'  => [ 'missing' => $tw_missing ],
             ];
         }
 
-        // Preserve legacy fields for frontend compatibility
-        $details['title']     = $title;
-        $details['desc']      = $desc;
-        $details['canonical'] = $canonical;
-
-        $checks = CheckPresenter::apply_en( $checks );
-        return ScoringEngine::build_result( $checks, $details );
+        return $checks;
     }
-
-    // â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     private static function meta( \DOMXPath $xpath, string $attr, string $value ): string {
         $node = $xpath->query( "//meta[@{$attr}='{$value}']/@content" )->item(0);
@@ -278,4 +204,8 @@ class MetaTagsAnalyzer extends BaseAnalyzer {
         }
         return $result;
     }
+
+	public function id(): string {
+		return 'metatags';
+	}
 }

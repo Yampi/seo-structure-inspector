@@ -1,4 +1,6 @@
 <?php
+declare(strict_types=1);
+
 /**
  * BaloaStructureAuditorSEO\Core\ScoringEngine
  *
@@ -22,14 +24,14 @@
 
 namespace BaloaStructureAuditorSEO\Core;
 
-use BaloaStructureAuditorSEO\Core\DTO\ModuleResult;
+use BaloaStructureAuditorSEO\Core\DTO\AnalyzerResult;
 use BaloaStructureAuditorSEO\Core\DTO\AnalysisResult;
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 class ScoringEngine {
 
-    // â”€â”€ Severity weights â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Severity weights ────────────────────────────────────────────────────────
     // errors cost more; passes earn points; warnings are advisory
     const WEIGHT_ERROR   = 2;
     const WEIGHT_WARNING = 1;
@@ -47,7 +49,7 @@ class ScoringEngine {
     }
 
     /**
-     * Calculate a 0â€“100 score from a set of checks.
+     * Calculate a 0–100 score from a set of checks.
      *
      * Formula: pass_points / total_points * 100
      * - Each pass  counts as WEIGHT_PASS   point(s) earned
@@ -59,7 +61,7 @@ class ScoringEngine {
      *
      * @param array $checks          Array of standard check arrays.
      * @param array $weight_overrides Optional map of check_id => weight multiplier.
-     * @return int Score 0â€“100.
+     * @return int Score 0–100.
      */
     public static function calculate_score( array $checks, array $weight_overrides = [] ): int {
         if ( empty( $checks ) ) return 0;
@@ -71,7 +73,7 @@ class ScoringEngine {
             $severity = $check['severity'] ?? 'warning';
             $id       = $check['id']       ?? '';
 
-            // 'info' severity is purely informational â€” does not affect score.
+            // 'info' severity is purely informational — does not affect score.
             if ( $severity === 'info' ) {
                 continue;
             }
@@ -152,7 +154,7 @@ class ScoringEngine {
      * @param array  $checks   Standard check arrays.
      * @param array  $details  Module-specific raw data.
      * @param array  $weight_overrides Optional per-check weight overrides.
-     * @return ModuleResult
+     * @return AnalyzerResult
      */
     /**
      * Remove null/empty/invalid entries from a checks list.
@@ -166,12 +168,12 @@ class ScoringEngine {
         } ) );
     }
 
-    public static function build_result( array $checks, array $details = [], array $weight_overrides = [] ): ModuleResult {
+    public static function build_result( array $checks, array $details = [], array $weight_overrides = [] ): AnalyzerResult {
         $checks = self::normalize_checks( $checks );
         $score  = self::calculate_score( $checks, $weight_overrides );
         $split  = self::split_checks( $checks );
 
-        return new ModuleResult(
+        return new AnalyzerResult(
             score:    $score,
             checks:   $checks,
             issues:   $split['issues'],
@@ -185,7 +187,7 @@ class ScoringEngine {
 
     /**
      * Validate that a check array has the required fields.
-     * Use during development/debug â€” not in production hot paths.
+     * Use during development/debug — not in production hot paths.
      *
      * @param array $check
      * @return bool
@@ -206,18 +208,10 @@ class ScoringEngine {
      * @return int Global score 0-100.
      */
     public static function calculate_global_score( AnalysisResult $result ): int {
-        // Get weights from Settings (allows Pro versions to customize)
-        $settings_weights = \BaloaStructureAuditorSEO\Admin\Settings::get_option( 'module_weights' );
-        
-        // Allow filtering of module weights via hook
-        $weights = apply_filters( 'baloa_structure_auditor_seo_module_weights', $settings_weights );
-
-        $weighted_sum = 0.0;
-        $total_weight = 0.0;
-
         $modules = [
             'html'        => $result->html,
             'keyword'     => $result->keyword,
+            'eeat'        => $result->eeat,
             'schema'      => $result->schema,
             'readability' => $result->readability,
             'metatags'    => $result->metatags,
@@ -225,26 +219,39 @@ class ScoringEngine {
             'aeo'         => $result->aeo,
             'geo'         => $result->geo,
             'cwv'         => $result->cwv,
-            'cwvMobile'   => $result->cwvMobile,
-            'cwvDesktop'  => $result->cwvDesktop,
+            'cwv_mobile'  => $result->cwvMobile,
+            'cwv_desktop' => $result->cwvDesktop,
             'links'       => $result->links,
+            'images'      => $result->images,
+            'gsc'         => $result->gsc,
         ];
 
+        return self::calculate_global_score_from_modules( $modules );
+    }
+
+    /**
+     * Calculate global score from module results array using module weights.
+     * Excludes skipped modules and modules with errors.
+     *
+     * @param array $modules Array of AnalyzerResult objects keyed by module name.
+     * @return int Global score 0-100.
+     */
+    public static function calculate_global_score_from_modules( array $modules ): int {
+        $settings_weights = \BaloaStructureAuditorSEO\Admin\Settings::get_option( 'module_weights' );
+        $weights = apply_filters( 'baloa_structure_auditor_seo_module_weights', $settings_weights );
+
+        $weighted_sum = 0.0;
+        $total_weight = 0.0;
+
         foreach ( $modules as $name => $module ) {
-            // Skip null modules (not analyzed)
-            if ( $module === null ) {
+            if ( ! $module instanceof \BaloaStructureAuditorSEO\Core\DTO\AnalyzerResult ) {
                 continue;
             }
-
-            // Skip modules with errors or skipped status
             if ( $module->skipped || $module->error !== null ) {
                 continue;
             }
 
-            // Special handling for CWV: use average of mobile and desktop if both available
-            if ( $name === 'cwvMobile' || $name === 'cwvDesktop' ) {
-                // Skip individual CWV results when both are available
-                // We'll calculate the average separately
+            if ( 'cwv_mobile' === $name || 'cwv_desktop' === $name ) {
                 continue;
             }
 
@@ -253,21 +260,64 @@ class ScoringEngine {
             $total_weight += $weight;
         }
 
-        // Calculate average of mobile and desktop CWV if both are available
-        if ( $result->cwvMobile !== null && ! $result->cwvMobile->skipped && $result->cwvMobile->error === null &&
-             $result->cwvDesktop !== null && ! $result->cwvDesktop->skipped && $result->cwvDesktop->error === null ) {
-            $cwv_avg = ( $result->cwvMobile->score + $result->cwvDesktop->score ) / 2;
+        $cwv_mobile  = $modules['cwv_mobile'] ?? null;
+        $cwv_desktop = $modules['cwv_desktop'] ?? null;
+        $cwv         = $modules['cwv'] ?? null;
+
+        if ( $cwv_mobile instanceof \BaloaStructureAuditorSEO\Core\DTO\AnalyzerResult && ! $cwv_mobile->skipped && $cwv_mobile->error === null &&
+             $cwv_desktop instanceof \BaloaStructureAuditorSEO\Core\DTO\AnalyzerResult && ! $cwv_desktop->skipped && $cwv_desktop->error === null ) {
+            $cwv_avg = ( $cwv_mobile->score + $cwv_desktop->score ) / 2;
             $weight = $weights['cwv'] ?? 1.0;
             $weighted_sum += $cwv_avg * $weight;
             $total_weight += $weight;
-        } elseif ( $result->cwv !== null && ! $result->cwv->skipped && $result->cwv->error === null ) {
-            // Fallback to single CWV result if mobile/desktop not available
+        } elseif ( $cwv instanceof \BaloaStructureAuditorSEO\Core\DTO\AnalyzerResult && ! $cwv->skipped && $cwv->error === null ) {
             $weight = $weights['cwv'] ?? 1.0;
-            $weighted_sum += $result->cwv->score * $weight;
+            $weighted_sum += $cwv->score * $weight;
             $total_weight += $weight;
         }
 
-        if ( $total_weight === 0.0 ) return 0;
+        if ( $total_weight === 0.0 ) {
+            return 0;
+        }
+
         return (int) round( $weighted_sum / $total_weight );
+    }
+
+    /**
+     * Estimates the score improvement (delta) if a specific check is resolved.
+     * Pure mathematical calculation using existing module and global weights.
+     *
+     * @param array  $check          The check to resolve.
+     * @param array  $module_checks  All checks in the module.
+     * @param string $module_key     Module identifier.
+     * @return array{module_delta: int, global_delta: int}
+     */
+    public static function estimate_check_impact( array $check, array $module_checks, string $module_key ): array {
+        if ( empty( $module_checks ) || ( $check['severity'] ?? '' ) === 'pass' || ( $check['severity'] ?? '' ) === 'info' ) {
+            return [ 'module_delta' => 0, 'global_delta' => 0 ];
+        }
+
+        $current_score = self::calculate_score( $module_checks );
+        $target_id     = $check['id'] ?? '';
+
+        $simulated_checks = array_map( static function ( array $c ) use ( $target_id ): array {
+            if ( ( $c['id'] ?? '' ) === $target_id ) {
+                $c['severity'] = 'pass';
+            }
+            return $c;
+        }, $module_checks );
+
+        $simulated_score = self::calculate_score( $simulated_checks );
+        $module_delta    = max( 0, $simulated_score - $current_score );
+
+        $weights      = \BaloaStructureAuditorSEO\Admin\Settings::get_option( 'module_weights' );
+        $mod_weight   = (float) ( $weights[ $module_key ] ?? 1.0 );
+        $total_weight = (float) array_sum( $weights );
+        $global_delta = $total_weight > 0 ? (int) round( ( $module_delta * $mod_weight ) / $total_weight ) : 0;
+
+        return [
+            'module_delta' => $module_delta,
+            'global_delta' => $global_delta,
+        ];
     }
 }

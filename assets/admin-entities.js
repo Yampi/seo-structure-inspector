@@ -4,21 +4,6 @@ jQuery(function ($) {
 
   const admin = window.BALOA_Admin;
 
-  // Custom click handler on Sidebar Nav Item for "entities"
-  $('.nav-item[data-module="entities"]').on('click', function (e) {
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    $('.nav-item').removeClass('active');
-    $(this).addClass('active');
-    $('#view-sitemap').hide();
-    $('#view-recommendations').hide();
-    $('#view-resumen').hide();
-    $('#view-entities').fadeIn('fast');
-    admin.state.activeModule = 'entities';
-    
-    admin.renderEntitiesMap();
-  });
-
   admin.renderEntitiesMap = function () {
     const $container = $('#baloa-entities-map-container');
     if (!$container.length) return;
@@ -29,9 +14,15 @@ jQuery(function ($) {
       return;
     }
 
-    const keyword = res.keyword || {};
-    const details = keyword.details || {};
-    const entities = details.entities || {};
+    const schemaDetails = (res.schema && res.schema.details) ? res.schema.details : {};
+    const eeatDetails = (res.eeat && res.eeat.details) ? res.eeat.details : {};
+    const entitiesDetails = (res.entities && res.entities.details) ? res.entities.details : (res.entities || {});
+
+    const entities = (schemaDetails.entities && schemaDetails.entities.niche)
+      ? schemaDetails.entities
+      : ((eeatDetails.entities && eeatDetails.entities.niche)
+        ? eeatDetails.entities
+        : (entitiesDetails.niche ? entitiesDetails : {}));
 
     if (!entities.niche) {
       $container.html('<div style="text-align:center; padding:40px; color:var(--text-muted);">No se detectaron datos de entidades semánticas para esta página.</div>');
@@ -41,21 +32,8 @@ jQuery(function ($) {
     const present = entities.present || [];
     const missing = entities.missing || [];
     const nicheName = entities.niche_name || 'Nicho Desconocido';
-    const coveragePct = Math.round((entities.coverage || 0) * 100);
 
-    let html = '<div class="entities-summary-card" style="margin-bottom:20px; padding:20px; background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow-sm); display:flex; justify-content:space-between; align-items:center;">' +
-                 '<div>' +
-                   '<h3 style="margin:0 0 4px 0; font-size:18px; font-weight:800; color:var(--text-primary);">Mapa de Autoridad Temática</h3>' +
-                   '<p style="margin:0; font-size:13px; color:var(--text-muted);">Nicho Detectado: <strong style="color:var(--primary);">' + admin.escHtml(nicheName) + '</strong></p>' +
-                 '</div>' +
-                 '<div style="display:flex; align-items:center; gap:12px;">' +
-                   '<div style="text-align:right;">' +
-                     '<div style="font-size:20px; font-weight:800; color:' + (coveragePct >= 60 ? 'var(--green)' : 'var(--orange)') + ';">' + coveragePct + '%</div>' +
-                     '<div style="font-size:11px; color:var(--text-muted);">Cobertura Semántica</div>' +
-                   '</div>' +
-                 '</div>' +
-               '</div>' +
-               '<div class="svg-wrapper" style="position:relative;">' +
+    let html = '<div class="svg-wrapper" style="position:relative; width:100%;">' +
                  '<svg id="baloa-entities-svg" width="100%" height="480" viewBox="0 0 600 400" style="background:#111422; border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; display:block; margin:0 auto;"></svg>' +
                '</div>';
     $container.html(html);

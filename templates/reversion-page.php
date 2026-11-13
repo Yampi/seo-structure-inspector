@@ -1,5 +1,4 @@
 <?php
-// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals
 /**
  * BaloaStructureAuditorSEO\Templates\ReversionPage
  * Reversion / Rollback Control Panel Template.
@@ -10,79 +9,27 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Fetch user preferred UI theme for consistency
-$bsa_options = get_option( 'baloa_structure_auditor_seo_options', [] );
-$bsa_theme   = $bsa_options['ui_theme'] ?? 'dark';
+$bsa_theme = \BaloaStructureAuditorSEO\Admin\Settings::get_option( 'ui_theme', 'dark' );
 ?>
 <div class="seoi-dashboard-root" data-theme="<?php echo esc_attr( $bsa_theme ); ?>">
     <!-- SIDEBAR -->
-    <aside class="sidebar">
-        <div class="logo">
-            <div class="logo-icon" aria-hidden="true">
-                <svg width="100%" height="100%" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <!-- Borde Hexagonal Blanco -->
-                    <path d="M12 2.5L21.5 8V16L12 21.5L2.5 16V8L12 2.5Z" fill="#111422" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" />
-                    
-                    <!-- Detalle en el vértice inferior del hexágono -->
-                    <circle cx="12" cy="21.5" r="0.6" fill="#ffffff" />
-                    
-                    <!-- Orejas del Búho -->
-                    <path d="M7.5 8.5L4.5 5L9 6.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8" stroke-linejoin="round" />
-                    <path d="M16.5 8.5L19.5 5L15 6.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8" stroke-linejoin="round" />
-                    
-                    <!-- Cuerpo/Cabeza Circular del Búho -->
-                    <circle cx="12" cy="13.5" r="6.2" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8" />
-                    
-                    <!-- Ojos Grandes -->
-                    <circle cx="9.3" cy="12.5" r="2.2" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8" />
-                    <circle cx="14.7" cy="12.5" r="2.2" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8" />
-                    
-                    <!-- Pupilas Celestes Circulares -->
-                    <circle cx="9.3" cy="12.5" r="1.1" fill="#06b6d4" />
-                    <circle cx="14.7" cy="12.5" r="1.1" fill="#06b6d4" />
-                    
-                    <!-- Pico (Naranja) -->
-                    <path d="M11.2 13.2H12.8L12 14.6Z" fill="#f59e0b" />
-                    
-                    <defs>
-                        <linearGradient id="baloa-logo-grad" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse">
-                            <stop stop-color="#4f8ef7"/>
-                            <stop offset="1" stop-color="#9b72e8"/>
-                        </linearGradient>
-                    </defs>
-                </svg>
-            </div>
-            <div class="logo-text">
-                <strong>BALOA</strong>
-                <span>Structure Auditor</span>
-            </div>
-        </div>
-
-        <a class="nav-item" href="<?php echo esc_url( admin_url( 'admin.php?page=baloa-structure-auditor-seo' ) ); ?>">
-            <span class="nav-left"><span class="nav-icon">📊</span> <?php esc_html_e( 'Panel de Control', 'baloa-structure-auditor-seo' ); ?></span>
-        </a>
-        <a class="nav-item" href="<?php echo esc_url( admin_url( 'admin.php?page=baloa-glossary' ) ); ?>">
-            <span class="nav-left"><span class="nav-icon">📖</span> <?php esc_html_e( 'Glosario', 'baloa-structure-auditor-seo' ); ?></span>
-        </a>
-        <a class="nav-item" href="<?php echo esc_url( admin_url( 'admin.php?page=baloa-settings' ) ); ?>">
-            <span class="nav-left"><span class="nav-icon">⚙️</span> <?php esc_html_e( 'Configuración', 'baloa-structure-auditor-seo' ); ?></span>
-        </a>
-        
-        <div class="nav-divider"></div>
-
-        <a class="nav-item active" href="<?php echo esc_url( admin_url( 'admin.php?page=baloa-reversion' ) ); ?>">
-            <span class="nav-left"><span class="nav-icon">🛡️</span> <?php esc_html_e( 'Control de Cambios', 'baloa-structure-auditor-seo' ); ?></span>
-        </a>
-    </aside>
+    <?php
+    \BaloaStructureAuditorSEO\Core\ViewRenderer::render_echo( 'partials/sidebar', [
+        'current_page'   => 'reversion',
+        'is_spa'         => false,
+        'bsa_is_premium' => true,
+    ] );
+    ?>
 
     <!-- MAIN CONTENT -->
     <div class="main">
         <header class="topbar">
-            <h2 style="font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; margin: 0; color: var(--text-primary);">
+            <h2 style="font-family: var(--font-main); font-size: 20px; font-weight: 700; margin: 0; color: var(--text-primary);">
                 <?php esc_html_e( 'Control de Cambios y Reversión de Mejoras', 'baloa-structure-auditor-seo' ); ?>
             </h2>
         </header>
 
-        <div class="content" style="padding: 24px; overflow-y: auto; max-height: calc(100vh - 80px);">
+        <div class="content">
             <div class="baloa-reversion-container" style="max-width: 1000px; margin: 0 auto;">
                 
                 <!-- Information Alert Box -->

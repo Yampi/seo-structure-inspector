@@ -1,0 +1,3390 @@
+/**
+ * SEO Structure Inspector - Page-specific Styles
+ * Glossary, Settings, Reversion pages and scope dropdown
+ */
+
+/* ═══════════════════════════════════════════════════
+   GLOSSARY PAGE
+   ═══════════════════════════════════════════════════ */
+
+.sidebar [data-glossary-cat].active {
+  background: rgba(37, 99, 235, 0.12) !important;
+  color: var(--accent-bright) !important;
+  border-left: 3px solid var(--accent-blue) !important;
+  padding-left: 13px !important;
+}
+
+.sidebar [data-glossary-cat] .score-badge {
+  background: var(--bg-hover) !important;
+  color: var(--text-secondary) !important;
+  border: 1px solid var(--border) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+}
+
+.sidebar [data-glossary-cat].active .score-badge {
+  background: rgba(99, 102, 241, 0.15) !important;
+  color: var(--accent-bright) !important;
+  border-color: rgba(99, 102, 241, 0.3) !important;
+}
+
+.glossary-card {
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.25s ease,
+              box-shadow 0.25s ease !important;
+}
+
+.glossary-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(37, 99, 235, 0.3) !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+}
+
+.baloa-bookman-text,
+.seosi-bookman-text {
+  font-family: var(--font-main) !important;
+  font-size: 13.5px !important;
+  line-height: 1.55 !important;
+  color: var(--text-secondary) !important;
+}
+
+.source-badge {
+  transition: background 0.2s, border-color 0.2s !important;
+}
+
+.source-badge:hover {
+  background: rgba(37, 99, 235, 0.2) !important;
+  border-color: rgba(37, 99, 235, 0.4) !important;
+}
+
+.btn-toggle-examples {
+  transition: all 0.2s ease !important;
+}
+
+.btn-toggle-examples:hover {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #fff !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+.btn-toggle-examples.active {
+  background: rgba(37, 99, 235, 0.08) !important;
+  color: #3B82F6 !important;
+}
+
+@media (max-width: 992px) {
+  .baloa-glossary-root .main { padding-left: 0; }
+}
+
+.baloa-glossary-topbar { justify-content: space-between !important; }
+.baloa-glossary-search-wrap { max-width: 500px; width: 100%; }
+.baloa-glossary-search-input { font-family: inherit !important; font-size: 14px !important; }
+
+.baloa-glossary-topbar-meta {
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  background: rgba(37, 99, 235, 0.1) !important;
+  color: var(--accent-blue) !important;
+  padding: 6px 12px !important;
+  border-radius: 6px !important;
+  border: 1px solid rgba(37, 99, 235, 0.2) !important;
+}
+
+.baloa-glossary-content {
+  padding: 24px !important;
+  overflow-y: auto !important;
+  min-height: 0 !important;
+}
+
+.baloa-glossary-hero {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.08) 0%, rgba(155,114,232,0.08) 100%) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 12px !important;
+  padding: 24px !important;
+  margin-bottom: 24px !important;
+  position: relative !important;
+  overflow: hidden !important;
+  flex-shrink: 0 !important;
+}
+
+.baloa-glossary-hero-title {
+  font-family: var(--font-main) !important;
+  font-size: 28px !important;
+  margin: 0 0 8px 0 !important;
+  background: linear-gradient(90deg, var(--text-primary), var(--text-secondary)) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+.baloa-glossary-hero-desc {
+  font-family: var(--font-main) !important;
+  font-size: 14px !important;
+  color: var(--text-secondary) !important;
+  margin: 0 !important;
+  line-height: 1.55 !important;
+  max-width: 800px !important;
+}
+
+.baloa-glossary-grid {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 20px !important;
+}
+
+.baloa-glossary-card {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius) !important;
+  padding: 20px 24px !important;
+  box-shadow: none !important;
+  transition: border-color 0.2s ease !important;
+}
+
+.baloa-glossary-card:hover {
+  border-color: var(--accent-bright) !important;
+}
+
+.baloa-glossary-card-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+  border-bottom: 1px solid var(--border-subtle) !important;
+  padding-bottom: 12px !important;
+  margin-bottom: 16px !important;
+}
+
+.baloa-glossary-card-head-left {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+.baloa-glossary-card-head-right {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+.baloa-glossary-card-icon {
+  font-size: 20px !important;
+  background: var(--bg-secondary) !important;
+  width: 36px !important;
+  height: 36px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: var(--radius-sm) !important;
+  border: 1px solid var(--border) !important;
+}
+
+.baloa-glossary-card-title {
+  font-family: var(--font-main) !important;
+  font-size: 18px !important;
+  margin: 0 !important;
+  color: var(--text-primary) !important;
+}
+
+.baloa-glossary-card-id {
+  font-family: var(--font-mono) !important;
+  font-size: 10px !important;
+  color: var(--text-muted) !important;
+  text-transform: uppercase !important;
+}
+
+.baloa-glossary-cat-badge {
+  font-family: var(--font-mono) !important;
+  font-size: 10px !important;
+  background: var(--bg-secondary) !important;
+  color: var(--text-secondary) !important;
+  padding: 4px 8px !important;
+  border-radius: var(--radius-xs) !important;
+  border: 1px solid var(--border) !important;
+}
+
+.baloa-glossary-source-badge {
+  font-family: var(--font-mono) !important;
+  font-size: 10px !important;
+  background: rgba(99, 102, 241, 0.1) !important;
+  color: var(--accent-bright) !important;
+  padding: 4px 8px !important;
+  border-radius: var(--radius-xs) !important;
+  text-decoration: none !important;
+  border: 1px solid rgba(99, 102, 241, 0.2) !important;
+}
+
+.baloa-glossary-card-body {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 16px !important;
+}
+
+.baloa-glossary-section-label {
+  font-family: var(--font-main) !important;
+  font-size: 11px !important;
+  text-transform: uppercase !important;
+  color: var(--text-muted) !important;
+  margin: 0 0 6px 0 !important;
+  letter-spacing: 0.05em !important;
+}
+
+.baloa-glossary-def-p {
+  margin: 8px 0 0 0 !important;
+  color: var(--text-secondary) !important;
+}
+
+.baloa-glossary-why-block {
+  background: transparent !important;
+  padding: 6px 0 6px 14px !important;
+  border: none !important;
+  border-left: 2px solid var(--border-hover) !important;
+  border-radius: 0 !important;
+}
+
+.baloa-glossary-why-label {
+  font-family: var(--font-main) !important;
+  font-size: 11px !important;
+  text-transform: uppercase !important;
+  color: var(--accent-purple) !important;
+  margin: 0 0 6px 0 !important;
+  letter-spacing: 0.05em !important;
+}
+
+.baloa-glossary-why-text {
+  font-family: var(--font-main) !important;
+  font-size: 13px !important;
+  line-height: 1.55 !important;
+  color: var(--text-secondary) !important;
+  margin: 0 !important;
+}
+
+.baloa-glossary-examples-wrap { margin-top: 8px !important; }
+
+.baloa-glossary-toggle-btn {
+  background: transparent !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text-secondary) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  padding: 6px 12px !important;
+  border-radius: 4px !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+.baloa-glossary-examples-panel {
+  display: none;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.baloa-glossary-example-bad-wrap {
+  background: rgba(239, 68, 68, 0.03) !important;
+  border: 1px solid rgba(239, 68, 68, 0.15) !important;
+  border-radius: 6px !important;
+  padding: 12px 14px !important;
+}
+
+.baloa-glossary-example-bad-label {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  color: var(--red) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  font-weight: bold !important;
+  margin-bottom: 8px !important;
+}
+
+.baloa-glossary-code-bad {
+  margin: 0 !important;
+  background: #0c0d14 !important;
+  border-radius: 4px !important;
+  padding: 10px !important;
+  overflow-x: auto !important;
+  font-family: var(--font-mono) !important;
+  font-size: 11.5px !important;
+  color: #f87171 !important;
+  max-height: 150px !important;
+  line-height: 1.4 !important;
+}
+
+.baloa-glossary-example-good-wrap {
+  background: rgba(34, 197, 94, 0.03) !important;
+  border: 1px solid rgba(34, 197, 94, 0.15) !important;
+  border-radius: 6px !important;
+  padding: 12px 14px !important;
+}
+
+.baloa-glossary-example-good-label {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  color: var(--green) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  font-weight: bold !important;
+  margin-bottom: 8px !important;
+}
+
+.baloa-glossary-code-good {
+  margin: 0 !important;
+  background: #0c0d14 !important;
+  border-radius: 4px !important;
+  padding: 10px !important;
+  overflow-x: auto !important;
+  font-family: var(--font-mono) !important;
+  font-size: 11.5px !important;
+  color: #4ade80 !important;
+  max-height: 150px !important;
+  line-height: 1.4 !important;
+}
+
+.baloa-glossary-no-results {
+  display: none;
+  text-align: center !important;
+  color: var(--text-muted) !important;
+  padding: 60px 40px !important;
+  background: var(--bg-card) !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--border) !important;
+  margin-top: 20px !important;
+}
+
+.baloa-glossary-no-results-icon { font-size: 32px !important; }
+
+.baloa-glossary-no-results-title {
+  font-family: var(--font-main) !important;
+  font-size: 18px !important;
+  margin: 12px 0 6px 0 !important;
+  color: var(--text-primary) !important;
+}
+
+.baloa-glossary-no-results-desc { margin: 0 !important; font-size: 13px !important; }
+
+/* ═══════════════════════════════════════════════════
+   SETTINGS PAGE
+   ═══════════════════════════════════════════════════ */
+
+.baloa-settings-form-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-top: 0;
+  border-top-left-radius: 0;
+}
+
+.baloa-settings-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 0;
+  padding: 0 4px;
+}
+
+.baloa-tab-btn {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  color: var(--text-secondary);
+  padding: 10px 20px;
+  font-family: var(--font-main);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  transition: all 0.15s ease;
+  position: relative;
+  top: 1px;
+}
+
+.baloa-tab-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.baloa-tab-btn.active {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border-color: var(--border);
+  border-bottom-color: var(--bg-card);
+  font-weight: 600;
+}
+
+.baloa-tab-content {
+  display: none;
+}
+
+.baloa-settings-form { font-family: var(--font-main); }
+
+.baloa-settings-form h2 {
+  font-family: var(--font-main);
+  font-size: 16px;
+  font-weight: 700;
+  margin: 24px 0 12px 0;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+}
+
+.baloa-settings-form h2:first-of-type { margin-top: 0; }
+
+.baloa-settings-form p {
+  color: var(--text-secondary);
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.baloa-settings-form-card .form-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 24px;
+}
+
+.baloa-settings-form-card .form-table th {
+  width: 250px;
+  padding: 16px 10px 16px 0;
+  vertical-align: top;
+  text-align: left;
+  font-family: var(--font-main);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.baloa-settings-form-card .form-table td {
+  padding: 12px 0;
+  vertical-align: middle;
+}
+
+.baloa-settings-form-card label {
+  color: var(--text-primary) !important;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+
+.baloa-settings-form-card input[type="text"],
+.baloa-settings-form-card input[type="password"],
+.baloa-settings-form-card input[type="number"],
+.baloa-settings-form-card input[type="email"],
+.baloa-settings-form-card input[type="url"],
+.baloa-settings-form-card input[type="search"],
+.baloa-settings-form-card textarea,
+.baloa-settings-form-card select {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-family: var(--font-main);
+  font-size: 13px;
+  outline: none;
+  transition: all 0.2s ease;
+  min-height: 38px;
+}
+
+.baloa-settings-form-card select option {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  padding: 6px 10px;
+}
+
+.baloa-settings-form-card input[type="text"]:focus,
+.baloa-settings-form-card input[type="password"]:focus,
+.baloa-settings-form-card input[type="number"]:focus,
+.baloa-settings-form-card input[type="email"]:focus,
+.baloa-settings-form-card input[type="url"]:focus,
+.baloa-settings-form-card input[type="search"]:focus,
+.baloa-settings-form-card textarea:focus,
+.baloa-settings-form-card select:focus {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+}
+
+.baloa-settings-form-card input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--border);
+  background: var(--bg-secondary);
+  border-radius: 4px;
+  cursor: pointer;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 8px;
+  vertical-align: middle;
+  transition: all 0.15s ease;
+}
+
+.baloa-settings-form-card input[type="checkbox"]:checked {
+  background: var(--accent-blue);
+  border-color: var(--accent-blue);
+}
+
+.baloa-settings-form-card input[type="checkbox"]:checked::before {
+  content: '✓';
+  color: #fff;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.baloa-settings-form-card .description {
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--text-secondary) !important;
+  line-height: 1.45;
+}
+
+.baloa-settings-form-card .description code {
+  font-family: var(--font-mono);
+  background: var(--bg-secondary);
+  color: var(--accent-purple-bright);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 11.5px;
+  border: 1px solid var(--border);
+}
+
+.baloa-settings-form-card table.wp-list-table {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.baloa-settings-form-card table.wp-list-table th {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 12px;
+}
+
+.baloa-settings-form-card table.wp-list-table td {
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 12px;
+  background: transparent;
+}
+
+.baloa-settings-form-card table.wp-list-table.striped tbody tr:nth-child(odd) {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.seoi-dashboard-root[data-theme="light"] .baloa-settings-form-card table.wp-list-table.striped tbody tr:nth-child(odd) {
+  background: rgba(0, 0, 0, 0.02);
+}
+
+/* ═══════════════════════════════════════════════════
+   SCOPE DROPDOWN (shared across pages)
+   ═══════════════════════════════════════════════════ */
+
+.baloa-scope-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.scope-dropdown-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  height: 38px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s;
+  white-space: nowrap;
+}
+
+.scope-dropdown-trigger:hover { background: var(--bg-card); }
+
+.scope-dropdown-trigger:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 1px;
+  z-index: 10;
+}
+
+.url-input-wrap .url-input {
+  border-radius: var(--radius-sm) !important;
+  border: 1px solid var(--border) !important;
+  flex: 1;
+  height: 38px;
+  box-sizing: border-box;
+}
+
+.scope-dropdown-menu {
+  position: absolute;
+  top: 44px;
+  left: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+  width: 280px;
+  z-index: 999;
+  display: none;
+  padding: 6px;
+  animation: baloa-slide-down 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.scope-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  color: var(--text-secondary);
+}
+
+/* ═══════════════════════════════════════════════════
+   MODULE VIEW & HERO STANDARDIZATION (FLAT METRICS)
+   ═══════════════════════════════════════════════════ */
+
+/* 1. Eliminate redundant context bars & micro-badges above hero titles */
+.baloa-aeo-context-bar,
+.baloa-llms-context-bar,
+.readability-context-bar,
+.baloa-cwv-context-bar,
+[class*="-context-bar"],
+.baloa-aeo-hero-tag-row,
+.baloa-llms-hero-tag-row,
+.baloa-metatags-hero-tag-row,
+.baloa-images-hero-tag-row,
+.baloa-links-hero-tag-row,
+.baloa-cwv-hero-tag-row,
+.readability-hero-tag-row,
+.baloa-schema-hero-tag-row,
+[class*="-hero-tag-row"],
+.baloa-hero-hex-title {
+  display: none !important;
+}
+
+/* 2. Unified Legacy Hero Card Container (Fallback only for non-bsa-hero-card) */
+:not(.bsa-hero-card).module-hero,
+:not(.bsa-hero-card)[class*="-hero-card"] {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  gap: 20px !important;
+  padding: 20px 24px !important;
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: var(--shadow-sm) !important;
+  margin-bottom: 0 !important;
+  position: relative !important;
+  overflow: hidden !important;
+}
+
+/* Remove colored pseudo-element stripes / before bars on hero cards */
+.bsa-hero-card::before,
+[class*="-hero-card"]::before {
+  display: none !important;
+  content: none !important;
+}
+
+/* 3. Hero Left Area (Legacy Fallback) */
+:not(.bsa-hero-card) [class*="-hero-left"] {
+  display: flex !important;
+  align-items: center !important;
+  gap: 18px !important;
+  flex: 1 1 300px !important;
+  min-width: 260px !important;
+}
+
+:not(.bsa-hero-card) [class*="-hero-info"]:not(.bsa-hero__info) {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  min-width: 180px !important;
+  flex: 1 1 auto !important;
+}
+
+:not(.bsa-hero-card) [class*="-hero-title"]:not(.bsa-hero__title) {
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  color: var(--text-primary) !important;
+  letter-spacing: -0.01em !important;
+  margin: 0 !important;
+  line-height: 1.3 !important;
+}
+
+:not(.bsa-hero-card) [class*="-hero-desc"]:not(.bsa-hero__desc) {
+  font-size: 13px !important;
+  color: var(--text-secondary) !important;
+  line-height: 1.5 !important;
+  margin: 0 !important;
+  max-width: 480px !important;
+  min-width: 160px !important;
+}
+
+/* 4. Elimination of Nested "AI Cards" -> Standard 2-Column Metrics Grid (Legacy Fallback) */
+[class*="-hero-card"]:not(.bsa-hero-card) .baloa-aeo-hero-metrics,
+[class*="-hero-card"]:not(.bsa-hero-card) .baloa-llms-hero-metrics,
+[class*="-hero-card"]:not(.bsa-hero-card) .baloa-eeat-hero-metrics,
+[class*="-hero-card"]:not(.bsa-hero-card) .baloa-metatags-hero-metrics,
+[class*="-hero-card"]:not(.bsa-hero-card) .baloa-images-hero-metrics,
+[class*="-hero-card"]:not(.bsa-hero-card) .baloa-links-hero-metrics,
+[class*="-hero-card"]:not(.bsa-hero-card) .baloa-schema-hero-metrics,
+[class*="-hero-card"]:not(.bsa-hero-card) .baloa-readability-hero-metrics,
+[class*="-hero-card"]:not(.bsa-hero-card) .readability-hero-metrics,
+[class*="-hero-card"]:not(.bsa-hero-card) .baloa-cwv-hero-metrics,
+[class*="-hero-card"]:not(.bsa-hero-card) .seostruct-hero-metrics,
+[class*="-hero-card"]:not(.bsa-hero-card) [class*="-hero-metrics"] {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(130px, 1fr)) !important;
+  gap: 10px 20px !important;
+  align-items: center !important;
+  justify-content: start !important;
+  flex: 0 0 auto !important;
+  min-width: 280px !important;
+  max-width: 440px !important;
+  margin-left: auto !important;
+}
+
+.baloa-aeo-kpi-pill,
+.baloa-llms-kpi-pill,
+.baloa-eeat-kpi-pill,
+.baloa-metatags-kpi-pill,
+.baloa-images-kpi-pill,
+.baloa-links-kpi-pill,
+.baloa-schema-kpi-pill,
+.baloa-readability-kpi-pill,
+.readability-kpi-pill,
+.baloa-cwv-kpi-pill,
+.seostruct-kpi-pill,
+[class*="-kpi-pill"] {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 4px 0 !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  min-width: 0 !important;
+  transition: none !important;
+}
+
+.baloa-aeo-kpi-pill:nth-child(odd),
+.baloa-llms-kpi-pill:nth-child(odd),
+.baloa-eeat-kpi-pill:nth-child(odd),
+.baloa-metatags-kpi-pill:nth-child(odd),
+.baloa-images-kpi-pill:nth-child(odd),
+.baloa-links-kpi-pill:nth-child(odd),
+.baloa-schema-kpi-pill:nth-child(odd),
+.baloa-readability-kpi-pill:nth-child(odd),
+.readability-kpi-pill:nth-child(odd),
+.baloa-cwv-kpi-pill:nth-child(odd),
+.seostruct-kpi-pill:nth-child(odd),
+[class*="-kpi-pill"]:nth-child(odd) {
+  border-right: 1px solid var(--border-subtle) !important;
+  padding-right: 16px !important;
+}
+
+.baloa-aeo-kpi-pill:nth-child(even),
+.baloa-llms-kpi-pill:nth-child(even),
+.baloa-eeat-kpi-pill:nth-child(even),
+.baloa-metatags-kpi-pill:nth-child(even),
+.baloa-images-kpi-pill:nth-child(even),
+.baloa-links-kpi-pill:nth-child(even),
+.baloa-schema-kpi-pill:nth-child(even),
+.baloa-readability-kpi-pill:nth-child(even),
+.readability-kpi-pill:nth-child(even),
+.baloa-cwv-kpi-pill:nth-child(even),
+.seostruct-kpi-pill:nth-child(even),
+[class*="-kpi-pill"]:nth-child(even) {
+  border-right: none !important;
+  padding-right: 0 !important;
+}
+
+/* Flat Metric Value (Typography-First) */
+.baloa-aeo-kpi-val,
+.baloa-llms-kpi-val,
+.baloa-eeat-kpi-val,
+.baloa-metatags-kpi-val,
+.baloa-images-kpi-val,
+.baloa-links-kpi-val,
+.baloa-schema-kpi-val,
+.baloa-readability-kpi-val,
+.readability-kpi-val,
+.baloa-cwv-kpi-val,
+.seostruct-kpi-val,
+[class*="-kpi-val"] {
+  font-size: 22px !important;
+  font-weight: 800 !important;
+  font-family: var(--font-mono) !important;
+  line-height: 1 !important;
+  min-width: auto !important;
+  text-align: left !important;
+}
+
+/* Semantic Status Colors on Values */
+.kpi-crit [class*="-kpi-val"],
+.kpi-crit.baloa-aeo-kpi-val,
+.kpi-crit.baloa-llms-kpi-val,
+.kpi-crit.baloa-eeat-kpi-val,
+.kpi-crit.baloa-metatags-kpi-val,
+.kpi-crit.readability-kpi-val,
+.kpi-crit.seostruct-kpi-val,
+[class*="-kpi-pill"].kpi-crit [class*="-kpi-val"],
+[class*="-kpi-pill"].crit [class*="-kpi-val"],
+[class*="-kpi-pill"].kpi-crit .readability-kpi-val,
+[class*="-kpi-pill"].kpi-crit .seostruct-kpi-val {
+  color: var(--red) !important;
+}
+
+.kpi-warn [class*="-kpi-val"],
+.kpi-warn.baloa-aeo-kpi-val,
+.kpi-warn.baloa-llms-kpi-val,
+.kpi-warn.baloa-eeat-kpi-val,
+.kpi-warn.baloa-metatags-kpi-val,
+.kpi-warn.readability-kpi-val,
+.kpi-warn.seostruct-kpi-val,
+[class*="-kpi-pill"].kpi-warn [class*="-kpi-val"],
+[class*="-kpi-pill"].warn [class*="-kpi-val"],
+[class*="-kpi-pill"].kpi-warn .readability-kpi-val,
+[class*="-kpi-pill"].kpi-warn .seostruct-kpi-val {
+  color: var(--orange) !important;
+}
+
+.kpi-pass [class*="-kpi-val"],
+.kpi-pass.baloa-aeo-kpi-val,
+.kpi-pass.baloa-llms-kpi-val,
+.kpi-pass.baloa-eeat-kpi-val,
+.kpi-pass.baloa-metatags-kpi-val,
+.kpi-pass.readability-kpi-val,
+.kpi-pass.seostruct-kpi-val,
+[class*="-kpi-pill"].kpi-pass [class*="-kpi-val"],
+[class*="-kpi-pill"].pass [class*="-kpi-val"],
+[class*="-kpi-pill"].good [class*="-kpi-val"],
+[class*="-kpi-pill"].kpi-pass .readability-kpi-val,
+[class*="-kpi-pill"].kpi-pass .seostruct-kpi-val {
+  color: var(--green) !important;
+}
+
+/* Metric Text Info */
+.baloa-aeo-kpi-info,
+.baloa-llms-kpi-info,
+.baloa-eeat-kpi-info,
+.baloa-metatags-kpi-info,
+.baloa-images-kpi-info,
+.baloa-links-kpi-info,
+.baloa-schema-kpi-info,
+.baloa-readability-kpi-info,
+.readability-kpi-info,
+.baloa-cwv-kpi-info,
+.seostruct-kpi-info,
+[class*="-kpi-info"] {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+}
+
+.baloa-aeo-kpi-info strong,
+.baloa-llms-kpi-info strong,
+.baloa-eeat-kpi-info strong,
+.baloa-metatags-kpi-info strong,
+.baloa-images-kpi-info strong,
+.baloa-links-kpi-info strong,
+.baloa-schema-kpi-info strong,
+.baloa-readability-kpi-info strong,
+.readability-kpi-info strong,
+.readability-kpi-label,
+.baloa-cwv-kpi-info strong,
+.seostruct-kpi-info strong,
+[class*="-kpi-info"] strong {
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: var(--text-primary) !important;
+  line-height: 1.2 !important;
+}
+
+.baloa-aeo-kpi-info span,
+.baloa-llms-kpi-info span,
+.baloa-eeat-kpi-info span,
+.baloa-metatags-kpi-info span,
+.baloa-images-kpi-info span,
+.baloa-links-kpi-info span,
+.baloa-schema-kpi-info span,
+.baloa-readability-kpi-info span,
+.readability-kpi-info span,
+.readability-kpi-sub,
+.baloa-cwv-kpi-info span,
+.seostruct-kpi-info span,
+[class*="-kpi-info"] span {
+  font-size: 11px !important;
+  color: var(--text-muted) !important;
+  line-height: 1.2 !important;
+}
+
+/* 5. Section Header Spacing & Breathing Room (Standardized Architecture) */
+.baloa-aeo-section,
+.baloa-llms-section,
+.baloa-eeat-section,
+.baloa-metatags-section,
+.baloa-images-section,
+.baloa-links-section,
+.baloa-schema-section,
+.baloa-readability-section,
+.readability-section,
+.baloa-cwv-section,
+.seostruct-section,
+.baloa-section,
+[class$="-section"],
+[class*="-section"] {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+  width: 100% !important;
+  margin-top: 24px !important;
+  gap: 16px !important;
+}
+
+.baloa-aeo-section-header,
+.baloa-llms-section-header,
+.baloa-eeat-section-header,
+.baloa-metatags-section-header,
+.baloa-images-section-header,
+.baloa-links-section-header,
+.baloa-schema-section-header,
+.baloa-readability-section-header,
+.readability-section-header,
+.baloa-cwv-section-header,
+.seostruct-section-header,
+.baloa-section-header,
+[class$="-section-header"],
+[class*="-section-header"] {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  width: 100% !important;
+  gap: 4px !important;
+  margin-top: 0 !important;
+  margin-bottom: 4px !important;
+}
+
+.baloa-aeo-section-header > div,
+.baloa-llms-section-header > div,
+.baloa-eeat-section-header > div,
+.baloa-metatags-section-header > div,
+.baloa-images-section-header > div,
+.baloa-links-section-header > div,
+.baloa-schema-section-header > div,
+.baloa-readability-section-header > div,
+.readability-section-header > div,
+.baloa-cwv-section-header > div,
+.seostruct-section-header > div,
+.baloa-section-header > div,
+.baloa-eeat-section-title-row,
+.baloa-images-section-title-row,
+.baloa-links-section-title-row,
+.baloa-metatags-section-title-row,
+.baloa-schema-section-title-row,
+[class$="-section-header"] > div,
+[class*="-section-header"] > div {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+  width: 100% !important;
+  gap: 3px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.baloa-aeo-section-title,
+.baloa-llms-section-title,
+.baloa-eeat-section-title,
+.baloa-metatags-section-title,
+.baloa-images-section-title,
+.baloa-links-section-title,
+.baloa-schema-section-title,
+.baloa-readability-section-title,
+.readability-section-title,
+.baloa-cwv-section-title,
+.seostruct-section-title,
+.baloa-section-title,
+[class$="-section-title"],
+[class*="-section-title"] {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: var(--text-primary) !important;
+  letter-spacing: -0.01em !important;
+  text-align: left !important;
+  margin: 0 0 2px 0 !important;
+  padding: 0 !important;
+}
+
+.baloa-aeo-section-desc,
+.baloa-llms-section-desc,
+.baloa-eeat-section-desc,
+.baloa-metatags-section-desc,
+.baloa-images-section-desc,
+.baloa-links-section-desc,
+.baloa-schema-section-desc,
+.baloa-readability-section-desc,
+.readability-section-desc,
+.baloa-cwv-section-desc,
+.seostruct-section-desc,
+.baloa-section-desc,
+[class$="-section-desc"],
+[class*="-section-desc"] {
+  font-size: 13px !important;
+  color: var(--text-secondary) !important;
+  line-height: 1.5 !important;
+  text-align: left !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* 6. Responsive Standardized Hero Behavior */
+@media (max-width: 1080px) {
+  .baloa-aeo-hero-card,
+  .baloa-llms-hero-card,
+  .baloa-eeat-hero-card,
+  .baloa-metatags-hero-card,
+  .baloa-images-hero-card,
+  .baloa-links-hero-card,
+  .baloa-schema-hero-card,
+  .baloa-readability-hero-card,
+  .readability-hero-card,
+  .baloa-cwv-hero-card,
+  .seostruct-hero-card:not(.bsa-hero-card),
+  .module-hero,
+  [class*="-hero-card"]:not(.bsa-hero-card) {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 18px !important;
+    padding: 20px 22px !important;
+  }
+
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-aeo-hero-metrics,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-llms-hero-metrics,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-eeat-hero-metrics,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-metatags-hero-metrics,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-images-hero-metrics,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-links-hero-metrics,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-schema-hero-metrics,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-readability-hero-metrics,
+  [class*="-hero-card"]:not(.bsa-hero-card) .readability-hero-metrics,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-cwv-hero-metrics,
+  [class*="-hero-card"]:not(.bsa-hero-card) .seostruct-hero-metrics,
+  [class*="-hero-card"]:not(.bsa-hero-card) [class*="-hero-metrics"] {
+    border-top: 1px solid var(--border-subtle) !important;
+    padding-top: 14px !important;
+    justify-content: flex-start !important;
+    max-width: 100% !important;
+  }
+}
+
+@media (max-width: 768px) {
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-aeo-hero-left,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-llms-hero-left,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-eeat-hero-left,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-metatags-hero-left,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-images-hero-left,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-links-hero-left,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-schema-hero-left,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-readability-hero-left,
+  [class*="-hero-card"]:not(.bsa-hero-card) .readability-hero-left,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-cwv-hero-left,
+  [class*="-hero-card"]:not(.bsa-hero-card) .seostruct-hero-left,
+  [class*="-hero-card"]:not(.bsa-hero-card) .module-hero-left,
+  [class*="-hero-card"]:not(.bsa-hero-card) [class*="-hero-left"] {
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+  }
+
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-aeo-hero-desc,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-llms-hero-desc,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-eeat-hero-desc,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-metatags-hero-desc,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-images-hero-desc,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-links-hero-desc,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-schema-hero-desc,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-readability-hero-desc,
+  [class*="-hero-card"]:not(.bsa-hero-card) .readability-hero-desc,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-cwv-hero-desc,
+  [class*="-hero-card"]:not(.bsa-hero-card) .seostruct-hero-desc,
+  [class*="-hero-card"]:not(.bsa-hero-card) .module-hero-desc,
+  [class*="-hero-card"]:not(.bsa-hero-card) [class*="-hero-desc"] {
+    max-width: 100% !important;
+  }
+
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-aeo-hero-metrics,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-llms-hero-metrics,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-eeat-hero-metrics,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-metatags-hero-metrics,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-images-hero-metrics,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-links-hero-metrics,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-schema-hero-metrics,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-readability-hero-metrics,
+  [class*="-hero-card"]:not(.bsa-hero-card) .readability-hero-metrics,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-cwv-hero-metrics,
+  [class*="-hero-card"]:not(.bsa-hero-card) .seostruct-hero-metrics,
+  [class*="-hero-card"]:not(.bsa-hero-card) [class*="-hero-metrics"] {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 12px !important;
+  }
+
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-aeo-kpi-pill,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-llms-kpi-pill,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-eeat-kpi-pill,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-metatags-kpi-pill,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-images-kpi-pill,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-links-kpi-pill,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-schema-kpi-pill,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-readability-kpi-pill,
+  [class*="-hero-card"]:not(.bsa-hero-card) .readability-kpi-pill,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-cwv-kpi-pill,
+  [class*="-hero-card"]:not(.bsa-hero-card) .seostruct-kpi-pill,
+  [class*="-hero-card"]:not(.bsa-hero-card) [class*="-kpi-pill"] {
+    border-right: none !important;
+    padding-right: 0 !important;
+  }
+}
+
+@media (max-width: 480px) {
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-aeo-hero-metrics,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-llms-hero-metrics,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-eeat-hero-metrics,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-metatags-hero-metrics,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-images-hero-metrics,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-links-hero-metrics,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-schema-hero-metrics,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-readability-hero-metrics,
+  [class*="-hero-card"]:not(.bsa-hero-card) .readability-hero-metrics,
+  [class*="-hero-card"]:not(.bsa-hero-card) .baloa-cwv-hero-metrics,
+  [class*="-hero-card"]:not(.bsa-hero-card) .seostruct-hero-metrics,
+  [class*="-hero-card"]:not(.bsa-hero-card) [class*="-hero-metrics"] {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════
+   GLOBAL CARD & SURFACE STANDARDIZATION
+   (Removes AI Dashboard heavy cards, borders, shadows & clutter)
+   ═══════════════════════════════════════════════════ */
+
+/* 1. Module Feature & Pillar Cards */
+.baloa-eeat-pillar-card,
+.baloa-llms-file-card,
+.baloa-optimizer-card,
+.baloa-opt-panel,
+.baloa-settings-form-card,
+.baloa-reversion-card,
+.baloa-card {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: none !important;
+  transition: border-color 0.2s ease !important;
+}
+
+.baloa-eeat-pillar-card:hover,
+.baloa-llms-file-card:hover,
+.baloa-optimizer-card:hover {
+  border-color: var(--accent-bright) !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* Eliminate colored thick border-left on file cards / pillar cards */
+.baloa-llms-file-card.status-pass,
+.baloa-llms-file-card.status-warn,
+.baloa-llms-file-card.status-info {
+  border-left: 1px solid var(--border) !important;
+}
+
+/* 2. Problem Rows: Clean single flat rows across all modules */
+.baloa-prob-row,
+.baloa-schema-prob-row,
+.seostruct-issue-card,
+.readability-issue-card,
+.baloa-issue-card,
+[class*="-prob-row"],
+[class*="-issue-card"] {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border) !important;
+  border-left: 1px solid var(--border) !important;
+  border-radius: var(--radius-sm) !important;
+  padding: 14px 18px !important;
+  box-shadow: none !important;
+  transition: border-color 0.2s ease, background-color 0.2s ease !important;
+}
+
+.baloa-prob-row:hover,
+.baloa-schema-prob-row:hover,
+.seostruct-issue-card:hover,
+.readability-issue-card:hover,
+.baloa-issue-card:hover,
+[class*="-prob-row"]:hover,
+[class*="-issue-card"]:hover {
+  border-color: var(--accent-bright) !important;
+  background: var(--bg-hover) !important;
+  box-shadow: none !important;
+}
+
+/* Remove colored left border on all problem rows */
+.baloa-prob-row.sev-critical,
+.baloa-prob-row.sev-warning,
+.baloa-prob-row.sev-improvement,
+.baloa-prob-row.sev-info,
+.baloa-schema-prob-row.sev-critical,
+.baloa-schema-prob-row.sev-warning,
+.seostruct-issue-card.sev-critical,
+.seostruct-issue-card.sev-warning,
+.readability-issue-card.sev-critical,
+.readability-issue-card.sev-warning,
+[class*="-prob-row"].sev-critical,
+[class*="-prob-row"].sev-warning,
+[class*="-prob-row"].sev-improvement,
+[class*="-prob-row"].sev-info,
+[class*="-issue-card"].sev-critical,
+[class*="-issue-card"].sev-warning {
+  border-left: 1px solid var(--border) !important;
+}
+
+/* Flatten nested micro-pills / affected text badges inside problem rows */
+.readability-affected-badge,
+.baloa-prob-meta-badge,
+[class*="-affected-badge"] {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  color: var(--text-muted) !important;
+  display: inline-block !important;
+}
+
+/* 3. Nested Context Widgets, Cards & Grid Matrices (Standardized Solid UI) */
+.baloa-prob-context-card,
+.baloa-prob-google-preview-card,
+.baloa-llms-crawlers-card,
+.baloa-claim-card,
+.baloa-schema-component-card,
+.baloa-schema-type-card,
+.baloa-metatags-component-card,
+.baloa-cwv-metric-card,
+.baloa-eeat-pillar-card,
+.baloa-llms-file-card,
+.seostruct-area-card,
+.readability-area-card,
+.baloa-images-area-card,
+.baloa-links-area-card,
+.baloa-schema-prob-row {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-sm) !important;
+  box-shadow: var(--shadow-sm) !important;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease !important;
+}
+
+.baloa-prob-context-card:hover,
+.baloa-prob-google-preview-card:hover,
+.baloa-llms-crawlers-card:hover,
+.baloa-claim-card:hover,
+.baloa-schema-component-card:hover,
+.baloa-schema-type-card:hover,
+.baloa-metatags-component-card:hover,
+.baloa-cwv-metric-card:hover,
+.baloa-eeat-pillar-card:hover,
+.baloa-llms-file-card:hover,
+.seostruct-area-card:hover,
+.readability-area-card:hover,
+.baloa-images-area-card:hover,
+.baloa-links-area-card:hover,
+.baloa-schema-prob-row:hover {
+  background: var(--bg-hover) !important;
+  border-color: var(--accent-bright) !important;
+}
+
+/* 4/5-Component Overview Rows (Schema, MetaTags, EEAT, CWV) */
+.baloa-schema-components-row,
+.baloa-metatags-components-row,
+.baloa-eeat-pillars-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 14px !important;
+  margin-top: 24px !important;
+  margin-bottom: 24px !important;
+  width: 100% !important;
+}
+
+.baloa-cwv-metrics-grid {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  width: 100% !important;
+}
+
+.baloa-schema-types-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)) !important;
+  gap: 14px !important;
+  width: 100% !important;
+}
+
+.readability-areas-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+  width: 100% !important;
+}
+
+.baloa-schema-component-card,
+.baloa-metatags-component-card {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 14px 16px !important;
+  gap: 10px !important;
+}
+
+/* Subnav Tabs (Schema / Grafo) */
+.baloa-schema-subnav-bar {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-top: 24px !important;
+  margin-bottom: 16px !important;
+  width: 100% !important;
+}
+
+.baloa-schema-subnav-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 8px 16px !important;
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-sm) !important;
+  color: var(--text-secondary) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  box-shadow: var(--shadow-sm) !important;
+  transition: all 0.2s ease !important;
+}
+
+.baloa-schema-subnav-btn:hover {
+  background: var(--bg-hover) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--accent-bright) !important;
+}
+
+.baloa-schema-subnav-btn.active {
+  background: rgba(37, 99, 235, 0.08) !important;
+  color: var(--accent-bright) !important;
+  border-color: var(--accent-bright) !important;
+}
+
+.baloa-llms-bot-pill,
+.baloa-eeat-check-item {
+  background: transparent !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-left: 1px solid var(--border-subtle) !important;
+  border-radius: var(--radius-sm) !important;
+  box-shadow: none !important;
+  transition: border-color 0.2s ease, background-color 0.2s ease !important;
+}
+
+.baloa-llms-bot-pill:hover,
+.baloa-eeat-check-item:hover {
+  background: var(--bg-hover) !important;
+  border-color: var(--accent-bright) !important;
+}
+
+.baloa-llms-bot-pill.bot-allowed,
+.baloa-llms-bot-pill.bot-blocked,
+.baloa-llms-bot-pill.bot-unlisted,
+.baloa-eeat-check-item.sev-error,
+.baloa-eeat-check-item.sev-critical,
+.baloa-eeat-check-item.sev-warning,
+.baloa-eeat-check-item.sev-pass,
+.baloa-eeat-check-item.sev-info {
+  border-left: 1px solid var(--border-subtle) !important;
+}
+
+.baloa-eeat-check-rec {
+  background: transparent !important;
+  border: none !important;
+  border-left: none !important;
+  padding: 0 !important;
+  margin-top: 2px !important;
+  font-size: 12.5px !important;
+  color: var(--text-secondary) !important;
+  line-height: 1.5 !important;
+}
+
+.baloa-eeat-check-rec strong {
+  color: var(--text-primary) !important;
+  font-weight: 600 !important;
+  margin-right: 4px !important;
+}
+
+/* 4. Global Modals & Detail Dialogs (100% Theme Adaptive) */
+.baloa-modal,
+.baloa-links-detail-card,
+.baloa-images-detail-card,
+.baloa-prob-detail-card,
+.baloa-fix-panel,
+[class*="-detail-card"] {
+  background: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: var(--shadow-lg, 0 20px 50px rgba(0, 0, 0, 0.25)) !important;
+}
+
+.baloa-links-detail-head,
+.baloa-images-detail-head,
+.baloa-modal-header,
+.baloa-fix-header,
+[class*="-detail-head"] {
+  background: var(--bg-card) !important;
+  border-bottom: 1px solid var(--border) !important;
+  color: var(--text-primary) !important;
+}
+
+.baloa-links-detail-title,
+.baloa-images-detail-title,
+.baloa-modal-header h3,
+[class*="-detail-title"] {
+  color: var(--text-primary) !important;
+}
+
+.baloa-links-detail-close-btn,
+.baloa-images-detail-close-btn,
+#baloa-modal-close,
+[class*="-detail-close-btn"] {
+  color: var(--text-muted) !important;
+}
+
+.baloa-links-detail-close-btn:hover,
+.baloa-images-detail-close-btn:hover,
+#baloa-modal-close:hover,
+[class*="-detail-close-btn"]:hover {
+  color: var(--text-primary) !important;
+  background: var(--bg-hover) !important;
+}
+
+.baloa-detail-val {
+  background: var(--bg-hover) !important;
+  border: 1px solid var(--border-subtle) !important;
+  color: var(--text-primary) !important;
+  border-radius: var(--radius-sm) !important;
+}
+
+.baloa-detail-label {
+  color: var(--text-muted) !important;
+}
+
+/* ═══════════════════════════════════════════════════
+   KEYFRAMES
+   ═══════════════════════════════════════════════════ */
+
+@keyframes baloa-slide-down {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══════════════════════════════════════════════════
+   PROBLEMAS VIEW (ACTION FIRST & PROGRESSIVE DISCLOSURE)
+   ═══════════════════════════════════════════════════ */
+
+/* ── 1. HEADER ── */
+.baloa-prob-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.baloa-prob-header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.baloa-prob-title-main {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.baloa-prob-subtitle {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.baloa-btn-reanalyze {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+}
+
+.baloa-btn-reanalyze:hover {
+  background: var(--bg-hover);
+  border-color: var(--accent-bright);
+  transform: translateY(-1px);
+}
+
+/* ── WORKFLOW STEPPER & HEADER UNIFICADO (VISTA EXACTA) ── */
+.baloa-prob-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.baloa-prob-title-main {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.baloa-prob-stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 6px 14px;
+}
+
+.baloa-prob-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+.baloa-prob-step:hover:not(.active) {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.baloa-prob-step .step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--bg-secondary);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  transition: all 0.2s ease;
+}
+
+.baloa-prob-step.active {
+  color: #ffffff;
+  background: var(--accent);
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+}
+
+.baloa-prob-step.active .step-num {
+  background: #ffffff;
+  color: var(--accent);
+}
+
+.baloa-prob-step.completed {
+  color: var(--green);
+}
+
+.baloa-prob-step.completed .step-num {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--green);
+}
+
+.baloa-prob-stepper .step-divider {
+  width: 18px;
+  height: 2px;
+  background: var(--border-subtle);
+  border-radius: 1px;
+}
+
+.baloa-btn-reanalyze-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.baloa-btn-reanalyze-outline:hover {
+  background: var(--bg-hover);
+  border-color: var(--accent-bright);
+  color: var(--accent-bright);
+}
+
+/* ── WORKSPACE MASTER-DETAIL (2 COLUMNAS ESPACIOSAS) ── */
+.baloa-prob-workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(380px, 430px) 1fr;
+  gap: 24px;
+  align-items: start;
+  margin-bottom: 24px;
+}
+
+@media (min-width: 1440px) {
+  .baloa-prob-workspace-grid {
+    grid-template-columns: 420px 1fr;
+    gap: 28px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .baloa-prob-workspace-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Columna Izquierda: Tarjeta "Problemas encontrados" */
+.baloa-prob-master-col {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.baloa-prob-master-header {
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.baloa-prob-master-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.baloa-prob-master-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.baloa-prob-count-pill {
+  font-size: 11.5px;
+  font-weight: 700;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  padding: 2px 8px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+}
+
+.baloa-prob-search-wrap {
+  width: 100%;
+}
+
+.baloa-prob-search-input {
+  width: 100%;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 7px 12px;
+  font-size: 12.5px;
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.baloa-prob-search-input:focus {
+  border-color: var(--accent);
+}
+
+.baloa-prob-filter-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.baloa-prob-chip {
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.baloa-prob-chip:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+
+.baloa-prob-chip.is-active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+  font-weight: 700;
+}
+
+.baloa-prob-chip .chip-count {
+  font-size: 10px;
+  opacity: 0.85;
+}
+
+.baloa-prob-master-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 10px;
+  max-height: 640px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Tarjeta individual de problema (Estructura en 2 niveles espaciosa) */
+.baloa-prob-master-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  position: relative;
+  user-select: none;
+  background: var(--bg-card);
+  flex-shrink: 0;
+  min-height: 62px;
+  box-sizing: border-box;
+  overflow: visible;
+}
+
+.baloa-prob-master-item:hover {
+  background: var(--bg-hover);
+  border-color: var(--border);
+}
+
+.baloa-prob-master-item.is-selected {
+  background: rgba(37, 99, 235, 0.06);
+  border-color: var(--accent-bright);
+}
+
+[data-theme="dark"] .baloa-prob-master-item.is-selected {
+  background: rgba(37, 99, 235, 0.12);
+  border-color: rgba(59, 130, 246, 0.4);
+}
+
+.baloa-prob-master-item.is-selected::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent-bright);
+}
+
+.baloa-prob-master-item.sev-critical.is-selected::before {
+  background: var(--red);
+}
+
+.baloa-prob-master-item.sev-warning.is-selected::before {
+  background: var(--orange);
+}
+
+.baloa-prob-master-item.sev-improvement.is-selected::before {
+  background: var(--green);
+}
+
+.baloa-prob-master-item.sev-info.is-selected::before {
+  background: var(--accent-blue);
+}
+
+.baloa-prob-master-item-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+}
+
+.baloa-prob-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 5px;
+  background: var(--orange);
+}
+
+.baloa-prob-status-dot.sev-critical {
+  background: var(--red);
+}
+
+.baloa-prob-status-dot.sev-warning {
+  background: var(--orange);
+}
+
+.baloa-prob-status-dot.sev-improvement {
+  background: var(--green);
+}
+
+.baloa-prob-status-dot.sev-info {
+  background: var(--accent-blue);
+}
+
+.baloa-prob-master-item-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.4;
+  word-break: break-word;
+  white-space: normal;
+  flex: 1;
+}
+
+.baloa-prob-master-item.is-selected .baloa-prob-master-item-title {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.baloa-prob-master-item-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  width: 100%;
+  padding-left: 16px;
+  min-height: 22px;
+}
+
+.baloa-prob-mod-pill {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+  text-transform: capitalize;
+}
+
+.baloa-prob-pts-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(16, 185, 129, 0.12);
+  color: var(--green);
+}
+
+.baloa-prob-master-footer {
+  padding: 12px 18px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+}
+
+.baloa-prob-ignored-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: transparent;
+  border: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent-bright);
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.15s ease;
+}
+
+.baloa-prob-ignored-link:hover {
+  color: var(--accent-hover, #4f46e5);
+}
+
+/* Columna Derecha: Tarjeta de Detalle, Métrica y SERP Preview */
+.baloa-prob-detail-col {
+  min-width: 0;
+}
+
+.baloa-prob-detail-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px 28px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.baloa-step-pill {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(37, 99, 235, 0.1);
+  color: var(--accent-bright);
+}
+
+.baloa-step-pill.active {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.baloa-prob-header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.baloa-btn-back-arrow {
+  background: transparent;
+  border: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent-bright);
+  cursor: pointer;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.15s ease;
+}
+
+.baloa-btn-back-arrow:hover {
+  text-decoration: underline;
+  transform: translateX(-2px);
+}
+
+/* ── BARRA DE NAVEGACIÓN BREADCRUMB EN MÓDULOS (SPA) ── */
+.baloa-module-top-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  margin-bottom: 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.baloa-module-top-nav .baloa-btn-back-arrow {
+  font-size: 13px;
+}
+
+.baloa-module-top-nav .baloa-nav-sep {
+  color: var(--text-muted);
+  font-size: 13px;
+  user-select: none;
+}
+
+.baloa-module-top-nav .baloa-nav-current {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.baloa-pulse-highlight {
+  outline: 2px solid var(--accent-bright) !important;
+  box-shadow: 0 0 12px rgba(37, 99, 235, 0.35) !important;
+  transition: all 0.3s ease-in-out;
+}
+
+/* ── TARJETA DE TRANSICIÓN A PASO 3 (EN PASO 2) ── */
+.baloa-prob-step-transition-card {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.08) 0%, rgba(99, 102, 241, 0.04) 100%);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  border-radius: var(--radius);
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-top: 4px;
+}
+
+.baloa-transition-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.baloa-transition-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-bright);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.baloa-transition-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.baloa-transition-desc {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+  margin: 0;
+}
+
+.baloa-btn-goto-step3 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--gradient-premium);
+  color: #ffffff;
+  padding: 11px 22px;
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.baloa-btn-goto-step3:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.4);
+}
+
+@media (max-width: 768px) {
+  .baloa-prob-step-transition-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+  .baloa-btn-goto-step3 {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ── ESPACIO DE TRABAJO DE SOLUCIÓN (PASO 3) ── */
+.baloa-prob-solution-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.highlight-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.highlight-meta {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--green);
+}
+
+.highlight-actions-flex {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.baloa-btn-secondary-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  padding: 9px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+.baloa-btn-secondary-link:hover {
+  background: var(--bg-hover);
+  border-color: var(--accent);
+  color: var(--accent-bright);
+}
+
+.baloa-prob-inline-solution-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+}
+
+.baloa-inline-sol-header {
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+}
+
+.baloa-inline-sol-header h4 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.baloa-inline-sol-body {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.baloa-inline-sol-body pre {
+  font-family: var(--font-mono, 'JetBrains Mono', Consolas, monospace);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-x: auto;
+  margin: 10px 0 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+[data-theme="light"] .baloa-inline-sol-body pre {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.baloa-inline-sol-body code {
+  font-family: var(--font-mono, 'JetBrains Mono', Consolas, monospace);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 12px;
+}
+
+[data-theme="light"] .baloa-inline-sol-body code {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.baloa-inline-sol-body pre code {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  color: inherit !important;
+  font-size: inherit !important;
+}
+
+.baloa-prob-sol-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 16px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.baloa-btn-goto-step4 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--green);
+  color: #ffffff;
+  padding: 9px 18px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25);
+  transition: all 0.2s ease;
+}
+
+.baloa-btn-goto-step4:hover {
+  background: var(--green-dim);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+}
+
+.baloa-btn-next-problem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  padding: 9px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.baloa-btn-next-problem:hover {
+  background: var(--bg-hover);
+  border-color: var(--accent);
+  color: var(--accent-bright);
+}
+
+.baloa-prob-detail-top-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.baloa-prob-detail-title-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.baloa-prob-detail-title {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.baloa-prob-detail-desc {
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  margin: 0;
+}
+
+/* ── ESPACIO DE TRABAJO DE DIAGNÓSTICO (PASO 2) ── */
+.baloa-prob-review-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.baloa-prob-affected-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+  margin-bottom: -4px;
+}
+
+.baloa-prob-affected-row .baloa-prob-field-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.baloa-prob-affected-row .baloa-prob-affected-url {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-bright);
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.baloa-prob-affected-row .baloa-prob-affected-url:hover {
+  text-decoration: underline;
+}
+
+.baloa-prob-detail-subgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: stretch;
+}
+
+@media (max-width: 900px) {
+  .baloa-prob-detail-subgrid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+.baloa-prob-contextual-col {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.baloa-prob-contextual-col > .baloa-prob-context-card {
+  flex: 1;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.baloa-prob-gauge-container {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.baloa-prob-detail-body-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .baloa-prob-detail-body-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+.baloa-prob-detail-left-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.baloa-prob-field-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.baloa-prob-field-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.baloa-prob-affected-url {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--accent-bright);
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.baloa-prob-affected-url:hover {
+  text-decoration: underline;
+}
+
+.baloa-prob-metric-val {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.baloa-prob-gauge-track {
+  height: 7px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+.baloa-prob-gauge-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.baloa-prob-gauge-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.baloa-prob-impact-grid-mini {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  background: transparent;
+  padding: 8px 0;
+  border-radius: 0;
+  border: none;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.baloa-prob-impact-mini-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.baloa-prob-impact-mini-item .baloa-impact-lbl {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.baloa-prob-impact-mini-item .baloa-impact-val {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.baloa-btn-solucionar-now {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--accent);
+  color: #ffffff;
+  padding: 9px 20px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.25);
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.baloa-btn-solucionar-now:hover {
+  background: var(--accent-bright);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+  color: #ffffff;
+}
+
+.baloa-btn-solucionar-now.baloa-btn-pro-upsell,
+.baloa-btn-action-dominant.baloa-btn-pro-upsell {
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(99, 102, 241, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.baloa-btn-solucionar-now.baloa-btn-pro-upsell:hover,
+.baloa-btn-action-dominant.baloa-btn-pro-upsell:hover {
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.45);
+  color: #ffffff;
+}
+
+.baloa-prob-badge.baloa-prob-badge-readonly {
+  background: rgba(148, 163, 184, 0.12);
+  color: #94a3b8;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.baloa-prob-badge.baloa-prob-badge-permission {
+  background: rgba(245, 158, 11, 0.12);
+  color: #f59e0b;
+  border: 1px solid rgba(245, 158, 11, 0.25);
+}
+
+.baloa-prob-badge.baloa-prob-badge-expert {
+  background: rgba(139, 92, 246, 0.15);
+  color: #a78bfa;
+  border: 1px solid rgba(139, 92, 246, 0.35);
+}
+
+.baloa-prob-badge.baloa-prob-badge-resolved {
+  background: rgba(16, 185, 129, 0.15);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.baloa-prob-auto-pill.expert {
+  background: rgba(139, 92, 246, 0.15);
+  color: #a78bfa;
+  border: 1px solid rgba(139, 92, 246, 0.35);
+}
+
+.baloa-prob-auto-pill.resolved {
+  background: rgba(16, 185, 129, 0.15);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.baloa-prob-state-note.baloa-prob-badge-expert {
+  background: rgba(139, 92, 246, 0.08);
+  border-left-color: #8b5cf6;
+  color: #c4b5fd;
+}
+
+.baloa-prob-state-note.baloa-prob-badge-resolved {
+  background: rgba(16, 185, 129, 0.08);
+  border-left-color: #10b981;
+  color: #6ee7b7;
+}
+
+.baloa-prob-state-note {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: rgba(99, 102, 241, 0.04);
+  border: none;
+  border-left: 3px solid var(--accent);
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.baloa-prob-state-note p {
+  margin: 0;
+}
+
+.baloa-prob-state-note.baloa-prob-badge-readonly {
+  background: rgba(148, 163, 184, 0.08);
+  border-left-color: #94a3b8;
+  color: #94a3b8;
+}
+
+.baloa-prob-state-note.baloa-prob-badge-permission {
+  background: rgba(245, 158, 11, 0.08);
+  border-left-color: #f59e0b;
+  color: #fbbf24;
+}
+
+/* Google SERP Preview Card Exacta */
+.baloa-prob-google-preview-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.baloa-prob-google-mock-header {
+  background: var(--bg-secondary);
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.baloa-mock-search-icon {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.baloa-mock-search-bar {
+  flex: 1;
+  height: 8px;
+  background: var(--border);
+  border-radius: 4px;
+}
+
+.baloa-prob-google-preview-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.baloa-prob-google-preview-tag {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+  margin-bottom: 2px;
+}
+
+.baloa-prob-google-serp-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1a0dab;
+  line-height: 1.3;
+  margin: 0;
+  cursor: pointer;
+}
+
+[data-theme="dark"] .baloa-prob-google-serp-title {
+  color: #8ab4f8;
+}
+
+.baloa-prob-google-serp-url {
+  font-size: 12px;
+  color: #202124;
+  line-height: 1.2;
+  word-break: break-all;
+}
+
+[data-theme="dark"] .baloa-prob-google-serp-url {
+  color: #bdc1c6;
+}
+
+.baloa-prob-google-serp-desc {
+  font-size: 12.5px;
+  color: #4d5156;
+  line-height: 1.4;
+  margin: 0;
+}
+
+[data-theme="dark"] .baloa-prob-google-serp-desc {
+  color: #9aa0a6;
+}
+
+/* ── WIDGETS CONTEXTUALES INTELIGENTES ── */
+.baloa-prob-context-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.baloa-prob-context-header {
+  padding: 10px 14px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+[data-theme="dark"] .baloa-prob-context-header {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.baloa-prob-context-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.baloa-context-icon {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.baloa-context-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: block;
+}
+
+.baloa-context-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  display: block;
+}
+
+.baloa-context-tag {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: rgba(79, 70, 229, 0.1);
+  color: var(--accent-indigo, #4f46e5);
+  border: 1px solid rgba(79, 70, 229, 0.2);
+  letter-spacing: 0.03em;
+}
+
+.baloa-context-tag.good {
+  background: rgba(16, 185, 129, 0.1);
+  color: var(--green, #10b981);
+  border-color: rgba(16, 185, 129, 0.2);
+}
+
+.baloa-context-tag.warning {
+  background: rgba(245, 158, 11, 0.1);
+  color: var(--orange, #f59e0b);
+  border-color: rgba(245, 158, 11, 0.2);
+}
+
+.baloa-context-tag.hard {
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--red, #ef4444);
+  border-color: rgba(239, 68, 68, 0.2);
+}
+
+/* 1. Voice & Speakable Card */
+.baloa-prob-voice-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.baloa-voice-wave-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.baloa-voice-wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 18px;
+}
+
+.baloa-voice-wave span {
+  display: block;
+  width: 3px;
+  background: var(--accent-indigo, #6366f1);
+  border-radius: 3px;
+  animation: voiceWave 1.2s ease-in-out infinite alternate;
+}
+
+.baloa-voice-wave .w1 { height: 6px; animation-delay: 0.1s; }
+.baloa-voice-wave .w2 { height: 14px; animation-delay: 0.3s; }
+.baloa-voice-wave .w3 { height: 18px; animation-delay: 0.5s; }
+.baloa-voice-wave .w4 { height: 10px; animation-delay: 0.2s; }
+.baloa-voice-wave .w5 { height: 8px; animation-delay: 0.4s; }
+
+@keyframes voiceWave {
+  0% { transform: scaleY(0.4); opacity: 0.6; }
+  100% { transform: scaleY(1.1); opacity: 1; }
+}
+
+.baloa-voice-wave-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.baloa-voice-bubble {
+  background: var(--bg-hover, rgba(99, 102, 241, 0.05));
+  border: 1px solid rgba(99, 102, 241, 0.15);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.baloa-voice-quote {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-primary);
+  font-style: italic;
+  margin: 0;
+}
+
+.baloa-voice-footer-meta {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+/* 2. Readability Card */
+.baloa-prob-read-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.baloa-read-metric-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.baloa-read-big-score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-hover);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 16px;
+  min-width: 90px;
+}
+
+.baloa-read-big-score .score-val {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.baloa-read-big-score .score-scale {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.baloa-read-big-score .score-lbl {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.baloa-read-substats {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.read-sub-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  padding: 4px 8px;
+  background: var(--bg-input, rgba(0,0,0,0.02));
+  border-radius: 4px;
+  border: 1px solid var(--border-subtle);
+}
+
+.read-sub-item .sub-val {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.read-sub-item .sub-lbl {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.baloa-read-audience-hint {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+  padding: 6px 10px;
+  background: rgba(59, 130, 246, 0.06);
+  border-radius: 4px;
+  border: 1px solid rgba(59, 130, 246, 0.15);
+}
+
+/* 3. EEAT Card */
+.baloa-prob-eeat-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.baloa-eeat-profile-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg-hover);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.baloa-eeat-avatar {
+  font-size: 20px;
+  line-height: 1;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(79, 70, 229, 0.1);
+  border-radius: 50%;
+}
+
+.baloa-eeat-info strong {
+  display: block;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.baloa-eeat-info span {
+  display: block;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.baloa-eeat-checks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.eeat-chk {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 4px;
+}
+
+.eeat-chk.pass {
+  background: rgba(16, 185, 129, 0.08);
+  color: var(--green);
+  border: 1px solid rgba(16, 185, 129, 0.15);
+}
+
+.eeat-chk.warn {
+  background: rgba(245, 158, 11, 0.08);
+  color: var(--orange);
+  border: 1px solid rgba(245, 158, 11, 0.15);
+}
+
+/* 4. Resources Card */
+.baloa-prob-res-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.baloa-res-stat-banner {
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: var(--bg-hover);
+  padding: 8px 12px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+
+.baloa-res-items-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.res-item-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  line-height: 1.3;
+}
+
+.res-dot {
+  color: var(--accent-indigo, #6366f1);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.res-txt {
+  word-break: break-all;
+}
+
+/* 5. AI Grounding / AEO Card */
+.baloa-prob-ai-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.baloa-ai-query-box {
+  font-size: 12px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.baloa-ai-response-box {
+  background: var(--bg-hover);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.response-txt {
+  font-size: 12.5px;
+  color: var(--text-primary);
+  line-height: 1.45;
+  margin: 0;
+  font-style: italic;
+}
+
+.response-source-tag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+}
+
+.src-pill {
+  background: var(--accent-indigo, #4f46e5);
+  color: #fff;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.src-dom {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.src-verified {
+  color: var(--green);
+  margin-left: auto;
+  font-weight: 600;
+}
+
+.baloa-prob-detail-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 12px;
+  margin-top: 2px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.baloa-prob-sub-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.15s ease;
+}
+
+.baloa-prob-sub-link:hover {
+  color: var(--accent-bright);
+}
+
+.baloa-prob-sub-link.baloa-prob-module-link {
+  color: var(--accent-bright);
+  font-weight: 700;
+}
+
+.baloa-prob-sub-link.baloa-prob-module-link:hover {
+  color: var(--accent-purple-bright);
+}
+
+/* Badges de severidad */
+.baloa-prob-badge {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 20px;
+  text-transform: capitalize;
+}
+
+.baloa-prob-badge.sev-critical {
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--red);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+}
+.baloa-prob-badge.sev-warning {
+  background: rgba(245, 158, 11, 0.12);
+  color: var(--orange);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+}
+.baloa-prob-badge.sev-improvement {
+  background: rgba(16, 185, 129, 0.12);
+  color: var(--green);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+.baloa-prob-badge.sev-info {
+  background: rgba(59, 130, 246, 0.12);
+  color: var(--accent-blue);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+}
+
+/* ── 6. ESTADOS VACÍOS & ERROR ── */
+.baloa-prob-empty-state {
+  text-align: center;
+  padding: 48px 24px;
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.baloa-prob-empty-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.baloa-prob-empty-state.success .baloa-prob-empty-icon {
+  background: rgba(16, 185, 129, 0.12);
+  color: var(--green);
+}
+
+.baloa-prob-empty-state.filter .baloa-prob-empty-icon {
+  background: rgba(99, 102, 241, 0.1);
+  color: var(--accent-bright);
+}
+
+.baloa-prob-empty-state.error .baloa-prob-empty-icon {
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--red);
+}
+
+.baloa-prob-empty-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.baloa-prob-empty-desc {
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  max-width: 440px;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.baloa-prob-empty-init {
+  text-align: center;
+  padding: 48px 24px;
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.baloa-prob-empty-init .baloa-prob-empty-icon {
+  background: var(--bg-secondary);
+  color: var(--text-muted);
+}
+
+.baloa-prob-empty-init h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.baloa-prob-empty-init p {
+  font-size: 13px;
+  color: var(--text-muted);
+  max-width: 400px;
+  margin: 0;
+}
+
+/* ── 7. RESPONSIVE DESIGN (TABLET & MOBILE) ── */
+@media (max-width: 900px) {
+  .baloa-prob-topbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .baloa-prob-stepper {
+    overflow-x: auto;
+    padding: 6px 0;
+    justify-content: flex-start;
+  }
+
+  .baloa-prob-workspace-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .baloa-prob-detail-card {
+    padding: 20px 18px;
+  }
+
+  .baloa-prob-detail-body-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  .baloa-btn-reanalyze-outline {
+    width: 100%;
+    justify-content: center;
+    padding: 10px;
+  }
+
+  .baloa-btn-solucionar-now {
+    width: 100%;
+  }
+
+  .baloa-prob-detail-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .baloa-prob-sub-link {
+    justify-content: center;
+    padding: 8px 12px;
+  }
+}
+
+/* ==========================================================================
+   Input Highlight Animation (Focus URL Action)
+   ========================================================================== */
+.baloa-url-input-highlight {
+  outline: 2px solid var(--accent, #6366f1) !important;
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.25) !important;
+  animation: baloaPulseHighlight 1.8s ease-in-out;
+}
+
+@keyframes baloaPulseHighlight {
+  0% {
+    box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(99, 102, 241, 0.3);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(99, 102, 241, 0);
+  }
+}
+
+/* ==========================================================================
+   Closing Card (Optimization / Sitemap Flow)
+   ========================================================================== */
+.baloa-prob-empty-closing-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 40px 24px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.baloa-btn-goto-sitemap {
+  background: var(--accent, #6366f1);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: var(--radius-sm, 6px);
+  padding: 10px 20px;
+  cursor: pointer;
+  border: none;
+  transition: background 0.15s ease, transform 0.15s ease;
+  text-decoration: none;
+}
+
+.baloa-btn-goto-sitemap:hover {
+  background: var(--accent-hover, #4f46e5);
+  transform: translateY(-1px);
+}
+
+

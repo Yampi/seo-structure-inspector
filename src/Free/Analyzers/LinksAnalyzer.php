@@ -1,4 +1,6 @@
 <?php
+declare(strict_types=1);
+
 /**
  * BaloaStructureAuditorSEO\Free\Analyzers\LinksAnalyzer
  *
@@ -15,10 +17,10 @@ namespace BaloaStructureAuditorSEO\Free\Analyzers;
 
 use BaloaStructureAuditorSEO\Core\ScoringEngine;
 use BaloaStructureAuditorSEO\Core\BaseAnalyzer;
-use BaloaStructureAuditorSEO\Analyzers\Links\InternalLinksCheck;
-use BaloaStructureAuditorSEO\Analyzers\Links\ExternalLinksCheck;
-use BaloaStructureAuditorSEO\Analyzers\Links\CanonicalCheck;
-use BaloaStructureAuditorSEO\Analyzers\Links\BrokenLinksCheck;
+use BaloaStructureAuditorSEO\Free\Analyzers\Links\InternalLinksCheck;
+use BaloaStructureAuditorSEO\Free\Analyzers\Links\ExternalLinksCheck;
+use BaloaStructureAuditorSEO\Free\Analyzers\Links\CanonicalCheck;
+use BaloaStructureAuditorSEO\Free\Analyzers\Links\BrokenLinksCheck;
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
@@ -32,10 +34,13 @@ class LinksAnalyzer extends BaseAnalyzer {
      * @param array  $context Optional context.
      * @return array Standard module result via ScoringEngine::build_result().
      */
-    public static function analyze( string $html, string $url = '', array $context = [] ): array|\BaloaStructureAuditorSEO\Core\DTO\ModuleResult {
-        $dom   = self::load_dom( $html );
+    public function analyze( \BaloaStructureAuditorSEO\Core\DTO\AnalysisContext $context ): \BaloaStructureAuditorSEO\Core\DTO\AnalyzerResult {
+		$html = $context->html;
+		$url = $context->url;
+		$context_array = $context->extra;
+        $dom   = \BaloaStructureAuditorSEO\Core\Utils\DOMUtils::load_dom( $html );
         $xpath = new \DOMXPath( $dom );
-        $base  = self::get_base_url( $url );
+        $base  = \BaloaStructureAuditorSEO\Core\Utils\DOMUtils::get_base_url( $url );
 
         $checks  = [];
         $details = [];
@@ -74,25 +79,23 @@ class LinksAnalyzer extends BaseAnalyzer {
         // ——————————————————————————————————————————————————————————————————————————————
         $enable_broken_links_check = \BaloaStructureAuditorSEO\Admin\Settings::get_option( 'enable_broken_links_check' );
         if ( $enable_broken_links_check ) {
-            $total_links = count( $internal ) + count( $external );
-            
+            // URLs únicas: el mismo enlace en cabecera y pie se comprueba una sola vez.
+            $internal_urls = array_values( array_unique( array_column( $internal, 'href' ) ) );
+            $external_urls = array_values( array_unique( array_column( $external, 'href' ) ) );
+            $total_links   = count( $internal_urls ) + count( $external_urls );
+
             if ( $total_links > 0 ) {
                 // If total links <= 20, check all
                 // If total links > 20, sample first 10 internal and first 10 external
                 $urls_to_check = [];
-                
+
                 if ( $total_links <= 20 ) {
-                    $urls_to_check = array_merge(
-                        array_column( $internal, 'href' ),
-                        array_column( $external, 'href' )
-                    );
+                    $urls_to_check = array_merge( $internal_urls, $external_urls );
                 } else {
                     // Sample first 10 internal and first 10 external
-                    $internal_sample = array_slice( $internal, 0, 10 );
-                    $external_sample = array_slice( $external, 0, 10 );
                     $urls_to_check = array_merge(
-                        array_column( $internal_sample, 'href' ),
-                        array_column( $external_sample, 'href' )
+                        array_slice( $internal_urls, 0, 10 ),
+                        array_slice( $external_urls, 0, 10 )
                     );
                 }
                 
@@ -150,7 +153,7 @@ class LinksAnalyzer extends BaseAnalyzer {
             $type        = $is_internal ? 'internal' : 'external';
             $link        = [ 'href' => $href, 'text' => $text, 'type' => $type ];
 
-            if ( empty( $text ) ) {
+            if ( '' === $text && ! self::is_hidden_link( $a ) && '' === self::accessible_name( $a, $dom ) ) {
                 $notext[] = $link;
             }
 
@@ -166,4 +169,48 @@ class LinksAnalyzer extends BaseAnalyzer {
 
         return compact( 'internal', 'external', 'notext', 'nofollow_internal' );
     }
+
+    /**
+     * Enlace oculto a lectores y teclado (aria-hidden="true"): decorativo, no necesita nombre.
+     */
+    private static function is_hidden_link( \DOMElement $a ): bool {
+        return 'true' === strtolower( trim( $a->getAttribute( 'aria-hidden' ) ) );
+    }
+
+    /**
+     * Nombre accesible del enlace sin texto propio (simplificación de accname):
+     * aria-labelledby, aria-label, alt de una imagen hija y, como último recurso, title.
+     * Google también usa el alt de la imagen enlazada como texto ancla.
+     */
+    private static function accessible_name( \DOMElement $a, \DOMDocument $dom ): string {
+        $labelledby = trim( $a->getAttribute( 'aria-labelledby' ) );
+        if ( '' !== $labelledby ) {
+            $parts = [];
+            foreach ( preg_split( '/\s+/', $labelledby ) ?: [] as $ref ) {
+                $node = $dom->getElementById( $ref );
+                if ( $node ) {
+                    $parts[] = trim( $node->textContent );
+                }
+            }
+            $name = trim( implode( ' ', $parts ) );
+            if ( '' !== $name ) {
+                return $name;
+            }
+        }
+        $label = trim( $a->getAttribute( 'aria-label' ) );
+        if ( '' !== $label ) {
+            return $label;
+        }
+        foreach ( $a->getElementsByTagName( 'img' ) as $img ) {
+            $alt = trim( $img->getAttribute( 'alt' ) );
+            if ( '' !== $alt ) {
+                return $alt;
+            }
+        }
+        return trim( $a->getAttribute( 'title' ) );
+    }
+
+	public function id(): string {
+		return 'links';
+	}
 }
