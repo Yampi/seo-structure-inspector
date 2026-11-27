@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace BaloaStructureAuditorSEO\Free\Analyzers;
 
+use BaloaStructureAuditorSEO\Core\Evidence;
 use BaloaStructureAuditorSEO\Core\ScoringEngine;
 use BaloaStructureAuditorSEO\Core\CheckPresenter;
 use BaloaStructureAuditorSEO\Core\BaseAnalyzer;
@@ -67,15 +68,15 @@ class MetaTagsAnalyzer extends BaseAnalyzer {
         $details['title'] = $title;
 
         if ( ! $title ) {
-            return [ [ 'id' => 'meta_title', 'severity' => 'error', 'category' => 'seo', 'context' => [ 'length' => 0, 'value' => '' ] ] ];
+            return [ [ 'id' => 'meta_title', 'severity' => 'error', 'category' => 'seo', 'context' => [ 'length' => 0, 'value' => '' ], 'evidence' => Evidence::missing( __( '<title>', 'baloa-structure-auditor-seo' ) ) ] ];
         }
         if ( $title_len < 30 || $title_len > 60 ) {
             $message = $title_len > 60
                 /* translators: 1: longitud del title, 2: title */
-                ? sprintf( __( 'El title tiene %1$d caracteres («%2$s»): a partir de unos 60, Google suele cortarlo con puntos suspensivos.', 'baloa-structure-auditor-seo' ), $title_len, $title )
+                ? sprintf( __( 'The title has %1$d characters ("%2$s"): from about 60, Google usually cuts it off with an ellipsis.', 'baloa-structure-auditor-seo' ), $title_len, $title )
                 /* translators: 1: longitud del title, 2: title */
-                : sprintf( __( 'El title tiene solo %1$d caracteres («%2$s»): deja sin usar espacio para decir qué ofreces.', 'baloa-structure-auditor-seo' ), $title_len, $title );
-            return [ [ 'id' => 'meta_title', 'severity' => 'warning', 'category' => 'seo', 'message' => $message, 'context' => [ 'length' => $title_len, 'value' => $title ] ] ];
+                : sprintf( __( 'The title has only %1$d characters ("%2$s"): it leaves unused space to say what you offer.', 'baloa-structure-auditor-seo' ), $title_len, $title );
+            return [ [ 'id' => 'meta_title', 'severity' => 'warning', 'category' => 'seo', 'message' => $message, 'context' => [ 'length' => $title_len, 'value' => $title ], 'evidence' => Evidence::tag( '<title>' . $title . '</title>', sprintf( __( '%d characters', 'baloa-structure-auditor-seo' ), $title_len ), $title_len > 60 ? mb_substr( $title, 60 ) : '' ) ] ];
         }
         return [ [ 'id' => 'meta_title', 'severity' => 'pass', 'category' => 'seo', 'context' => [ 'length' => $title_len, 'value' => $title ] ] ];
     }
@@ -86,10 +87,10 @@ class MetaTagsAnalyzer extends BaseAnalyzer {
         $details['desc'] = $desc;
 
         if ( ! $desc ) {
-            return [ [ 'id' => 'meta_description', 'severity' => 'error', 'category' => 'seo', 'context' => [ 'length' => 0, 'value' => '' ] ] ];
+            return [ [ 'id' => 'meta_description', 'severity' => 'error', 'category' => 'seo', 'context' => [ 'length' => 0, 'value' => '' ], 'evidence' => Evidence::missing( __( '<meta name="description">', 'baloa-structure-auditor-seo' ) ) ] ];
         }
         if ( $desc_len < 70 || $desc_len > 155 ) {
-            return [ [ 'id' => 'meta_description', 'severity' => 'warning', 'category' => 'seo', 'context' => [ 'length' => $desc_len, 'value' => $desc ] ] ];
+            return [ [ 'id' => 'meta_description', 'severity' => 'warning', 'category' => 'seo', 'context' => [ 'length' => $desc_len, 'value' => $desc ], 'evidence' => Evidence::tag( '<meta name="description" content="' . $desc . '">', sprintf( __( '%d characters', 'baloa-structure-auditor-seo' ), $desc_len ), $desc_len > 155 ? mb_substr( $desc, 155 ) : '' ) ] ];
         }
         return [ [ 'id' => 'meta_description', 'severity' => 'pass', 'category' => 'seo', 'context' => [ 'length' => $desc_len, 'value' => $desc ] ] ];
     }
@@ -99,7 +100,7 @@ class MetaTagsAnalyzer extends BaseAnalyzer {
         $details['canonical'] = $canonical;
 
         if ( ! $canonical ) {
-            return [ [ 'id' => 'meta_canonical', 'severity' => 'warning', 'category' => 'seo', 'context' => [ 'value' => '' ] ] ];
+            return [ [ 'id' => 'meta_canonical', 'severity' => 'warning', 'category' => 'seo', 'context' => [ 'value' => '' ], 'evidence' => Evidence::missing( __( '<link rel="canonical">', 'baloa-structure-auditor-seo' ) ) ] ];
         }
         return [ [ 'id' => 'meta_canonical', 'severity' => 'pass', 'category' => 'seo', 'context' => [ 'value' => $canonical ] ] ];
     }
@@ -108,10 +109,10 @@ class MetaTagsAnalyzer extends BaseAnalyzer {
         $robots = self::meta( $xpath, 'name', 'robots' );
 
         if ( ! $robots ) {
-            return [ [ 'id' => 'meta_robots', 'severity' => 'warning', 'category' => 'seo', 'context' => [ 'value' => '' ] ] ];
+            return [ [ 'id' => 'meta_robots', 'severity' => 'warning', 'category' => 'seo', 'context' => [ 'value' => '' ], 'evidence' => Evidence::missing( __( '<meta name="robots">', 'baloa-structure-auditor-seo' ) ) ] ];
         }
         if ( str_contains( mb_strtolower( $robots ), 'noindex' ) ) {
-            return [ [ 'id' => 'meta_robots', 'severity' => 'error', 'category' => 'seo', 'context' => [ 'value' => $robots ] ] ];
+            return [ [ 'id' => 'meta_robots', 'severity' => 'error', 'category' => 'seo', 'context' => [ 'value' => $robots ], 'evidence' => Evidence::tag( '<meta name="robots" content="' . $robots . '">', __( 'prevents indexing', 'baloa-structure-auditor-seo' ) ) ] ];
         }
         return [ [ 'id' => 'meta_robots', 'severity' => 'pass', 'category' => 'seo', 'context' => [ 'value' => $robots ] ] ];
     }
@@ -120,7 +121,7 @@ class MetaTagsAnalyzer extends BaseAnalyzer {
         $viewport = self::meta( $xpath, 'name', 'viewport' );
 
         if ( ! $viewport ) {
-            return [ [ 'id' => 'meta_viewport', 'severity' => 'error', 'category' => 'seo', 'context' => [ 'value' => '' ] ] ];
+            return [ [ 'id' => 'meta_viewport', 'severity' => 'error', 'category' => 'seo', 'context' => [ 'value' => '' ], 'evidence' => Evidence::missing( __( '<meta name="viewport">', 'baloa-structure-auditor-seo' ) ) ] ];
         }
         return [ [ 'id' => 'meta_viewport', 'severity' => 'pass', 'category' => 'seo', 'context' => [ 'value' => $viewport ] ] ];
     }
@@ -146,7 +147,7 @@ class MetaTagsAnalyzer extends BaseAnalyzer {
         }
 
         if ( ! empty( $og_missing ) ) {
-            $checks[] = [ 'id' => 'og_incomplete', 'severity' => 'warning', 'category' => 'seo', 'context' => [ 'missing' => $og_missing ] ];
+            $checks[] = [ 'id' => 'og_incomplete', 'severity' => 'warning', 'category' => 'seo', 'context' => [ 'missing' => $og_missing ], 'evidence' => Evidence::missing( implode( ', ', $og_missing ) ) ];
         }
 
         return $checks;
@@ -157,7 +158,7 @@ class MetaTagsAnalyzer extends BaseAnalyzer {
         $checks = [];
 
         if ( ! $tw_card ) {
-            $checks[] = [ 'id' => 'twitter_card', 'severity' => 'warning', 'category' => 'seo', 'context' => [ 'value' => '' ] ];
+            $checks[] = [ 'id' => 'twitter_card', 'severity' => 'warning', 'category' => 'seo', 'context' => [ 'value' => '' ], 'evidence' => Evidence::missing( __( '<meta name="twitter:card">', 'baloa-structure-auditor-seo' ) ) ];
         } else {
             $checks[] = [ 'id' => 'twitter_card', 'severity' => 'pass', 'category' => 'seo', 'context' => [ 'value' => $tw_card ] ];
         }
@@ -181,8 +182,9 @@ class MetaTagsAnalyzer extends BaseAnalyzer {
                 'severity' => 'warning',
                 'category' => 'seo',
                 /* translators: %s: etiquetas que faltan */
-                'message'  => sprintf( __( 'A la vista previa en X (Twitter) le falta: %s.', 'baloa-structure-auditor-seo' ), implode( ', ', array_map( static fn( $t ) => $t . ' (ni ' . str_replace( 'twitter:', 'og:', $t ) . ')', $tw_missing ) ) ),
+                'message'  => sprintf( __( 'The X (Twitter) preview is missing: %s.', 'baloa-structure-auditor-seo' ), implode( ', ', array_map( static fn( $t ) => $t . ' (ni ' . str_replace( 'twitter:', 'og:', $t ) . ')', $tw_missing ) ) ),
                 'context'  => [ 'missing' => $tw_missing ],
+                'evidence' => Evidence::missing( implode( ', ', $tw_missing ) ),
             ];
         }
 

@@ -36,6 +36,45 @@
   --font-mono: 'JetBrains Mono', Consolas, monospace;
 }
 
+.baloa-evidence-total,
+.baloa-evidence-more {
+  margin: 6px 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.baloa-evidence-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.baloa-evidence-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 11px;
+  break-inside: avoid;
+}
+.baloa-evidence-row code {
+  font-family: var(--font-mono);
+  word-break: break-all;
+}
+.baloa-evidence-note {
+  flex: none;
+  color: var(--red);
+}
+.baloa-evidence-note.is-muted { color: var(--text-muted); }
+.baloa-evidence-mark { color: var(--red); text-decoration: underline; }
+.baloa-evidence-row.baloa-evidence-compare { justify-content: flex-start; }
+.baloa-evidence-source { flex: 0 0 140px; color: var(--text-muted); }
+.baloa-evidence-alert,
+.baloa-evidence-missing { margin: 6px 0; font-size: 12px; color: var(--red); }
+.baloa-evidence-number { margin: 4px 0; font-size: 20px; font-weight: 700; color: var(--red); }
+.baloa-evidence-track { display: none; }
+.baloa-evidence-goal { margin: 0 0 4px; font-size: 12px; color: var(--green); }
+
 body.agency-theme {
   background: var(--bg-page);
   color: var(--text-main);

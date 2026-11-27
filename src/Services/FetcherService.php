@@ -214,22 +214,41 @@ class FetcherService {
             return false;
         }
 
-        $ips = apply_filters( 'baloa_structure_auditor_seo_dns_ips', null, $parsed['host'], $url );
+        $host = trim( (string) $parsed['host'], '[]' );
+        $ips  = apply_filters( 'baloa_structure_auditor_seo_dns_ips', null, $host, $url );
         if ( ! is_array( $ips ) ) {
-            $ips = gethostbynamel( $parsed['host'] );
+            $ips = [];
+            $v4  = @gethostbynamel( $host );
+            if ( is_array( $v4 ) ) {
+                $ips = array_merge( $ips, $v4 );
+            }
+            if ( function_exists( 'dns_get_record' ) && defined( 'DNS_AAAA' ) ) {
+                $v6 = @dns_get_record( $host, DNS_AAAA );
+                if ( is_array( $v6 ) ) {
+                    foreach ( $v6 as $rec ) {
+                        if ( ! empty( $rec['ipv6'] ) ) {
+                            $ips[] = (string) $rec['ipv6'];
+                        }
+                    }
+                }
+            }
         }
-        if ( $ips === false || empty( $ips ) ) {
+        if ( empty( $ips ) ) {
             return false;
         }
 
         foreach ( $ips as $ip ) {
-            if ( $ip === '127.0.0.1' || $ip === '::1' || $ip === '0.0.0.0' ) {
+            $ip_str = strtolower( trim( (string) $ip ) );
+            if ( '' === $ip_str || $ip_str === '127.0.0.1' || $ip_str === '::1' || $ip_str === '0.0.0.0' || $ip_str === '169.254.169.254' ) {
                 return false;
             }
-            if ( filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) === false ) {
-                return false;
+            if ( str_starts_with( $ip_str, '::ffff:' ) ) {
+                $mapped_v4 = substr( $ip_str, 7 );
+                if ( filter_var( $mapped_v4, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) === false ) {
+                    return false;
+                }
             }
-            if ( $ip === '169.254.169.254' ) {
+            if ( filter_var( $ip_str, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) === false ) {
                 return false;
             }
         }
@@ -238,44 +257,102 @@ class FetcherService {
     }
 
     /**
-     * @param array<string, mixed> $args
+     * Public SSRF-hardened GET helper that validates the initial URL, DNS, and every redirect hop.
+     *
+     * @param string               $url  Target URL.
+     * @param array<string, mixed> $args Request args.
      * @return array<string, mixed>|\WP_Error
      */
-    private static function fetch_with_redirect_validation( string $url, array $args ) {
-        $max_redirects   = 5;
-        $current_url     = $url;
-        $redirect_count  = 0;
+    public static function safe_remote_get( string $url, array $args = [] ) {
+        return self::safe_remote_request( $url, $args, 'GET' );
+    }
+
+    /**
+     * Public SSRF-hardened HEAD helper that validates the initial URL, DNS, and every redirect hop.
+     *
+     * @param string               $url  Target URL.
+     * @param array<string, mixed> $args Request args.
+     * @return array<string, mixed>|\WP_Error
+     */
+    public static function safe_remote_head( string $url, array $args = [] ) {
+        return self::safe_remote_request( $url, $args, 'HEAD' );
+    }
+
+    /**
+     * @param string               $url
+     * @param array<string, mixed> $args
+     * @param string               $method
+     * @return array<string, mixed>|\WP_Error
+     */
+    private static function safe_remote_request( string $url, array $args, string $method ) {
+        if ( ! self::is_safe_remote_url( $url ) ) {
+            return new \WP_Error( 'baloa_structure_auditor_seo_ssrf', 'URL no permitida por seguridad (SSRF protection).' );
+        }
+        if ( ! self::is_dns_safe( $url ) ) {
+            return new \WP_Error( 'baloa_structure_auditor_seo_dns', 'URL no permitida por seguridad (DNS rebinding detected).' );
+        }
+        if ( ! isset( $args['limit_response_size'] ) ) {
+            $args['limit_response_size'] = 5 * 1024 * 1024;
+        }
+        $args['redirection'] = 0;
+
+        return self::fetch_with_redirect_validation( $url, $args, $method );
+    }
+
+    /**
+     * @param array<string, mixed> $args
+     * @param string               $method
+     * @return array<string, mixed>|\WP_Error
+     */
+    private static function fetch_with_redirect_validation( string $url, array $args, string $method = 'GET' ) {
+        $max_redirects  = 5;
+        $current_url    = $url;
+        $redirect_count = 0;
+        $args['redirection'] = 0;
+        if ( ! isset( $args['limit_response_size'] ) ) {
+            $args['limit_response_size'] = 5 * 1024 * 1024;
+        }
 
         while ( $redirect_count < $max_redirects ) {
-            $response = wp_remote_get( $current_url, $args );
+            $response = 'HEAD' === strtoupper( $method )
+                ? wp_remote_head( $current_url, $args )
+                : wp_remote_get( $current_url, $args );
 
             if ( is_wp_error( $response ) ) {
                 return $response;
             }
 
-            $code    = (int) wp_remote_retrieve_response_code( $response );
-            $headers = wp_remote_retrieve_headers( $response );
+            $code = (int) wp_remote_retrieve_response_code( $response );
 
             if ( in_array( $code, [ 301, 302, 303, 307, 308 ], true ) ) {
-                $location = $headers['location'] ?? $headers['Location'] ?? null;
-                if ( ! $location ) {
+                $raw_location = function_exists( 'wp_remote_retrieve_header' )
+                    ? wp_remote_retrieve_header( $response, 'location' )
+                    : '';
+                if ( is_array( $raw_location ) ) {
+                    $raw_location = (string) end( $raw_location );
+                }
+                if ( '' === trim( (string) $raw_location ) ) {
+                    $headers = wp_remote_retrieve_headers( $response );
+                    if ( is_array( $headers ) || $headers instanceof \ArrayAccess ) {
+                        $fallback = $headers['location'] ?? $headers['Location'] ?? '';
+                        $raw_location = is_array( $fallback ) ? (string) end( $fallback ) : (string) $fallback;
+                    }
+                }
+                $location = trim( (string) $raw_location );
+                if ( '' === $location ) {
                     return $response;
                 }
 
-                if ( ! str_starts_with( $location, 'http://' ) && ! str_starts_with( $location, 'https://' ) ) {
-                    $parsed   = wp_parse_url( $current_url );
-                    $location = ( $parsed['scheme'] ?? 'https' ) . '://' . ( $parsed['host'] ?? '' ) . '/' . ltrim( $location, '/' );
-                }
-
-                if ( ! self::is_safe_remote_url( $location ) ) {
+                $resolved = self::resolve_redirect_url( $location, $current_url );
+                if ( null === $resolved || ! self::is_safe_remote_url( $resolved ) ) {
                     return new \WP_Error( 'baloa_structure_auditor_seo_ssrf', 'Redirección bloqueada por seguridad (SSRF protection).' );
                 }
 
-                if ( ! self::is_dns_safe( $location ) ) {
+                if ( ! self::is_dns_safe( $resolved ) ) {
                     return new \WP_Error( 'baloa_structure_auditor_seo_dns', 'Redirección bloqueada por seguridad (DNS rebinding detected).' );
                 }
 
-                $current_url = $location;
+                $current_url = $resolved;
                 $redirect_count++;
                 continue;
             }
@@ -284,5 +361,50 @@ class FetcherService {
         }
 
         return new \WP_Error( 'baloa_structure_auditor_seo_redirects', 'Demasiadas redirecciones.' );
+    }
+
+    private static function resolve_redirect_url( string $location, string $current_url ): ?string {
+        $location = trim( $location );
+        if ( '' === $location ) {
+            return null;
+        }
+
+        $parsed = wp_parse_url( $current_url );
+        if ( ! is_array( $parsed ) || empty( $parsed['host'] ) ) {
+            return null;
+        }
+
+        $scheme = strtolower( (string) ( $parsed['scheme'] ?? 'https' ) );
+        $host   = (string) $parsed['host'];
+        $port   = isset( $parsed['port'] ) ? ':' . (int) $parsed['port'] : '';
+        $origin = $scheme . '://' . $host . $port;
+
+        // Protocol-relative URL: //example.com/path or //169.254.169.254/...
+        if ( str_starts_with( $location, '//' ) ) {
+            return $scheme . ':' . $location;
+        }
+
+        // Explicit scheme (http:, https:, ftp:, file:, javascript:, etc. — case-insensitive)
+        if ( preg_match( '/^[a-z][a-z0-9+.-]*:/i', $location ) ) {
+            return $location;
+        }
+
+        // Root-relative path
+        if ( str_starts_with( $location, '/' ) ) {
+            return $origin . $location;
+        }
+
+        // Query-only or relative path
+        if ( str_starts_with( $location, '?' ) ) {
+            $base_path = (string) ( $parsed['path'] ?? '/' );
+            return $origin . $base_path . $location;
+        }
+
+        $base_path = (string) ( $parsed['path'] ?? '/' );
+        $base_dir  = preg_replace( '#/[^/]*$#', '/', $base_path );
+        if ( ! is_string( $base_dir ) || '' === $base_dir ) {
+            $base_dir = '/';
+        }
+        return $origin . $base_dir . $location;
     }
 }

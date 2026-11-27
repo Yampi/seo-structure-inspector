@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace BaloaStructureAuditorSEO\Free\Analyzers;
 
+use BaloaStructureAuditorSEO\Core\Evidence;
 use BaloaStructureAuditorSEO\Core\ScoringEngine;
 use BaloaStructureAuditorSEO\Core\BaseAnalyzer;
 use BaloaStructureAuditorSEO\Core\DTO\AnalyzerResult;
@@ -83,7 +84,14 @@ class GEOAnalyzer extends BaseAnalyzer {
 			return false;
 		}
 		$text = mb_strtolower( \BaloaStructureAuditorSEO\Core\Utils\DOMUtils::visible_text( $dom ) );
-		$local_terms = [ 'teléfono', 'telefono', 'calle', 'avenida', 'código postal', 'codigo postal', 'dirección', 'direccion', 'nuestras oficinas', 'nuestra tienda' ];
+		// Exclude legal/privacy/cookies pages where address/phone appear solely for regulatory compliance.
+		$title_node = $dom->getElementsByTagName( 'title' )->item( 0 );
+		$h1_node    = $dom->getElementsByTagName( 'h1' )->item( 0 );
+		$heading_ctx = mb_strtolower( ( $title_node ? $title_node->textContent : '' ) . ' ' . ( $h1_node ? $h1_node->textContent : '' ) );
+		if ( preg_match( '/\b(aviso legal|política de privacidad|politica de privacidad|política de cookies|politica de cookies|términos y condiciones|terminos y condiciones|privacy policy|cookie policy|terms of service|legal notice)\b/u', $heading_ctx ) ) {
+			return false;
+		}
+		$local_terms = [ 'teléfono', 'telefono', 'calle', 'avenida', 'código postal', 'codigo postal', 'dirección', 'direccion', 'nuestras oficinas', 'nuestra tienda', 'phone', 'street address', 'zip code', 'our office', 'our store' ];
 		$matches = 0;
 		foreach ( $local_terms as $term ) {
 			if ( str_contains( $text, $term ) ) {
@@ -103,7 +111,7 @@ class GEOAnalyzer extends BaseAnalyzer {
 		$details['icbm']         = $icbm;
 
 		if ( $geo_pos && preg_match( '/^-?\d+(\.\d+)?;\s*-?\d+(\.\d+)?$/', $geo_pos ) ) {
-			$checks[] = [ 'id' => 'geo_meta_position', 'severity' => 'pass', 'category' => 'geo', 'message' => "Etiqueta geo.position detectada y valida: {$geo_pos}" ];
+			$checks[] = [ 'id' => 'geo_meta_position', 'severity' => 'pass', 'category' => 'geo', 'message' => sprintf( __( 'geo.position tag found and valid: %s', 'baloa-structure-auditor-seo' ), $geo_pos ) ];
 		} elseif ( null !== $geo_pos && '' !== $geo_pos ) {
 			$checks[] = self::geo_position_format_check( $geo_pos, $is_local ? 'warning' : 'info' );
 		} else {
@@ -112,8 +120,9 @@ class GEOAnalyzer extends BaseAnalyzer {
 				'id'             => 'geo_meta_position',
 				'severity'       => $sev,
 				'category'       => 'geo',
-				'message'        => $is_local ? 'Falta o es invalida la etiqueta meta geo.position' : 'Etiqueta meta geo.position ausente (opcional para contenido global)',
-				'recommendation' => 'Agrega <meta name="geo.position" content="latitud;longitud"> para indexacion geografica explicita en mapas y buscadores.'
+				'evidence' => Evidence::missing( __( '<meta name="geo.position">', 'baloa-structure-auditor-seo' ) ),
+				'message'        => $is_local ? __( 'The geo.position meta tag is missing or invalid', 'baloa-structure-auditor-seo' ) : __( 'geo.position meta tag missing (optional for global content)', 'baloa-structure-auditor-seo' ),
+				'recommendation' => __( 'Add <meta name="geo.position" content="latitude;longitude"> for explicit geographic indexing in maps and search engines.', 'baloa-structure-auditor-seo' )
 			];
 		}
 
@@ -126,10 +135,11 @@ class GEOAnalyzer extends BaseAnalyzer {
 				'id'             => 'geo_meta_region',
 				'severity'       => $sev,
 				'category'       => 'geo',
-				'message'        => $is_local ? 'Falta la etiqueta meta geo.region' : 'Etiqueta meta geo.region ausente (opcional para contenido global)',
+				'evidence' => Evidence::missing( __( '<meta name="geo.region">', 'baloa-structure-auditor-seo' ) ),
+				'message'        => $is_local ? __( 'The geo.region meta tag is missing', 'baloa-structure-auditor-seo' ) : __( 'geo.region meta tag missing (optional for global content)', 'baloa-structure-auditor-seo' ),
 				'recommendation' => [] !== $countries
-					? "Agrega <meta name=\"geo.region\" content=\"{$countries[0]}\"> , el país que declara el Schema del negocio en addressCountry (o {$countries[0]}-subdivisión si conoces el código ISO 3166-2 de la región)."
-					: 'Agrega <meta name="geo.region" content="código del país"> con el código ISO 3166 del país del negocio y, si quieres, su subdivisión (p. ej. MX, o ES-M para Madrid).',
+					? sprintf( __( 'Add <meta name="geo.region" content="%1$s">, the country the business Schema declares in addressCountry (or %2$s-subdivision if you know the region\'s ISO 3166-2 code).', 'baloa-structure-auditor-seo' ), $countries[0], $countries[0] )
+					: __( 'Add <meta name="geo.region" content="country code"> with the ISO 3166 code of the business\'s country and, if you want, its subdivision (e.g. MX, or ES-M for Madrid).', 'baloa-structure-auditor-seo' ),
 			];
 		}
 	}
@@ -145,11 +155,12 @@ class GEOAnalyzer extends BaseAnalyzer {
 			'id'             => 'geo_meta_position',
 			'severity'       => $severity,
 			'category'       => 'geo',
-			'message'        => "La etiqueta geo.position tiene un formato incorrecto: \"{$geo_pos}\". El formato es latitud;longitud, separados por punto y coma." . ( '' !== $suggested ? " Valor corregido sugerido: \"{$suggested}\"." : '' ),
+			'message'        => sprintf( __( 'The geo.position tag has an incorrect format: "%s". The format is latitude;longitude, separated by a semicolon.', 'baloa-structure-auditor-seo' ), $geo_pos ) . ( '' !== $suggested ? sprintf( __( ' Suggested corrected value: "%s".', 'baloa-structure-auditor-seo' ), $suggested ) : '' ),
 			'recommendation' => '' !== $suggested
-				? "Usa <meta name=\"geo.position\" content=\"{$suggested}\">."
-				: 'Usa <meta name="geo.position" content="latitud;longitud"> con números decimales con punto (ej. "10.4897;-66.8668").',
+				? sprintf( __( 'Use <meta name="geo.position" content="%s">.', 'baloa-structure-auditor-seo' ), $suggested )
+				: __( 'Use <meta name="geo.position" content="latitude;longitude"> with decimal numbers using a point (e.g. "10.4897;-66.8668").', 'baloa-structure-auditor-seo' ),
 			'context'        => [ 'value' => $geo_pos, 'suggested' => $suggested ],
+			'evidence'       => Evidence::tag( '<meta name="geo.position" content="' . $geo_pos . '">', __( 'incorrect format', 'baloa-structure-auditor-seo' ), '', '' !== $suggested ? '<meta name="geo.position" content="' . $suggested . '">' : '' ),
 		];
 	}
 
@@ -162,25 +173,26 @@ class GEOAnalyzer extends BaseAnalyzer {
 		$suggested = $countries[0] ?? '';
 
 		if ( null !== $code && ( [] === $countries || in_array( substr( $code, 0, 2 ), $countries, true ) ) ) {
-			return [ 'id' => 'geo_meta_region', 'severity' => 'pass', 'category' => 'geo', 'message' => "Etiqueta geo.region detectada y válida: {$code}" ];
+			return [ 'id' => 'geo_meta_region', 'severity' => 'pass', 'category' => 'geo', 'message' => sprintf( __( 'geo.region tag found and valid: %s', 'baloa-structure-auditor-seo' ), $code ) ];
 		}
 
 		if ( null === $code ) {
-			$why = "El valor \"{$geo_reg}\" no sigue el formato ISO 3166: código de país de 2 letras y, opcionalmente, guion y subdivisión (ej. \"VE\", \"VE-A\", \"ES-M\").";
+			$why = sprintf( __( 'The value "%s" does not follow the ISO 3166 format: a 2-letter country code and, optionally, a hyphen and subdivision (e.g. "VE", "VE-A", "ES-M").', 'baloa-structure-auditor-seo' ), $geo_reg );
 		} else {
-			$why = sprintf( 'El valor "%1$s" indica el país %2$s, pero el Schema del negocio declara addressCountry %3$s.', $geo_reg, substr( $code, 0, 2 ), implode( '/', $countries ) );
+			$why = sprintf( __( 'The value "%1$s" indicates the country %2$s, but the business Schema declares addressCountry %3$s.', 'baloa-structure-auditor-seo' ), $geo_reg, substr( $code, 0, 2 ), implode( '/', $countries ) );
 		}
 		$fix = '' !== $suggested
-			? "Usa <meta name=\"geo.region\" content=\"{$suggested}\"> (o {$suggested}-subdivisión si conoces el código ISO 3166-2 de la región)."
-			: 'Usa el código ISO 3166 del país donde está el negocio (ej. "VE" para Venezuela, "MX-CMX" para Ciudad de México).';
+			? sprintf( __( 'Use <meta name="geo.region" content="%1$s"> (or %2$s-subdivision if you know the region\'s ISO 3166-2 code).', 'baloa-structure-auditor-seo' ), $suggested, $suggested )
+			: __( 'Use the ISO 3166 code of the country where the business is located (e.g. "VE" for Venezuela, "MX-CMX" for Mexico City).', 'baloa-structure-auditor-seo' );
 
 		return [
 			'id'             => 'geo_meta_region',
 			'severity'       => 'warning',
 			'category'       => 'geo',
-			'message'        => "geo.region incorrecto: {$why}" . ( '' !== $suggested ? " Valor sugerido: \"{$suggested}\"." : '' ),
+			'message'        => sprintf( __( 'Incorrect geo.region: %s', 'baloa-structure-auditor-seo' ), $why ) . ( '' !== $suggested ? sprintf( __( ' Suggested value: "%s".', 'baloa-structure-auditor-seo' ), $suggested ) : '' ),
 			'recommendation' => $fix,
 			'context'        => [ 'value' => $geo_reg, 'countries' => $countries, 'suggested' => $suggested ],
+			'evidence'       => Evidence::tag( '<meta name="geo.region" content="' . $geo_reg . '">', __( 'incorrect value', 'baloa-structure-auditor-seo' ), '', '' !== $suggested ? '<meta name="geo.region" content="' . $suggested . '">' : '' ),
 		];
 	}
 
@@ -192,7 +204,7 @@ class GEOAnalyzer extends BaseAnalyzer {
 		foreach ( $dom->getElementsByTagName( 'a' ) as $a ) {
 			$href = trim( $a->getAttribute( 'href' ) );
 			if ( str_starts_with( strtolower( $href ), 'tel:' ) ) {
-				$hrefs[ $href ] = true;
+				$hrefs[ $href ] = Evidence::node_row( $a );
 			}
 		}
 		if ( [] === $hrefs ) {
@@ -202,32 +214,37 @@ class GEOAnalyzer extends BaseAnalyzer {
 		$schema_phones = array_values( array_filter( array_column( $entities, 'telephone' ) ) );
 		$issues        = [];
 		$valid         = [];
+		$rows          = [];
 		foreach ( array_keys( $hrefs ) as $href ) {
 			$number = rawurldecode( substr( $href, 4 ) );
 			$len    = strlen( self::phone_digits( $number ) );
 			if ( $len < 7 || $len > 15 ) {
-				$issues[] = "{$href} ({$len} dígitos; un teléfono válido tiene entre 7 y 15)";
+				$issues[] = sprintf( __( '%1$s (%2$s digits; a valid phone number has between 7 and 15)', 'baloa-structure-auditor-seo' ), $href, $len );
+				/* translators: %d: número de dígitos */
+				$rows[] = array_merge( $hrefs[ $href ], [ 'note' => sprintf( __( '%d digits', 'baloa-structure-auditor-seo' ), $len ) ] );
 			} else {
 				$valid[] = $number;
 			}
 		}
 		// Un negocio puede tener varias líneas: solo es incoherente si ningún enlace válido marca el teléfono del Schema.
 		if ( [] !== $schema_phones && [] !== $valid && [] === array_filter( $valid, static fn( $n ) => self::phone_in_list( $n, $schema_phones ) ) ) {
-			$issues[] = 'ningún enlace tel: marca el teléfono del Schema (' . implode( ', ', array_unique( $schema_phones ) ) . ')';
+			$issues[] = __( 'no tel: link dials the Schema phone number (', 'baloa-structure-auditor-seo' ) . implode( ', ', array_unique( $schema_phones ) ) . ')';
+			$rows   = array_merge( $rows, array_map( static fn( array $row ): array => array_merge( $row, [ 'note' => __( 'does not match the Schema', 'baloa-structure-auditor-seo' ) ] ), array_values( $hrefs ) ) );
 		}
 		$details['tel_links'] = [ 'hrefs' => array_keys( $hrefs ), 'issues' => $issues ];
 
 		if ( [] === $issues ) {
-			$checks[] = [ 'id' => 'geo_tel_links', 'severity' => 'pass', 'category' => 'geo', 'message' => 'Los enlaces de teléfono (tel:) tienen un número válido y coherente con el Schema.' ];
+			$checks[] = [ 'id' => 'geo_tel_links', 'severity' => 'pass', 'category' => 'geo', 'message' => __( 'The phone links (tel:) have a valid number consistent with the Schema.', 'baloa-structure-auditor-seo' ) ];
 			return;
 		}
 		$checks[] = [
 			'id'             => 'geo_tel_links',
 			'severity'       => 'warning',
 			'category'       => 'geo',
-			'message'        => 'Enlaces de teléfono con un número incorrecto: ' . implode( '; ', $issues ),
-			'recommendation' => 'Corrige el href de esos enlaces para que marquen el número real del negocio (formato internacional, ej. tel:+582127405210) y que sea el mismo que declara el Schema.',
+			'message'        => __( 'Phone links with an incorrect number: ', 'baloa-structure-auditor-seo' ) . implode( '; ', $issues ),
+			'recommendation' => __( 'Fix the href of those links so they dial the business\'s real number (international format, e.g. tel:+582127405210) and match the number the Schema declares.', 'baloa-structure-auditor-seo' ),
 			'context'        => [ 'items' => $issues ],
+			'evidence'       => Evidence::rows( $rows ),
 		];
 	}
 
@@ -242,13 +259,14 @@ class GEOAnalyzer extends BaseAnalyzer {
 				'id'             => 'geo_local_schema',
 				'severity'       => $sev,
 				'category'       => 'geo',
-				'message'        => $is_local ? 'Falta marcado de LocalBusiness Schema o datos NAP' : 'Marcado LocalBusiness Schema ausente (opcional para sitios no locales)',
-				'recommendation' => 'Implementa JSON-LD LocalBusiness con Name, Address y Telephone para impulsar el posicionamiento local y consistencia NAP.'
+				'evidence' => Evidence::missing( __( 'LocalBusiness Schema with name, address and phone', 'baloa-structure-auditor-seo' ) ),
+				'message'        => $is_local ? __( 'LocalBusiness Schema markup or NAP data is missing', 'baloa-structure-auditor-seo' ) : __( 'LocalBusiness Schema markup missing (optional for non-local sites)', 'baloa-structure-auditor-seo' ),
+				'recommendation' => __( 'Implement LocalBusiness JSON-LD with Name, Address and Telephone to boost local ranking and NAP consistency.', 'baloa-structure-auditor-seo' )
 			];
 			return;
 		}
 
-		$checks[] = [ 'id' => 'geo_local_schema', 'severity' => 'pass', 'category' => 'geo', 'message' => "Marcado LocalBusiness Schema detectado: {$nap['name']}" ];
+		$checks[] = [ 'id' => 'geo_local_schema', 'severity' => 'pass', 'category' => 'geo', 'message' => sprintf( __( 'LocalBusiness Schema markup found: %s', 'baloa-structure-auditor-seo' ), $nap['name'] ) ];
 
 		$visible   = self::visible_text( $dom );
 		$phones    = self::visible_phones( $dom, $visible );
@@ -256,10 +274,10 @@ class GEOAnalyzer extends BaseAnalyzer {
 		$missing   = [];
 		foreach ( $entities as $e ) {
 			if ( '' !== $e['name'] && ! self::name_in_text( $e['name'], $visible ) ) {
-				$missing[] = "nombre \"{$e['name']}\" ({$e['source']})";
+				$missing[] = sprintf( __( 'name "%1$s" (%2$s)', 'baloa-structure-auditor-seo' ), $e['name'], $e['source'] );
 			}
 			if ( '' !== $e['telephone'] && ! self::phone_in_list( $e['telephone'], $phones ) ) {
-				$missing[] = "teléfono {$e['telephone']} ({$e['source']})";
+				$missing[] = sprintf( __( 'phone %1$s (%2$s)', 'baloa-structure-auditor-seo' ), $e['telephone'], $e['source'] );
 			}
 		}
 		$details['nap_consistency'] = [ 'conflicts' => $conflicts, 'not_visible' => $missing ];
@@ -272,27 +290,29 @@ class GEOAnalyzer extends BaseAnalyzer {
 				'id'             => 'geo_nap_consistency',
 				'severity'       => 'warning',
 				'category'       => 'geo',
-				'message'        => 'El nombre del negocio no es idéntico en todas las fuentes: ' . implode( '; ', array_map( static fn( $e ) => "{$e['source']}: \"{$e['name']}\"", $variants ) ) . '. Google pide el mismo nombre en todas partes.',
-				'recommendation' => 'Usa exactamente el mismo nombre del negocio en todas las fuentes (JSON-LD de cada plugin, microdata de widgets y ficha de Google Business Profile).',
+				'message'        => __( 'The business name is not identical across all sources: ', 'baloa-structure-auditor-seo' ) . implode( '; ', array_map( static fn( $e ) => "{$e['source']}: \"{$e['name']}\"", $variants ) ) . __( '. Google asks for the same name everywhere.', 'baloa-structure-auditor-seo' ),
+				'recommendation' => __( 'Use exactly the same business name in every source (each plugin\'s JSON-LD, widget microdata and the Google Business Profile listing).', 'baloa-structure-auditor-seo' ),
 				'context'        => [ 'entities' => $entities, 'name_variants' => $variants, 'items' => $variants ],
+				'evidence'       => Evidence::compare( self::nap_values( $entities ), __( 'The name is not identical', 'baloa-structure-auditor-seo' ) ),
 			];
 			return;
 		}
 
 		if ( [] === $conflicts && [] === $missing ) {
-			$checks[] = [ 'id' => 'geo_nap_consistency', 'severity' => 'pass', 'category' => 'geo', 'message' => 'Datos NAP (Name, Phone) consistentes entre Schema y el cuerpo visible del sitio.' ];
+			$checks[] = [ 'id' => 'geo_nap_consistency', 'severity' => 'pass', 'category' => 'geo', 'message' => __( 'NAP data (Name, Phone) consistent between the Schema and the site\'s visible body.', 'baloa-structure-auditor-seo' ) ];
 			return;
 		}
 
-		$list = implode( '; ', array_map( static fn( $e ) => "{$e['source']}: \"{$e['name']}\" / " . ( '' !== $e['telephone'] ? $e['telephone'] : 'sin teléfono' ), $entities ) );
+		$list = implode( '; ', array_map( static fn( $e ) => "{$e['source']}: \"{$e['name']}\" / " . ( '' !== $e['telephone'] ? $e['telephone'] : __( 'no phone', 'baloa-structure-auditor-seo' ) ), $entities ) );
 		if ( [] !== $conflicts ) {
 			$checks[] = [
 				'id'             => 'geo_nap_consistency',
 				'severity'       => 'error',
 				'category'       => 'geo',
-				'message'        => sprintf( 'Hay %d versiones distintas de los datos del negocio en el marcado: %s', count( $entities ), $list ),
-				'recommendation' => 'Unifica nombre y teléfono en todas las fuentes (JSON-LD de cada plugin y microdata de widgets) y, si describen el mismo negocio, enlázalas con un mismo @id o elimina las sobrantes.',
+				'message'        => sprintf( __( 'There are %d different versions of the business data in the markup: %s', 'baloa-structure-auditor-seo' ), count( $entities ), $list ),
+				'recommendation' => __( 'Unify the name and phone in every source (each plugin\'s JSON-LD and widget microdata) and, if they describe the same business, link them with the same @id or remove the extra ones.', 'baloa-structure-auditor-seo' ),
 				'context'        => [ 'entities' => $entities, 'conflicts' => $conflicts, 'not_visible' => $missing, 'items' => $entities ],
+				'evidence'       => Evidence::compare( self::nap_values( $entities ), implode( '; ', $conflicts ) ),
 			];
 			return;
 		}
@@ -300,9 +320,10 @@ class GEOAnalyzer extends BaseAnalyzer {
 			'id'             => 'geo_nap_consistency',
 			'severity'       => 'error',
 			'category'       => 'geo',
-			'message'        => 'Datos del Schema que no aparecen en el texto visible: ' . implode( ', ', $missing ),
-			'recommendation' => 'Muestra en la página el mismo nombre y teléfono del negocio que declara el Schema, o corrige el Schema para que coincida con lo publicado.',
+			'message'        => __( 'Schema data that does not appear in the visible text: ', 'baloa-structure-auditor-seo' ) . implode( ', ', $missing ),
+			'recommendation' => __( 'Show on the page the same business name and phone the Schema declares, or fix the Schema to match what is published.', 'baloa-structure-auditor-seo' ),
 			'context'        => [ 'entities' => $entities, 'not_visible' => $missing, 'items' => $entities ],
+			'evidence'       => Evidence::compare( self::nap_values( $entities ), implode( ', ', $missing ) ),
 		];
 	}
 
@@ -402,10 +423,10 @@ class GEOAnalyzer extends BaseAnalyzer {
 				$a = $entities[ $i ];
 				$b = $entities[ $j ];
 				if ( '' !== $a['name'] && '' !== $b['name'] && ! self::names_compatible( $a['name'], $b['name'] ) ) {
-					$conflicts[] = "nombre \"{$a['name']}\" / \"{$b['name']}\"";
+					$conflicts[] = sprintf( __( 'name "%1$s" / "%2$s"', 'baloa-structure-auditor-seo' ), $a['name'], $b['name'] );
 				}
 				if ( '' !== $a['telephone'] && '' !== $b['telephone'] && ! self::phones_match( $a['telephone'], $b['telephone'] ) ) {
-					$conflicts[] = "teléfono {$a['telephone']} / {$b['telephone']}";
+					$conflicts[] = sprintf( __( 'phone %1$s / %2$s', 'baloa-structure-auditor-seo' ), $a['telephone'], $b['telephone'] );
 				}
 			}
 		}
@@ -495,6 +516,11 @@ class GEOAnalyzer extends BaseAnalyzer {
 			}
 		}
 		return $out;
+	}
+
+	/** Cada versión de los datos del negocio con la fuente de donde sale. */
+	private static function nap_values( array $entities ): array {
+		return array_map( static fn( array $e ): array => [ 'source' => (string) $e['source'], 'value' => $e['name'] . ' / ' . $e['telephone'] ], $entities );
 	}
 
 	/** Texto que ve el usuario: el body sin script, style, noscript ni template. */

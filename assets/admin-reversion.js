@@ -1,5 +1,13 @@
 jQuery(document).ready(function($) {
     var nonce = BALOA.nonce;
+    function escHtml(str) {
+        return String(str == null ? '' : str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
     var strings = BALOA.reversion || {
         scanning_fixes: 'Escaneando cambios activos...',
         structural_active: 'Activo (Frontend)',
@@ -51,23 +59,23 @@ jQuery(document).ready(function($) {
                     
                     // Format active key details recursively
                     var keysFormatted = item.details.map(function(k) {
-                        var cleanKey = k.replace('_baloa_', '');
-                        return '<code style="font-size: 11px; margin-right: 4px; margin-bottom: 4px; display: inline-block; background: rgba(255,255,255,0.06); border: 1px solid var(--border-color); padding: 1px 5px; border-radius: 4px; color: var(--text-secondary);">' + cleanKey + '</code>';
+                        var label = (item.labels && item.labels[k]) ? item.labels[k] : k.replace('_baloa_', '');
+                        return '<code style="font-size: 11px; margin-right: 4px; margin-bottom: 4px; display: inline-block; background: rgba(255,255,255,0.06); border: 1px solid var(--border-color); padding: 1px 5px; border-radius: 4px; color: var(--text-secondary);">' + escHtml(label) + '</code>';
                     }).join(' ');
 
                     html += '<tr style="border-bottom: 1px solid var(--border-color);">';
-                    html += '<td style="padding: 12px 8px;"><span style="display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 700; text-transform: uppercase; ' + typeBadgeClass + '">' + typeLabel + '</span></td>';
-                    html += '<td style="padding: 12px 8px; font-weight: 600; color: var(--text-primary); font-size: 13px; word-break: break-all;">' + item.target + '</td>';
+                    html += '<td style="padding: 12px 8px;"><span style="display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 700; text-transform: uppercase; ' + typeBadgeClass + '">' + escHtml(typeLabel) + '</span></td>';
+                    html += '<td style="padding: 12px 8px; font-weight: 600; color: var(--text-primary); font-size: 13px; word-break: break-all;">' + escHtml(item.target) + '</td>';
                     html += '<td style="padding: 12px 8px; line-height: 1.6;">' + keysFormatted + '</td>';
                     html += '<td style="padding: 12px 8px; text-align: right;">';
-                    html += '<button type="button" class="btn btn-secondary btn-sm btn-revert" data-type="' + item.type + '" data-target="' + item.target + '" data-postid="' + item.post_id + '" style="cursor: pointer; padding: 4px 10px; font-size: 11px; font-family: var(--font-main); background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: var(--radius-xs); transition: all 0.2s;">' + strings.undo + '</button>';
+                    html += '<button type="button" class="btn btn-secondary btn-sm btn-revert" data-type="' + escHtml(item.type) + '" data-target="' + escHtml(item.target) + '" data-postid="' + escHtml(item.post_id) + '" style="cursor: pointer; padding: 4px 10px; font-size: 11px; font-family: var(--font-main); background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: var(--radius-xs); transition: all 0.2s;">' + escHtml(strings.undo) + '</button>';
                     html += '</td>';
                     html += '</tr>';
                 });
 
                 $('#table-body-fixes').html(html);
             } else {
-                $('#table-body-fixes').html('<tr><td colspan="4" style="padding: 24px; text-align: center; color: var(--accent-red); font-size: 13px;">❌ ' + res.data.message + '</td></tr>');
+                $('#table-body-fixes').html('<tr><td colspan="4" style="padding: 24px; text-align: center; color: var(--accent-red); font-size: 13px;">❌ ' + escHtml(res.data && res.data.message ? res.data.message : strings.communication_error) + '</td></tr>');
             }
         }).fail(function() {
             $('#table-body-fixes').html('<tr><td colspan="4" style="padding: 24px; text-align: center; color: var(--accent-red); font-size: 13px;">❌ ' + strings.communication_error + '</td></tr>');

@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace BaloaStructureAuditorSEO\Free\Analyzers;
 
+use BaloaStructureAuditorSEO\Core\Evidence;
 use BaloaStructureAuditorSEO\Core\ScoringEngine;
 use BaloaStructureAuditorSEO\Core\BaseAnalyzer;
 use BaloaStructureAuditorSEO\Free\Analyzers\Links\InternalLinksCheck;
@@ -64,11 +65,11 @@ class LinksAnalyzer extends BaseAnalyzer {
 
         // â”€â”€ Internal links checks â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         $checks[] = InternalLinksCheck::build_count_check( count( $internal ) );
-        self::append_check( $checks, InternalLinksCheck::build_nofollow_check( count( $nofollow ) ) );
+        self::append_check( $checks, InternalLinksCheck::build_nofollow_check( count( $nofollow ), $links['nofollow_rows'] ) );
 
         // ——————————————————————————————————————————————————————————————————————————————
         $checks[] = ExternalLinksCheck::build_count_check( count( $external ) );
-        $checks[] = ExternalLinksCheck::build_no_anchor_check( count( $notext ), $notext );
+        $checks[] = ExternalLinksCheck::build_no_anchor_check( count( $notext ), $notext, $links['notext_rows'] );
 
         // ——————————————————————————————————————————————————————————————————————————————
 
@@ -104,6 +105,15 @@ class LinksAnalyzer extends BaseAnalyzer {
                 $broken_checks = BrokenLinksCheck::generate_checks( $broken_results );
                 
                 // Add broken links checks to the checks array
+                if ( $total_links > count( $urls_to_check ) ) {
+                    foreach ( $broken_checks as &$broken_check ) {
+                        if ( isset( $broken_check['evidence'] ) ) {
+                            /* translators: 1: enlaces comprobados, 2: enlaces de la página */
+                            $broken_check['evidence']['note'] = sprintf( __( '%1$d of %2$d links were checked', 'baloa-structure-auditor-seo' ), count( $urls_to_check ), $total_links );
+                        }
+                    }
+                    unset( $broken_check );
+                }
                 $checks = array_merge( $checks, $broken_checks );
                 
                 // Add broken links details
@@ -133,41 +143,50 @@ class LinksAnalyzer extends BaseAnalyzer {
         $external          = [];
         $notext            = [];
         $nofollow_internal = [];
-        $host              = wp_parse_url( $base, PHP_URL_HOST ) ?? '';
+        $nofollow_rows     = [];
+        $notext_rows       = [];
+        $host              = strtolower( (string) preg_replace( '/^www\./', '', (string) ( wp_parse_url( $base, PHP_URL_HOST ) ?? '' ) ) );
 
         foreach ( $dom->getElementsByTagName( 'a' ) as $a ) {
             $href = trim( $a->getAttribute( 'href' ) );
             $text = trim( $a->textContent );
-            $rel  = $a->getAttribute( 'rel' );
+            $rel  = strtolower( $a->getAttribute( 'rel' ) );
 
-            if ( ! $href || str_starts_with( $href, '#' ) || str_starts_with( $href, 'mailto:' ) || str_starts_with( $href, 'tel:' ) ) {
+            if ( ! $href || str_starts_with( $href, '#' ) || preg_match( '/^(mailto|tel|sms|javascript|data|blob):/i', $href ) ) {
                 continue;
             }
 
-            // Resolve relative URLs
-            if ( ! preg_match( '/^https?:\/\//i', $href ) ) {
+            // Resolve protocol-relative and relative URLs
+            if ( str_starts_with( $href, '//' ) ) {
+                $scheme = (string) ( wp_parse_url( $base, PHP_URL_SCHEME ) ?? 'https' );
+                $href   = $scheme . ':' . $href;
+            } elseif ( ! preg_match( '/^https?:\/\//i', $href ) ) {
                 $href = rtrim( $base, '/' ) . '/' . ltrim( $href, '/' );
             }
 
-            $is_internal = $host && str_contains( $href, $host );
+            $link_host   = strtolower( (string) preg_replace( '/^www\./', '', (string) ( wp_parse_url( $href, PHP_URL_HOST ) ?? '' ) ) );
+            $is_internal = ( '' !== $host && $link_host === $host );
             $type        = $is_internal ? 'internal' : 'external';
             $link        = [ 'href' => $href, 'text' => $text, 'type' => $type ];
 
             if ( '' === $text && ! self::is_hidden_link( $a ) && '' === self::accessible_name( $a, $dom ) ) {
                 $notext[] = $link;
+                $notext_rows[] = Evidence::node_row( $a, __( 'no text', 'baloa-structure-auditor-seo' ) );
             }
 
             if ( $is_internal ) {
                 $internal[] = $link;
-                if ( str_contains( $rel, 'nofollow' ) ) {
+                $is_utility_nofollow = (bool) preg_match( '/(\?add-to-cart=|&add-to-cart=|wp-login\.php|\?replytocom=|&replytocom=|\/cart\/?\?remove_item=)/i', $href );
+                if ( ! $is_utility_nofollow && preg_match( '/\bnofollow\b/i', $rel ) ) {
                     $nofollow_internal[] = $link;
+                    $nofollow_rows[] = Evidence::node_row( $a, __( 'internal nofollow', 'baloa-structure-auditor-seo' ) );
                 }
             } else {
                 $external[] = $link;
             }
         }
 
-        return compact( 'internal', 'external', 'notext', 'nofollow_internal' );
+        return compact( 'internal', 'external', 'notext', 'nofollow_internal', 'nofollow_rows', 'notext_rows' );
     }
 
     /**

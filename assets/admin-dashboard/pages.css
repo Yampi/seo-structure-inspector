@@ -1336,6 +1336,11 @@
   width: 100% !important;
 }
 
+/* Schema muestra 3 tarjetas (JSON-LD, Microdata, @graph): la casilla AEO se quitó. */
+.baloa-schema-components-row {
+  grid-template-columns: repeat(3, 1fr) !important;
+}
+
 .baloa-cwv-metrics-grid {
   display: grid !important;
   grid-template-columns: repeat(5, minmax(0, 1fr)) !important;

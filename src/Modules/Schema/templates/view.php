@@ -165,7 +165,7 @@ if ( ! defined( 'ABSPATH' ) ) {
                 </div>
             </section>
 
-            <!-- 2. RESUMEN VISUAL DE COMPONENTES (4 TARJETAS) -->
+            <!-- 2. RESUMEN VISUAL DE COMPONENTES (3 TARJETAS) -->
             <div class="baloa-schema-components-row">
                 <!-- 1. JSON-LD -->
                 <div class="baloa-schema-component-card">
@@ -192,15 +192,6 @@ if ( ! defined( 'ABSPATH' ) ) {
                         <span class="baloa-schema-component-sub" x-text="componentStates.graph.sub">—</span>
                     </div>
                     <span class="baloa-schema-component-badge" :class="'status-' + componentStates.graph.status" x-text="componentStates.graph.label"></span>
-                </div>
-
-                <!-- 4. AEO / IA Readiness -->
-                <div class="baloa-schema-component-card">
-                    <div class="baloa-schema-component-left">
-                        <span class="baloa-schema-component-name" x-text="componentStates.aeo.name">AEO / IA Readiness</span>
-                        <span class="baloa-schema-component-sub" x-text="componentStates.aeo.sub">—</span>
-                    </div>
-                    <span class="baloa-schema-component-badge" :class="'status-' + componentStates.aeo.status" x-text="componentStates.aeo.label"></span>
                 </div>
             </div>
 
@@ -371,28 +362,6 @@ if ( ! defined( 'ABSPATH' ) ) {
                     </div>
                 </div>
             </div>
-
-            <!-- 6. AEO SCHEMA — PRO (SEÑALES PARA MOTORES DE RESPUESTA) -->
-            <template x-if="aeoDetails">
-                <div class="baloa-schema-section">
-                    <div class="baloa-schema-aeo-card">
-                        <div class="baloa-schema-aeo-left">
-                            <h3 class="baloa-schema-aeo-title">
-                                <span>🤖</span>
-                                <span><?php echo esc_html__( 'Preparación para Motores de Respuesta (AEO & IA)', 'baloa-structure-auditor-seo' ); ?></span>
-                            </h3>
-                            <p class="baloa-schema-aeo-desc">
-                                <?php echo esc_html__( 'Se detectaron esquemas optimizados para extracción directa en Google AI Overviews, Perplexity y ChatGPT.', 'baloa-structure-auditor-seo' ); ?>
-                            </p>
-                        </div>
-                        <div class="baloa-schema-aeo-types-wrap">
-                            <template x-for="(type, tidx) in (aeoDetails?.types || [])" :key="'aeo-t-' + tidx + '-' + type">
-                                <span class="baloa-schema-aeo-tag" x-text="'✓ ' + type"></span>
-                            </template>
-                        </div>
-                    </div>
-                </div>
-            </template>
 
             <!-- 7. DETALLES TÉCNICOS & JSON-LD RAW (PROGRESSIVE DISCLOSURE) -->
             <div class="baloa-schema-section">

@@ -48,6 +48,16 @@ class AnalyzerRegistry {
     }
 
     /**
+     * Check whether an analyzer is registered under the given key.
+     *
+     * @param string $key
+     * @return bool
+     */
+    public static function has( string $key ): bool {
+        return isset( self::$analyzers[ $key ] );
+    }
+
+    /**
      * Retrieve all registered analyzers.
      *
      * @return array<string, AnalyzerInterface|string> Array of registered analyzers.

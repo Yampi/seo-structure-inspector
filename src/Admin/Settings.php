@@ -43,6 +43,7 @@ class Settings {
 			'sanitize_callback' => [ __CLASS__, 'sanitize_options' ],
 			'default'           => self::get_defaults(),
 		] );
+		self::register_agent_readiness_settings();
 
 		if ( $is_premium ) {
 			register_setting( self::OPTION_GROUP, 'baloa_structure_auditor_seo_ai_crawler_options', [
@@ -50,6 +51,26 @@ class Settings {
 				'default'           => [],
 			] );
 		}
+	}
+
+	private static function register_agent_readiness_settings(): void {
+		$bool_options = [
+			'baloa_content_signals_enabled'     => '1',
+			'baloa_agent_link_headers_enabled'  => '1',
+			'baloa_enable_markdown_negotiation' => '0',
+			'baloa_agent_api_catalog_enabled'   => '0',
+			'baloa_agent_search_enabled'        => '0',
+		];
+		foreach ( $bool_options as $option => $default ) {
+			register_setting( self::OPTION_GROUP, $option, [
+				'sanitize_callback' => [ __CLASS__, 'sanitize_bool_flag' ],
+				'default'           => $default,
+			] );
+		}
+		register_setting( self::OPTION_GROUP, 'baloa_content_signals_config', [
+			'sanitize_callback' => [ __CLASS__, 'sanitize_content_signals_config' ],
+			'default'           => [ 'ai-train' => 'no', 'search' => 'yes', 'ai-input' => 'yes' ],
+		] );
 	}
 
 	private static function register_sections( bool $is_premium ): void {
@@ -84,6 +105,7 @@ class Settings {
 	private static function register_analysis_fields( bool $is_premium ): void {
 		add_settings_field( 'baloa_structure_auditor_seo_enable_cwv', __( 'Habilitar Core Web Vitals', 'baloa-structure-auditor-seo' ), [ SettingsPresenter::class, 'render_field_enable_cwv' ], 'baloa-settings', 'baloa_structure_auditor_seo_section_analysis' );
 		add_settings_field( 'baloa_structure_auditor_seo_timeout', __( 'Timeout de solicitud (segundos)', 'baloa-structure-auditor-seo' ), [ SettingsPresenter::class, 'render_field_timeout' ], 'baloa-settings', 'baloa_structure_auditor_seo_section_analysis' );
+		self::register_agent_readiness_fields();
 
 		if ( ! $is_premium ) {
 			return;
@@ -105,6 +127,47 @@ class Settings {
 
 	private static function register_ui_fields(): void {
 		add_settings_field( 'baloa_structure_auditor_seo_ui_theme', __( 'Tema de la Interfaz', 'baloa-structure-auditor-seo' ), [ SettingsPresenter::class, 'render_field_ui_theme' ], 'baloa-settings', 'baloa_structure_auditor_seo_section_ui' );
+	}
+
+	private static function register_agent_readiness_fields(): void {
+		$fields = [
+			'baloa_agent_content_signals'      => [ __( 'Content Signals en robots.txt', 'baloa-structure-auditor-seo' ), 'render_field_content_signals' ],
+			'baloa_agent_link_headers'         => [ __( 'Cabeceras HTTP Link (RFC 8288)', 'baloa-structure-auditor-seo' ), 'render_field_agent_link_headers' ],
+			'baloa_agent_markdown_negotiation' => [ __( 'Negociación de Markdown (Accept: text/markdown)', 'baloa-structure-auditor-seo' ), 'render_field_markdown_negotiation' ],
+			'baloa_agent_well_known_endpoints' => [ __( 'Endpoints /.well-known/ para Agentes IA', 'baloa-structure-auditor-seo' ), 'render_field_agent_well_known' ],
+		];
+		foreach ( $fields as $id => [ $label, $method ] ) {
+			add_settings_field( $id, $label, [ SettingsPresenter::class, $method ], 'baloa-settings', 'baloa_structure_auditor_seo_section_analysis' );
+		}
+	}
+
+	/**
+	 * Sanitizes standalone boolean option flags ('1' or '0').
+	 */
+	public static function sanitize_bool_flag( mixed $input ): string {
+		if ( is_bool( $input ) ) {
+			return $input ? '1' : '0';
+		}
+		$raw = strtolower( trim( (string) $input ) );
+		return in_array( $raw, [ '1', 'true', 'yes', 'on' ], true ) ? '1' : '0';
+	}
+
+	/**
+	 * Sanitizes Content-Signal preferences (yes, no, or empty to omit).
+	 *
+	 * @return array<string, string>
+	 */
+	public static function sanitize_content_signals_config( mixed $input ): array {
+		$defaults = [ 'search' => 'yes', 'ai-input' => 'yes', 'ai-train' => 'no' ];
+		if ( ! is_array( $input ) ) {
+			return $defaults;
+		}
+		$clean = [];
+		foreach ( [ 'search', 'ai-input', 'ai-train' ] as $key ) {
+			$val           = strtolower( trim( (string) ( $input[ $key ] ?? '' ) ) );
+			$clean[ $key ] = in_array( $val, [ 'yes', 'no' ], true ) ? $val : '';
+		}
+		return $clean;
 	}
 
 	/**

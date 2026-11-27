@@ -251,7 +251,7 @@ class ScoringEngine {
                 continue;
             }
 
-            if ( 'cwv_mobile' === $name || 'cwv_desktop' === $name ) {
+            if ( 'cwv' === $name || 'cwv_mobile' === $name || 'cwv_desktop' === $name ) {
                 continue;
             }
 

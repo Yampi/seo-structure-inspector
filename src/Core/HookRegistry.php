@@ -41,8 +41,12 @@ class HookRegistry {
     public static function init_premium_and_analyzers(): void {
         self::initialize_licensing_and_analyzers();
 
-        // Boot self-contained vertical slice modules
-        if ( class_exists( ModuleRegistry::class ) ) {
+        // Boot self-contained vertical slice modules only in admin/AJAX/REST/CLI (avoid glob+Reflection on public frontend)
+        $should_boot_modules = ( function_exists( 'is_admin' ) && is_admin() )
+            || ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() )
+            || ( defined( 'REST_REQUEST' ) && REST_REQUEST )
+            || ( defined( 'WP_CLI' ) && WP_CLI );
+        if ( $should_boot_modules && class_exists( ModuleRegistry::class ) ) {
             ModuleRegistry::boot();
         }
 
@@ -140,7 +144,7 @@ class HookRegistry {
             }
             Plugin::get_instance()->enqueue_admin_assets( $hook );
             if ( class_exists( ModuleRegistry::class ) ) {
-                ModuleRegistry::enqueue_all_assets();
+                ModuleRegistry::enqueue_all_assets( $hook );
             }
         } );
     }
@@ -170,6 +174,9 @@ class HookRegistry {
             }
             if ( class_exists( \BaloaStructureAuditorSEO\Services\MarkdownNegotiationService::class ) ) {
                 \BaloaStructureAuditorSEO\Services\MarkdownNegotiationService::register_hooks();
+            }
+            if ( class_exists( \BaloaStructureAuditorSEO\Services\AgentDiscoveryService::class ) ) {
+                \BaloaStructureAuditorSEO\Services\AgentDiscoveryService::register_hooks();
             }
             if ( class_exists( \BaloaStructureAuditorSEO\Admin\EditorSidebarService::class ) ) {
                 \BaloaStructureAuditorSEO\Admin\EditorSidebarService::register_hooks();

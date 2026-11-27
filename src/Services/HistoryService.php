@@ -324,7 +324,8 @@ class HistoryService {
 	 */
 	private static function extract_issues_from_array( array $results ): array {
 		$issues = [];
-		$modules = [ 'html', 'keyword', 'schema', 'readability', 'metatags', 'llms', 'aeo', 'cwv', 'links', 'images', 'eeat', 'geo' ];
+		$seen   = [];
+		$modules = [ 'html', 'keyword', 'schema', 'readability', 'metatags', 'llms', 'aeo', 'cwv', 'links', 'images', 'eeat', 'geo', 'gsc' ];
 		foreach ( $modules as $mod ) {
 			if ( empty( $results[$mod]['checks'] ) || ! is_array( $results[$mod]['checks'] ) ) {
 				continue;
@@ -333,8 +334,13 @@ class HistoryService {
 				if ( ! is_array( $c ) ) continue;
 				$sev = $c['severity'] ?? 'info';
 				if ( in_array( $sev, [ 'error', 'critical', 'warning' ], true ) ) {
+					$id = (string) ( $c['id'] ?? ( $mod . '_issue' ) );
+					if ( isset( $seen[ $id ] ) ) {
+						continue;
+					}
+					$seen[ $id ] = true;
 					$issues[] = [
-						'id'               => (string) ( $c['id'] ?? ( $mod . '_issue' ) ),
+						'id'               => $id,
 						'module'           => $mod,
 						'severity'         => $sev,
 						'message'          => (string) ( $c['message'] ?? ( $c['title'] ?? '' ) ),
@@ -351,7 +357,7 @@ class HistoryService {
 	 */
 	private static function extract_passed_from_array( array $results ): array {
 		$passed = [];
-		$modules = [ 'html', 'keyword', 'schema', 'readability', 'metatags', 'llms', 'aeo', 'cwv', 'links', 'images', 'eeat', 'geo' ];
+		$modules = [ 'html', 'keyword', 'schema', 'readability', 'metatags', 'llms', 'aeo', 'cwv', 'links', 'images', 'eeat', 'geo', 'gsc' ];
 		foreach ( $modules as $mod ) {
 			if ( empty( $results[$mod]['checks'] ) || ! is_array( $results[$mod]['checks'] ) ) {
 				continue;
@@ -363,7 +369,7 @@ class HistoryService {
 				}
 			}
 		}
-		return array_unique( $passed );
+		return array_values( array_unique( $passed ) );
 	}
 
 	/**
@@ -371,26 +377,34 @@ class HistoryService {
 	 */
 	private static function extract_issues_from_dto( AnalysisResult $result ): array {
 		$issues = [];
+		$seen   = [];
 		$modules = [
-			'html' => $result->html,
-			'keyword' => $result->eeat,
-			'schema' => $result->schema,
+			'html'        => $result->html,
+			'keyword'     => $result->keyword,
+			'eeat'        => $result->eeat,
+			'schema'      => $result->schema,
 			'readability' => $result->readability,
-			'metatags' => $result->metatags,
-			'llms' => $result->llms,
-			'aeo' => $result->aeo,
-			'geo' => $result->geo,
-			'cwv' => $result->cwv,
-			'links' => $result->links,
-			'images' => $result->images,
+			'metatags'    => $result->metatags,
+			'llms'        => $result->llms,
+			'aeo'         => $result->aeo,
+			'geo'         => $result->geo,
+			'cwv'         => $result->cwv,
+			'links'       => $result->links,
+			'images'      => $result->images,
+			'gsc'         => $result->gsc,
 		];
 		foreach ( $modules as $mod => $mr ) {
 			if ( ! $mr || empty( $mr->checks ) ) continue;
 			foreach ( $mr->checks as $c ) {
 				$sev = $c['severity'] ?? 'info';
 				if ( in_array( $sev, [ 'error', 'critical', 'warning' ], true ) ) {
+					$id = (string) ( $c['id'] ?? ( $mod . '_issue' ) );
+					if ( isset( $seen[ $id ] ) ) {
+						continue;
+					}
+					$seen[ $id ] = true;
 					$issues[] = [
-						'id'               => (string) ( $c['id'] ?? ( $mod . '_issue' ) ),
+						'id'               => $id,
 						'module'           => $mod,
 						'severity'         => $sev,
 						'message'          => (string) ( $c['message'] ?? '' ),
@@ -408,17 +422,19 @@ class HistoryService {
 	private static function extract_passed_from_dto( AnalysisResult $result ): array {
 		$passed = [];
 		$modules = [
-			'html' => $result->html,
-			'keyword' => $result->eeat,
-			'schema' => $result->schema,
+			'html'        => $result->html,
+			'keyword'     => $result->keyword,
+			'eeat'        => $result->eeat,
+			'schema'      => $result->schema,
 			'readability' => $result->readability,
-			'metatags' => $result->metatags,
-			'llms' => $result->llms,
-			'aeo' => $result->aeo,
-			'geo' => $result->geo,
-			'cwv' => $result->cwv,
-			'links' => $result->links,
-			'images' => $result->images,
+			'metatags'    => $result->metatags,
+			'llms'        => $result->llms,
+			'aeo'         => $result->aeo,
+			'geo'         => $result->geo,
+			'cwv'         => $result->cwv,
+			'links'       => $result->links,
+			'images'      => $result->images,
+			'gsc'         => $result->gsc,
 		];
 		foreach ( $modules as $mod => $mr ) {
 			if ( ! $mr || empty( $mr->checks ) ) continue;
@@ -428,7 +444,7 @@ class HistoryService {
 				}
 			}
 		}
-		return array_unique( $passed );
+		return array_values( array_unique( $passed ) );
 	}
 
 	/**
@@ -440,15 +456,19 @@ class HistoryService {
 	private static function extract_scores( AnalysisResult $result ): array {
 		$scores = [];
 		$modules = [
-			'html' => $result->html,
-			'keyword' => $result->eeat,
-			'schema' => $result->schema,
+			'html'        => $result->html,
+			'keyword'     => $result->keyword,
+			'eeat'        => $result->eeat,
+			'schema'      => $result->schema,
 			'readability' => $result->readability,
-			'metatags' => $result->metatags,
-			'llms' => $result->llms,
-			'aeo' => $result->aeo,
-			'cwv' => $result->cwv,
-			'links' => $result->links,
+			'metatags'    => $result->metatags,
+			'llms'        => $result->llms,
+			'aeo'         => $result->aeo,
+			'geo'         => $result->geo,
+			'cwv'         => $result->cwv,
+			'links'       => $result->links,
+			'images'      => $result->images,
+			'gsc'         => $result->gsc,
 		];
 
 		foreach ( $modules as $name => $module ) {

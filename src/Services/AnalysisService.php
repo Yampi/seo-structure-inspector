@@ -163,13 +163,16 @@ class AnalysisService {
             return [ 'cwv' => $default, 'cwv_mobile' => $default, 'cwv_desktop' => $default ];
         }
 
+        // If Pro or another add-on overrides CWV via filter, skip redundant Free API call.
+        if ( function_exists( 'has_filter' ) && has_filter( 'baloa_core_web_vitals' ) ) {
+            $cwv_both = apply_filters( 'baloa_core_web_vitals', $cwv_both, $url, $api_key );
+            return [ 'cwv' => $cwv_both['mobile'], 'cwv_mobile' => $cwv_both['mobile'], 'cwv_desktop' => $cwv_both['desktop'] ];
+        }
+
         // Default to Free analyzer if present
         if ( class_exists( '\BaloaStructureAuditorSEO\Free\Analyzers\CoreWebVitals' ) ) {
             $cwv_both = \BaloaStructureAuditorSEO\Free\Analyzers\CoreWebVitals::analyze_both( $url, $api_key );
         }
-
-        // Allow Pro or other add-ons to override CWV analysis
-        $cwv_both = apply_filters( 'baloa_core_web_vitals', $cwv_both, $url, $api_key );
 
         return [ 'cwv' => $cwv_both['mobile'], 'cwv_mobile' => $cwv_both['mobile'], 'cwv_desktop' => $cwv_both['desktop'] ];
     }

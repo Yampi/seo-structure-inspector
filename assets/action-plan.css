@@ -693,6 +693,71 @@ body.baloa-action-plan-page {
 }
 
 /* Code Blocks */
+.baloa-evidence-total,
+.baloa-evidence-more {
+  margin: 6px 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.baloa-evidence-rows {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  width: 100%;
+  gap: 6px;
+}
+.baloa-evidence-rows.is-complete {
+  max-height: 240px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.baloa-evidence-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex: none;
+  padding: 6px 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-main);
+}
+.baloa-evidence-row code {
+  font-family: var(--font-mono);
+  word-break: break-all;
+}
+.baloa-evidence-note {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  background: var(--red-bg);
+  color: var(--red-text);
+}
+.baloa-evidence-note.is-muted { background: var(--bg-card); color: var(--text-muted); }
+.baloa-evidence-mark { color: var(--red); text-decoration: underline; }
+.baloa-evidence-row.baloa-evidence-compare { justify-content: flex-start; }
+.baloa-evidence-source { flex: 0 0 150px; color: var(--text-muted); }
+.baloa-evidence-alert,
+.baloa-evidence-missing { margin: 8px 0; font-size: 13px; color: var(--red-text); }
+.baloa-evidence-number { margin: 6px 0 8px; font-size: 24px; font-weight: 700; line-height: 1.2; color: var(--red); }
+.baloa-evidence-track { position: relative; align-self: stretch; width: 100%; height: 10px; margin-bottom: 8px; overflow: hidden; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 8px; }
+.baloa-evidence-zone,
+.baloa-evidence-bar { position: absolute; top: 0; bottom: 0; left: 0; }
+.baloa-evidence-zone { display: flex; width: 100%; }
+.baloa-evidence-zone .is-goal { background: var(--green-bg); }
+.baloa-evidence-bar { background: var(--red); border-radius: 8px; }
+.baloa-evidence-goal { margin: 0 0 4px; font-size: 12px; color: var(--green); }
+@media print {
+  .baloa-evidence-rows.is-complete {
+    max-height: none;
+    overflow: visible;
+  }
+}
+
 .baloa-code-block-wrap {
   position: relative;
   margin-top: 8px;

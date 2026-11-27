@@ -248,14 +248,21 @@
       // ─────────────────────────────────────────────
       get crawlersList() {
         const knownBots = [
-          { id: 'GPTBot', name: 'GPTBot', engine: 'OpenAI / ChatGPT' },
-          { id: 'ClaudeBot', name: 'ClaudeBot', engine: 'Anthropic / Claude' },
-          { id: 'Google-Extended', name: 'Google-Extended', engine: 'Gemini / AI Overviews' },
-          { id: 'PerplexityBot', name: 'PerplexityBot', engine: 'Perplexity AI' },
+          { id: 'GPTBot', name: 'GPTBot', engine: 'OpenAI / ChatGPT (Training)' },
+          { id: 'OAI-SearchBot', name: 'OAI-SearchBot', engine: 'OpenAI / ChatGPT Search' },
+          { id: 'ChatGPT-User', name: 'ChatGPT-User', engine: 'OpenAI / ChatGPT User' },
+          { id: 'ClaudeBot', name: 'ClaudeBot', engine: 'Anthropic / Claude (Training)' },
+          { id: 'Claude-SearchBot', name: 'Claude-SearchBot', engine: 'Anthropic / Claude Search' },
+          { id: 'Claude-User', name: 'Claude-User', engine: 'Anthropic / Claude User' },
+          { id: 'Google-Extended', name: 'Google-Extended', engine: 'Gemini / AI Training' },
+          { id: 'PerplexityBot', name: 'PerplexityBot', engine: 'Perplexity AI Search' },
+          { id: 'Perplexity-User', name: 'Perplexity-User', engine: 'Perplexity AI User' },
           { id: 'Applebot', name: 'Applebot', engine: 'Apple Intelligence / Siri' },
           { id: 'FacebookBot', name: 'FacebookBot', engine: 'Meta AI' },
+          { id: 'Meta-ExternalAgent', name: 'Meta-ExternalAgent', engine: 'Meta AI Search' },
+          { id: 'DuckAssistBot', name: 'DuckAssistBot', engine: 'DuckDuckGo AI Answers' },
           { id: 'Bytespider', name: 'Bytespider', engine: 'ByteDance AI' },
-          { id: 'CCBot', name: 'CCBot', engine: 'Common Crawl (IA Datasets)' }
+          { id: 'CCBot', name: 'CCBot', engine: 'Common Crawl (AI Datasets)' }
         ];
 
         const statusData = this.details.crawler_status || {};
@@ -312,7 +319,7 @@
         if (chk && chk.context && chk.context.allow_directives) {
           return chk.context.allow_directives;
         }
-        return "User-agent: GPTBot\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: Google-Extended\nAllow: /\n";
+        return "User-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: ChatGPT-User\nAllow: /\n\nUser-agent: Claude-SearchBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n";
       },
 
       // ─────────────────────────────────────────────

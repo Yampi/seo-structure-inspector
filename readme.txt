@@ -5,7 +5,7 @@ Tags:              seo, schema, structured-data, technical-seo, core-web-vitals
 Requires at least: 6.0
 Tested up to:      7.1
 Requires PHP:      8.0
-Stable tag:        5.2.0
+Stable tag:        5.4.0
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -109,6 +109,22 @@ Yes, but only for specific, transparent operations:
 4. Target URL Fetching: The plugin fetches the HTML of target URLs (using standard WordPress HTTP APIs) to audit and evaluate their structures locally.
 
 == Changelog ==
+
+= 5.4.0 =
+* Agent Readiness (estándares Cloudflare 2026) en Free y Pro: nuevos endpoints virtuales activables en Ajustes para `/.well-known/api-catalog` (RFC 9727 JSON Linkset) y `/.well-known/search` (Search for Agents en Markdown vía GET/QUERY/POST).
+* Nuevos controles en Configuración > Opciones de Análisis (Free y Pro): Content Signals (`search`, `ai-input`, `ai-train`), cabeceras HTTP Link (RFC 8288), negociación de Markdown (`Accept: text/markdown`) y endpoints `/.well-known/`.
+* Auditoría ampliada en el módulo LLMs: comprobación informativa de `/.well-known/` (`api-catalog`, `search`, `mcp.json`), detección de Pay Per Crawl (`HTTP 402`), y 7 nuevos bots de búsqueda y acción en tiempo real (`OAI-SearchBot`, `ChatGPT-User`, `Claude-SearchBot`, `Claude-User`, `Perplexity-User`, `Meta-ExternalAgent`, `DuckAssistBot`) separados de los bots de entrenamiento.
+* Mejoras de precisión: cabecera HTTP Link anuncia la URL real del sitemap activo (Yoast, Rank Math, AIOSEO o WordPress Core) y `rel="api-catalog"` cuando está habilitado; sincronizada la reactivación de Auto-Fix tras revertir cabeceras Link o negociación Markdown.
+* Internacionalización (fase 1): texto base del plugin en inglés con traducción completa a español (`es_ES` y respaldo automático para `es_MX`, `es_AR`, `es_CO`, etc.), informes y prompts de IA en el idioma del usuario, y clasificación de esfuerzo por ID independiente del idioma.
+
+= 5.3.0 =
+* Cada problema muestra lo que la prueba encontró en tu página (elementos, textos, valores o lo que falta), y el panel, el plan de acción, el informe y la IA usan los mismos datos.
+* Imágenes: lista completa de las afectadas, con scroll; si hay Auto-Fix, un resumen de 5.
+* 10 pruebas más con ejemplo de cómo debería quedar y enlace a su fuente oficial (Google, web.dev, Chrome for Developers, W3C, Digital.gov).
+* Pasan a informativas, sin restar nota, porque Google no las considera un problema: muchos enlaces externos, entidades del Schema sin @id y pocas listas o tablas.
+* Quitada la prueba de Schema FAQ, HowTo y Speakable «para IA», con su casilla y su recuadro en el módulo Schema: Google retiró esos resultados enriquecidos y no pide marcado especial para AI Overviews.
+* Corregidos textos que contradecían a Google («fuga de autoridad», nofollow en enlaces salientes, Penguin, «LSI keywords»).
+* Informe: al auditar una web que no es la tuya ya no se mezclan datos de tu sitio. Los datos de Google (errores 404, clics) solo salen si la página es de tu propio dominio, y el Schema sugerido usa el dominio auditado.
 
 = 5.2.0 =
 * llms.txt y llms-full.txt los gestiona el plugin: se generan en cada visita con tus páginas publicadas y se mantienen al día solos. Sus Auto-Fix ya no piden texto y descongelan una copia guardada antes.

@@ -157,7 +157,7 @@ class RestController {
 
         return new \WP_REST_Response( [
             'success' => true,
-            'data'    => $result_array,
+            'data'    => \BaloaStructureAuditorSEO\Core\Evidence::strip( $result_array ),
             'meta'    => [
                 'analyzed_at'    => time(),
                 'plugin_version' => BALOA_STRUCTURE_AUDITOR_SEO_VERSION,

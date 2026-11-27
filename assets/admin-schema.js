@@ -381,7 +381,6 @@
         const jsonCount = d.json_ld_count || (Array.isArray(d.schemas) ? d.schemas.length : 0);
         const hasMicrodata = !!(d.microdata && d.microdata.found);
         const hasGraph = !!(d.has_graph || (d.connected_entities && d.connected_entities > 1));
-        const hasAeo = !!(d.has_aeo_schemas || (d.aeo_types && d.aeo_types.length > 0));
 
         return {
           jsonLd: {
@@ -399,14 +398,9 @@
           graph: {
             name: 'Estructura @graph',
             sub: hasGraph ? `${this.connectedEntitiesCount} entidades conectadas` : 'Bloques aislados',
-            status: hasGraph ? 'good' : (jsonCount > 0 ? 'warn' : 'empty'),
-            label: hasGraph ? '✓ Conectado' : (jsonCount > 0 ? '⚠ Aislado' : '— Sin grafo')
-          },
-          aeo: {
-            name: 'AEO / IA Readiness',
-            sub: hasAeo ? `${d.aeo_types.join(', ')}` : 'Sin marcado FAQ o QA',
-            status: hasAeo ? 'good' : 'empty',
-            label: hasAeo ? '✨ Apto AEO' : '— Básico'
+            // Informativo: Google no exige @graph, así que no se marca como aviso.
+            status: hasGraph ? 'good' : 'empty',
+            label: hasGraph ? '✓ Conectado' : (jsonCount > 0 ? '— Aislado' : '— Sin grafo')
           }
         };
       },
@@ -491,20 +485,6 @@
         const nodes = this.graphNodes;
         if (nodes.length === 0) return null;
         return nodes[this.selectedGraphNodeIndex] || nodes[0];
-      },
-
-      // ─────────────────────────────────────────────
-      // AEO SCHEMA (PRO)
-      // ─────────────────────────────────────────────
-      get aeoDetails() {
-        const d = this.details;
-        if (!d.has_aeo_schemas && (!d.aeo_types || d.aeo_types.length === 0)) {
-          return null;
-        }
-        return {
-          types: d.aeo_types || ['FAQPage'],
-          hasAeo: true
-        };
       },
 
       // ─────────────────────────────────────────────

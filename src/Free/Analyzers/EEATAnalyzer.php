@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace BaloaStructureAuditorSEO\Free\Analyzers;
 
+use BaloaStructureAuditorSEO\Core\Evidence;
 use BaloaStructureAuditorSEO\Core\ScoringEngine;
 use BaloaStructureAuditorSEO\Core\BaseAnalyzer;
 use BaloaStructureAuditorSEO\Core\DTO\AnalyzerResult;
@@ -85,7 +86,7 @@ class EEATAnalyzer extends BaseAnalyzer {
 				continue;
 			}
 			$check['severity']       = 'info';
-			$check['recommendation'] = __( 'Oportunidad: en esta página no es obligatorio; aplícalo en los artículos del blog. ', 'baloa-structure-auditor-seo' ) . ( $check['recommendation'] ?? '' );
+			$check['recommendation'] = __( 'Opportunity: it is not required on this page; apply it to your blog articles. ', 'baloa-structure-auditor-seo' ) . ( $check['recommendation'] ?? '' );
 			$check['context']        = array_merge( is_array( $check['context'] ?? null ) ? $check['context'] : [], [ 'page_type' => $page_type ] );
 		}
 		unset( $check );
@@ -105,15 +106,16 @@ class EEATAnalyzer extends BaseAnalyzer {
 				'id'       => 'eeat_author_visible',
 				'severity' => 'pass',
 				'category' => 'eeat',
-				'message'  => __( 'Autor identificado visiblemente en el contenido.', 'baloa-structure-auditor-seo' ),
+				'message'  => __( 'Author visibly identified in the content.', 'baloa-structure-auditor-seo' ),
 			];
 		} else {
 			$checks[] = [
+				'evidence' => Evidence::missing( __( 'Author identified on the page', 'baloa-structure-auditor-seo' ) ),
 				'id'             => 'eeat_author_visible',
 				'severity'       => 'warning',
 				'category'       => 'eeat',
-				'message'        => __( 'No se detectó autor identificado en la página.', 'baloa-structure-auditor-seo' ),
-				'recommendation' => __( 'Identifica claramente al autor de la publicación para respaldar la confiabilidad del contenido (Experience).', 'baloa-structure-auditor-seo' ),
+				'message'        => __( 'No identified author was found on the page.', 'baloa-structure-auditor-seo' ),
+				'recommendation' => __( 'Clearly identify the author of the post to back up the content\'s reliability (Experience).', 'baloa-structure-auditor-seo' ),
 			];
 		}
 	}
@@ -184,15 +186,16 @@ class EEATAnalyzer extends BaseAnalyzer {
 				'id'       => 'eeat_author_bio',
 				'severity' => 'pass',
 				'category' => 'eeat',
-				'message'  => __( 'Bloque de perfil de autor o metadatos de autoria detectados.', 'baloa-structure-auditor-seo' ),
+				'message'  => __( 'Author profile block or authorship metadata found.', 'baloa-structure-auditor-seo' ),
 			];
 		} else {
 			$checks[] = [
+				'evidence' => Evidence::missing( __( 'Author bio or author box', 'baloa-structure-auditor-seo' ) ),
 				'id'             => 'eeat_author_bio',
 				'severity'       => 'warning',
 				'category'       => 'eeat',
-				'message'        => __( 'No se encontró una biografía de autor ni datos de firma explícitos.', 'baloa-structure-auditor-seo' ),
-				'recommendation' => __( 'Agrega una seccion sobre el autor (caja de autor, biografia corta) con enlaces a perfiles sociales para reforzar el factor de Experiencia en E-E-A-T.', 'baloa-structure-auditor-seo' ),
+				'message'        => __( 'No author bio or explicit byline data was found.', 'baloa-structure-auditor-seo' ),
+				'recommendation' => __( 'Add a section about the author (author box, short bio) with links to social profiles to reinforce the Experience factor in E-E-A-T.', 'baloa-structure-auditor-seo' ),
 			];
 		}
 	}
@@ -230,15 +233,16 @@ class EEATAnalyzer extends BaseAnalyzer {
 				'id'       => 'eeat_first_hand',
 				'severity' => 'pass',
 				'category' => 'eeat',
-				'message'  => __( 'Lenguaje de experiencia de primera mano detectado en el contenido.', 'baloa-structure-auditor-seo' ),
+				'message'  => __( 'First-hand experience language found in the content.', 'baloa-structure-auditor-seo' ),
 			];
 		} else {
 			$checks[] = [
+				'evidence' => Evidence::missing( __( 'First-hand experience phrases', 'baloa-structure-auditor-seo' ) ),
 				'id'             => 'eeat_first_hand',
 				'severity'       => 'info',
 				'category'       => 'eeat',
-				'message'        => __( 'No se detectó lenguaje de experiencia de primera mano.', 'baloa-structure-auditor-seo' ),
-				'recommendation' => __( 'Incluye frases que demuestren experiencia directa como "hemos probado", "en nuestra experiencia", "segun nuestras pruebas". Refuerza el pilar Experience de E-E-A-T.', 'baloa-structure-auditor-seo' ),
+				'message'        => __( 'No first-hand experience language was found.', 'baloa-structure-auditor-seo' ),
+				'recommendation' => __( 'Include phrases that show direct experience, such as "we have tested", "in our experience", "according to our tests". It reinforces the Experience pillar of E-E-A-T.', 'baloa-structure-auditor-seo' ),
 			];
 		}
 	}
@@ -288,15 +292,16 @@ class EEATAnalyzer extends BaseAnalyzer {
 				'severity' => 'pass',
 				'category' => 'eeat',
 				/* translators: %s: lista de señales de review detectadas */
-				'message'  => sprintf( __( 'Senales de reviews/testimonios detectadas: %s.', 'baloa-structure-auditor-seo' ), implode( ', ', $parts ) ),
+				'message'  => sprintf( __( 'Review/testimonial signals found: %s.', 'baloa-structure-auditor-seo' ), implode( ', ', $parts ) ),
 			];
 		} else {
 			$checks[] = [
+				'evidence' => Evidence::missing( __( 'Reviews, ratings or testimonials', 'baloa-structure-auditor-seo' ) ),
 				'id'             => 'eeat_review_signals',
 				'severity'       => 'info',
 				'category'       => 'eeat',
-				'message'        => __( 'No se detectaron señales de reviews, valoraciones o testimonios.', 'baloa-structure-auditor-seo' ),
-				'recommendation' => __( 'Agrega testimonios de clientes, valoraciones con estrellas o schema de Review para demostrar experiencia real con usuarios.', 'baloa-structure-auditor-seo' ),
+				'message'        => __( 'No review, rating or testimonial signals were found.', 'baloa-structure-auditor-seo' ),
+				'recommendation' => __( 'Add customer testimonials, star ratings or Review schema to show real experience with users.', 'baloa-structure-auditor-seo' ),
 			];
 		}
 	}
@@ -368,15 +373,16 @@ class EEATAnalyzer extends BaseAnalyzer {
 				'severity' => 'pass',
 				'category' => 'eeat',
 				/* translators: %s: credencial o certificación detectada en el texto */
-				'message'  => sprintf( __( 'Menciones de credenciales o certificaciones de confianza encontradas: "%s".', 'baloa-structure-auditor-seo' ), $credential ),
+				'message'  => sprintf( __( 'Mentions of trusted credentials or certifications found: "%s".', 'baloa-structure-auditor-seo' ), $credential ),
 			];
 		} else {
 			$checks[] = [
+				'evidence' => Evidence::missing( __( 'Degrees, certifications or credentials', 'baloa-structure-auditor-seo' ) ),
 				'id'             => 'eeat_credentials_mentioned',
 				'severity'       => 'warning',
 				'category'       => 'eeat',
-				'message'        => __( 'No se encontraron menciones explicitas de credenciales o certificaciones.', 'baloa-structure-auditor-seo' ),
-				'recommendation' => __( 'Menciona tus titulos, certificaciones o experiencia profesional para respaldar tu autoridad en la materia (Expertise).', 'baloa-structure-auditor-seo' ),
+				'message'        => __( 'No explicit mentions of credentials or certifications were found.', 'baloa-structure-auditor-seo' ),
+				'recommendation' => __( 'Mention your degrees, certifications or professional experience to back up your authority on the subject (Expertise).', 'baloa-structure-auditor-seo' ),
 			];
 		}
 	}
@@ -447,7 +453,7 @@ class EEATAnalyzer extends BaseAnalyzer {
 				'severity' => 'pass',
 				'category' => 'eeat',
 				/* translators: %d: número de citas externas a fuentes de confianza */
-				'message'  => sprintf( __( 'Se encontraron %d citas externas a fuentes de referencia reconocidas.', 'baloa-structure-auditor-seo' ), $count ),
+				'message'  => sprintf( __( '%d external citations to recognized reference sources were found.', 'baloa-structure-auditor-seo' ), $count ),
 				'context'  => $context,
 			];
 			return;
@@ -456,21 +462,22 @@ class EEATAnalyzer extends BaseAnalyzer {
 		$shown = array_slice( $domains, 0, 5 );
 		$no_links = $social_count > 0
 			/* translators: %d: number of social, messaging or map links */
-			? sprintf( _n( 'La página no tiene enlaces a fuentes externas: su único enlace saliente es a redes sociales, mensajería o mapas, y esos no cuentan como fuente.', 'La página no tiene enlaces a fuentes externas: sus %d enlaces salientes son a redes sociales, mensajería o mapas, y esos no cuentan como fuente.', $social_count, 'baloa-structure-auditor-seo' ), $social_count )
-			: __( 'La página no tiene enlaces salientes a otras webs, así que no cita ninguna fuente externa.', 'baloa-structure-auditor-seo' );
+			? sprintf( _n( 'The page has no links to external sources: its only outbound link goes to social networks, messaging or maps, and those do not count as a source.', 'The page has no links to external sources: its %d outbound links go to social networks, messaging or maps, and those do not count as a source.', $social_count, 'baloa-structure-auditor-seo' ), $social_count )
+			: __( 'The page has no outbound links to other websites, so it cites no external source.', 'baloa-structure-auditor-seo' );
 		$summary = 0 === $outbound_count
 			? $no_links
 			/* translators: 1: outbound links count, 2: domain list */
-			: sprintf( _n( 'La página tiene %1$d enlace saliente (%2$s) y no apunta a una fuente oficial o de referencia de tu sector.', 'La página tiene %1$d enlaces salientes (%2$s) y ninguno apunta a una fuente oficial o de referencia de tu sector.', $outbound_count, 'baloa-structure-auditor-seo' ), $outbound_count, implode( ', ', $shown ) . ( count( $domains ) > 5 ? '…' : '' ) );
+			: sprintf( _n( 'The page has %1$d outbound link (%2$s) and it does not point to an official or reference source in your industry.', 'The page has %1$d outbound links (%2$s) and none of them points to an official or reference source in your industry.', $outbound_count, 'baloa-structure-auditor-seo' ), $outbound_count, implode( ', ', $shown ) . ( count( $domains ) > 5 ? '…' : '' ) );
 		$is_home = \BaloaStructureAuditorSEO\Services\PageTypeDetector::is_home( $page_type );
 
 		$checks[] = [
+			'evidence' => [] !== $domains ? Evidence::rows( array_map( static fn( string $domain ): array => Evidence::text_row( $domain, __( 'not a reference source', 'baloa-structure-auditor-seo' ) ), $domains ) ) : Evidence::missing( __( 'Links to external sources', 'baloa-structure-auditor-seo' ) ),
 			'id'             => 'eeat_trusted_citations',
 			'severity'       => $is_home ? 'info' : 'warning',
 			'category'       => 'eeat',
 			'message'        => $summary,
-			'recommendation' => ( $is_home ? __( 'En una portada no es obligatorio. ', 'baloa-structure-auditor-seo' ) : '' )
-				. __( 'Donde hagas afirmaciones (datos, requisitos, plazos o normas), enlaza la fuente oficial de tu sector y país: el organismo regulador, las asociaciones profesionales, la normativa aplicable o las empresas y marcas con las que trabajas.', 'baloa-structure-auditor-seo' ),
+			'recommendation' => ( $is_home ? __( 'It is not required on a home page. ', 'baloa-structure-auditor-seo' ) : '' )
+				. __( 'Wherever you make claims (data, requirements, timeframes or rules), link to the official source in your industry and country: the regulator, professional associations, the applicable regulations or the companies and brands you work with.', 'baloa-structure-auditor-seo' ),
 			'context'        => $context,
 		];
 	}
@@ -482,9 +489,10 @@ class EEATAnalyzer extends BaseAnalyzer {
 	private static function get_outbound_links_info( \DOMDocument $dom, string $url = '' ): array {
 		$links = $dom->getElementsByTagName( 'a' );
 		$trusted_domains = [
-			'.edu', '.gov', 'wikipedia.org', 'w3.org',
+			'.edu', '.gov', '.gob.', '.ac.', 'wikipedia.org', 'w3.org',
 			'scholar.google.com', 'ncbi.nlm.nih.gov', 'nature.com',
-			'science.org', 'arxiv.org', 'doi.org',
+			'science.org', 'arxiv.org', 'doi.org', 'boe.es', 'europa.eu',
+			'aepd.es', 'who.int', 'iso.org', 'ietf.org', 'developers.google.com',
 		];
 		$found_trusted = [];
 		$outbound_count = 0;
@@ -565,16 +573,17 @@ class EEATAnalyzer extends BaseAnalyzer {
 				'severity' => 'pass',
 				'category' => 'eeat',
 				/* translators: 1: número de palabras, 2: número de subencabezados */
-				'message'  => sprintf( __( 'Contenido con profundidad adecuada (%1$d palabras, %2$d subencabezados).', 'baloa-structure-auditor-seo' ), $word_count, $headings_count ),
+				'message'  => sprintf( __( 'Content with adequate depth (%1$d words, %2$d subheadings).', 'baloa-structure-auditor-seo' ), $word_count, $headings_count ),
 			];
 		} else {
 			$checks[] = [
+				'evidence' => Evidence::metric( (float) $word_count, 300, null, __( ' words', 'baloa-structure-auditor-seo' ) ),
 				'id'             => 'eeat_content_depth',
 				'severity'       => 'warning',
 				'category'       => 'eeat',
 				/* translators: %d: número de palabras */
-				'message'        => sprintf( __( 'Contenido escaso (%d palabras), podria indicar falta de profundidad tematica.', 'baloa-structure-auditor-seo' ), $word_count ),
-				'recommendation' => __( 'Desarrolla el contenido con al menos 300 palabras y varios subencabezados para demostrar expertise tematico (Expertise).', 'baloa-structure-auditor-seo' ),
+				'message'        => sprintf( __( 'Thin content (%d words); it may indicate a lack of topical depth.', 'baloa-structure-auditor-seo' ), $word_count ),
+				'recommendation' => __( 'Develop the content with at least 300 words and several subheadings to show topical expertise (Expertise).', 'baloa-structure-auditor-seo' ),
 			];
 		}
 	}
@@ -594,15 +603,16 @@ class EEATAnalyzer extends BaseAnalyzer {
 				'severity' => 'pass',
 				'category' => 'eeat',
 				/* translators: %s: URL del enlace a la página "Sobre nosotros / Acerca de" */
-				'message'  => sprintf( __( 'Enlace a página de Quiénes Somos / Sobre mí detectado: %s', 'baloa-structure-auditor-seo' ), $link ),
+				'message'  => sprintf( __( 'Link to an About Us / About Me page found: %s', 'baloa-structure-auditor-seo' ), $link ),
 			];
 		} else {
 			$checks[] = [
+				'evidence' => Evidence::missing( __( 'Link to About us or About me', 'baloa-structure-auditor-seo' ) ),
 				'id'             => 'eeat_about_linked',
 				'severity'       => 'warning',
 				'category'       => 'eeat',
-				'message'        => __( 'No se detectó enlace a una página de Quiénes Somos o Sobre mí.', 'baloa-structure-auditor-seo' ),
-				'recommendation' => __( 'Añade un enlace visible a tu página "Sobre nosotros" o "Quiénes somos" para potenciar la transparencia (Authoritativeness).', 'baloa-structure-auditor-seo' ),
+				'message'        => __( 'No link to an About Us or About Me page was found.', 'baloa-structure-auditor-seo' ),
+				'recommendation' => __( 'Add a visible link to your "About us" or "Who we are" page to boost transparency (Authoritativeness).', 'baloa-structure-auditor-seo' ),
 			];
 		}
 	}
@@ -654,15 +664,16 @@ class EEATAnalyzer extends BaseAnalyzer {
 				'severity' => 'pass',
 				'category' => 'eeat',
 				/* translators: %s: @type de Schema detectado (Person, Organization o subtipo) */
-				'message'  => sprintf( __( 'Schema Person u Organization detectado en JSON-LD (@type %s).', 'baloa-structure-auditor-seo' ), $type ),
+				'message'  => sprintf( __( 'Person or Organization Schema found in JSON-LD (@type %s).', 'baloa-structure-auditor-seo' ), $type ),
 			];
 		} else {
 			$checks[] = [
+				'evidence' => Evidence::missing( __( 'Person or Organization Schema', 'baloa-structure-auditor-seo' ) ),
 				'id'             => 'eeat_author_schema',
 				'severity'       => 'warning',
 				'category'       => 'eeat',
-				'message'        => __( 'No se detectó Schema Person ni Organization en el marcado JSON-LD.', 'baloa-structure-auditor-seo' ),
-				'recommendation' => __( 'Agrega Schema @type Person u Organization con los datos del autor o entidad para reforzar la autoridad ante buscadores y LLMs (Authoritativeness).', 'baloa-structure-auditor-seo' ),
+				'message'        => __( 'No Person or Organization Schema was found in the JSON-LD markup.', 'baloa-structure-auditor-seo' ),
+				'recommendation' => __( 'Add Schema @type Person or Organization with the author\'s or entity\'s details to reinforce authority with search engines and LLMs (Authoritativeness).', 'baloa-structure-auditor-seo' ),
 			];
 		}
 	}
@@ -706,15 +717,16 @@ class EEATAnalyzer extends BaseAnalyzer {
 				'severity' => 'pass',
 				'category' => 'eeat',
 				/* translators: %d: número de enlaces sameAs detectados */
-				'message'  => sprintf( __( '%d enlace(s) sameAs detectados en Schema (redes sociales/perfiles oficiales).', 'baloa-structure-auditor-seo' ), $count ),
+				'message'  => sprintf( __( '%d sameAs link(s) found in the Schema (social networks/official profiles).', 'baloa-structure-auditor-seo' ), $count ),
 			];
 		} else {
 			$checks[] = [
+				'evidence' => Evidence::missing( __( 'sameAs links in the Schema', 'baloa-structure-auditor-seo' ) ),
 				'id'             => 'eeat_sameas_links',
 				'severity'       => 'info',
 				'category'       => 'eeat',
-				'message'        => __( 'No se detectaron enlaces sameAs en el marcado Schema.', 'baloa-structure-auditor-seo' ),
-				'recommendation' => __( 'Agrega sameAs en tu Schema Organization/Person apuntando a perfiles oficiales (LinkedIn, Twitter, Wikipedia, etc.) para consolidar tu identidad digital (Authoritativeness).', 'baloa-structure-auditor-seo' ),
+				'message'        => __( 'No sameAs links were found in the Schema markup.', 'baloa-structure-auditor-seo' ),
+				'recommendation' => __( 'Add sameAs to your Organization/Person Schema pointing to official profiles (LinkedIn, Twitter, Wikipedia, etc.) to consolidate your digital identity (Authoritativeness).', 'baloa-structure-auditor-seo' ),
 			];
 		}
 	}
@@ -747,15 +759,16 @@ class EEATAnalyzer extends BaseAnalyzer {
 				'id'       => 'eeat_date_visible',
 				'severity' => 'pass',
 				'category' => 'eeat',
-				'message'  => __( 'Fecha de publicación/actualización visible detectada.', 'baloa-structure-auditor-seo' ),
+				'message'  => __( 'Visible publication/update date found.', 'baloa-structure-auditor-seo' ),
 			];
 		} else {
 			$checks[] = [
+				'evidence' => Evidence::missing( __( 'Publication or update date', 'baloa-structure-auditor-seo' ) ),
 				'id'             => 'eeat_date_visible',
 				'severity'       => 'warning',
 				'category'       => 'eeat',
-				'message'        => __( 'No se detectó fecha de publicación/actualización visible.', 'baloa-structure-auditor-seo' ),
-				'recommendation' => __( 'Muestra la fecha de publicación o actualización visiblemente en el artículo para aportar frescura (Trustworthiness).', 'baloa-structure-auditor-seo' ),
+				'message'        => __( 'No visible publication/update date was found.', 'baloa-structure-auditor-seo' ),
+				'recommendation' => __( 'Show the publication or update date visibly in the article to show freshness (Trustworthiness).', 'baloa-structure-auditor-seo' ),
 			];
 		}
 	}
@@ -789,11 +802,12 @@ class EEATAnalyzer extends BaseAnalyzer {
 
 		if ( $is_decayed ) {
 			$checks[] = [
+				'evidence' => Evidence::metric( round( $time_diff / DAY_IN_SECONDS ), null, 180, __( ' days without updates', 'baloa-structure-auditor-seo' ) ),
 				'id'             => 'eeat_content_decayed',
 				'severity'       => 'warning',
 				'category'       => 'eeat',
-				'message'        => __( 'Obsolescencia de contenido detectada (mas de 180 dias sin actualizar).', 'baloa-structure-auditor-seo' ),
-				'recommendation' => __( 'Revisa y actualiza el contenido de este artículo para mantener la frescura (Trustworthiness).', 'baloa-structure-auditor-seo' ),
+				'message'        => __( 'Content obsolescence detected (more than 180 days without updates).', 'baloa-structure-auditor-seo' ),
+				'recommendation' => __( 'Review and update the content of this article to keep it fresh (Trustworthiness).', 'baloa-structure-auditor-seo' ),
 			];
 		}
 	}
@@ -807,15 +821,16 @@ class EEATAnalyzer extends BaseAnalyzer {
 				'id'       => 'eeat_contact_linked',
 				'severity' => 'pass',
 				'category' => 'eeat',
-				'message'  => __( 'Enlace a página de contacto detectado.', 'baloa-structure-auditor-seo' ),
+				'message'  => __( 'Link to a contact page found.', 'baloa-structure-auditor-seo' ),
 			];
 		} else {
 			$checks[] = [
+				'evidence' => Evidence::missing( __( 'Link to contact page', 'baloa-structure-auditor-seo' ) ),
 				'id'             => 'eeat_contact_linked',
 				'severity'       => 'warning',
 				'category'       => 'eeat',
-				'message'        => __( 'No se detectó enlace a página de contacto.', 'baloa-structure-auditor-seo' ),
-				'recommendation' => __( 'Añade un enlace visible a tu página de contacto para que los usuarios y Google puedan verificar que hay una entidad real detrás del sitio (Trustworthiness).', 'baloa-structure-auditor-seo' ),
+				'message'        => __( 'No link to a contact page was found.', 'baloa-structure-auditor-seo' ),
+				'recommendation' => __( 'Add a visible link to your contact page so users and Google can verify there is a real entity behind the site (Trustworthiness).', 'baloa-structure-auditor-seo' ),
 			];
 		}
 	}
@@ -842,15 +857,16 @@ class EEATAnalyzer extends BaseAnalyzer {
 				'id'       => 'eeat_privacy_linked',
 				'severity' => 'pass',
 				'category' => 'eeat',
-				'message'  => __( 'Enlace a página de privacidad / aviso legal detectado.', 'baloa-structure-auditor-seo' ),
+				'message'  => __( 'Link to a privacy / legal notice page found.', 'baloa-structure-auditor-seo' ),
 			];
 		} else {
 			$checks[] = [
+				'evidence' => Evidence::missing( __( 'Link to privacy or legal notice', 'baloa-structure-auditor-seo' ) ),
 				'id'             => 'eeat_privacy_linked',
 				'severity'       => 'warning',
 				'category'       => 'eeat',
-				'message'        => __( 'No se detectó enlace a página de privacidad o aviso legal.', 'baloa-structure-auditor-seo' ),
-				'recommendation' => __( 'Añade un enlace a tu política de privacidad y/o aviso legal. Es una señal básica de transparencia y confianza (Trustworthiness).', 'baloa-structure-auditor-seo' ),
+				'message'        => __( 'No link to a privacy or legal notice page was found.', 'baloa-structure-auditor-seo' ),
+				'recommendation' => __( 'Add a link to your privacy policy and/or legal notice. It is a basic signal of transparency and trust (Trustworthiness).', 'baloa-structure-auditor-seo' ),
 			];
 		}
 	}
@@ -877,15 +893,16 @@ class EEATAnalyzer extends BaseAnalyzer {
 				'id'       => 'eeat_https',
 				'severity' => 'pass',
 				'category' => 'eeat',
-				'message'  => __( 'El sitio utiliza HTTPS.', 'baloa-structure-auditor-seo' ),
+				'message'  => __( 'The site uses HTTPS.', 'baloa-structure-auditor-seo' ),
 			];
 		} else {
 			$checks[] = [
+				'evidence' => Evidence::rows( [ Evidence::text_row( $url, __( 'no HTTPS', 'baloa-structure-auditor-seo' ) ) ] ),
 				'id'             => 'eeat_https',
 				'severity'       => 'error',
 				'category'       => 'eeat',
-				'message'        => __( 'El sitio no utiliza HTTPS.', 'baloa-structure-auditor-seo' ),
-				'recommendation' => __( 'Migra tu sitio a HTTPS. Es un requisito fundamental de seguridad y confianza para usuarios y buscadores (Trustworthiness).', 'baloa-structure-auditor-seo' ),
+				'message'        => __( 'The site does not use HTTPS.', 'baloa-structure-auditor-seo' ),
+				'recommendation' => __( 'Move your site to HTTPS. It is a fundamental security and trust requirement for users and search engines (Trustworthiness).', 'baloa-structure-auditor-seo' ),
 			];
 		}
 	}

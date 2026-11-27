@@ -4,7 +4,7 @@
  * Plugin URI:        https://www.tecnicoelho.com
  * Description:       Advanced SEO analysis with HTML structure, schema validation,
  *                    AEO/GEO optimization, Core Web Vitals, and AI visibility checks.
- * Version:           5.2.0
+ * Version:           5.4.0
  * Requires at least: 6.0
  * Requires PHP:      8.0
  * Author:            Brian Baloa (TecniCoelho)
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
 // ── Constants ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 if ( ! defined( 'BALOA_STRUCTURE_AUDITOR_SEO_VERSION' ) ) {
-	define( 'BALOA_STRUCTURE_AUDITOR_SEO_VERSION', '5.2.0' );
+	define( 'BALOA_STRUCTURE_AUDITOR_SEO_VERSION', '5.4.0' );
 }
 define( 'BALOA_STRUCTURE_AUDITOR_SEO_DIR',       plugin_dir_path( __FILE__ ) );
 define( 'BALOA_STRUCTURE_AUDITOR_SEO_URL',       plugin_dir_url( __FILE__ ) );

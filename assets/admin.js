@@ -1289,7 +1289,7 @@ document.addEventListener('DOMContentLoaded', () => {
       e.preventDefault();
       const keywordInput = document.getElementById('baloa-keyword-input');
       const keyword = keywordInput ? keywordInput.value.trim() : '';
-      const url = BALOA.post_url || '';
+      const url = metaBtn.dataset.url || BALOA.post_url || '';
 
       if ( ! url ) return;
 
@@ -1297,7 +1297,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const originalText = metaBtn.textContent;
       metaBtn.textContent = 'Analizando...';
 
-      const resultBox = document.getElementById('baloa-metabox-result');
+      const resultBox = document.getElementById('baloa-results') || document.getElementById('baloa-metabox-result');
+      const loadingBox = document.getElementById('baloa-loading');
+      if (loadingBox) loadingBox.style.display = 'block';
+      if (resultBox) resultBox.style.display = 'none';
 
       fetch(BALOA.ajax_url, {
         method: 'POST',
@@ -1332,6 +1335,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       })
       .finally(() => {
+        if (loadingBox) loadingBox.style.display = 'none';
         metaBtn.disabled = false;
         metaBtn.textContent = originalText;
       });
@@ -1457,7 +1461,7 @@ document.addEventListener('click', (e) => {
           pre.appendChild(btn);
         });
       } else if (body) {
-        body.innerHTML = '<p style="color:red;">Error: ' + (res.data?.message || 'Error desconocido') + '</p>';
+        body.innerHTML = '<p style="color:red;">Error: ' + admin.escHtml(res.data?.message || 'Error desconocido') + '</p>';
       }
     })
     .catch(function(err) {

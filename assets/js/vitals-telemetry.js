@@ -1,16 +1,31 @@
 (function() {
     if (typeof baloaStructureAuditorSeoTelemetry === 'undefined') return;
 
-    function sendMetric(name, value) {
-        const data = {
-            name: name,
-            value: value,
-            url: baloaStructureAuditorSeoTelemetry.url
-        };
-        
-        const payload = JSON.stringify(data);
+    const buffer = {};
+    let sent = false;
+
+    function recordMetric(name, value) {
+        if (typeof value === 'number' && isFinite(value) && value >= 0) {
+            buffer[name] = value;
+        }
+    }
+
+    function flushMetrics() {
+        if (sent) return;
+        const metrics = Object.keys(buffer).map(function(name) {
+            return { name: name, value: buffer[name] };
+        });
+        if (metrics.length === 0) return;
+        sent = true;
+
+        const payload = JSON.stringify({
+            url: baloaStructureAuditorSeoTelemetry.url,
+            metrics: metrics
+        });
+
         if (navigator.sendBeacon) {
-            navigator.sendBeacon(baloaStructureAuditorSeoTelemetry.endpoint, payload);
+            const blob = new Blob([payload], { type: 'application/json' });
+            navigator.sendBeacon(baloaStructureAuditorSeoTelemetry.endpoint, blob);
         } else {
             fetch(baloaStructureAuditorSeoTelemetry.endpoint, {
                 method: 'POST',
@@ -27,22 +42,21 @@
     try {
         // Collect TTFB from navigation performance entries
         performance.getEntriesByType('navigation').forEach(entry => {
-            sendMetric('TTFB', entry.responseStart);
+            if (entry.responseStart > 0) recordMetric('TTFB', entry.responseStart);
         });
 
         // Collect FCP
         performance.getEntriesByType('paint').forEach(entry => {
             if (entry.name === 'first-contentful-paint') {
-                sendMetric('FCP', entry.startTime);
+                recordMetric('FCP', entry.startTime);
             }
         });
 
         // Collect LCP
-        let lcpValue = 0;
         const lcpObserver = new PerformanceObserver((entryList) => {
             const entries = entryList.getEntries();
             const lastEntry = entries[entries.length - 1];
-            lcpValue = lastEntry.startTime;
+            if (lastEntry) recordMetric('LCP', lastEntry.startTime);
         });
         lcpObserver.observe({ type: 'largest-contentful-paint', buffered: true });
 
@@ -52,6 +66,7 @@
             for (const entry of entryList.getEntries()) {
                 if (!entry.hadRecentInput) {
                     clsValue += entry.value;
+                    recordMetric('CLS', clsValue);
                 }
             }
         });
@@ -61,7 +76,7 @@
         const fidObserver = new PerformanceObserver((entryList) => {
             const entries = entryList.getEntries();
             if (entries.length > 0) {
-                sendMetric('FID', entries[0].processingStart - entries[0].startTime);
+                recordMetric('FID', entries[0].processingStart - entries[0].startTime);
             }
         });
         fidObserver.observe({ type: 'first-input', buffered: true });
@@ -72,19 +87,19 @@
             for (const entry of entryList.getEntries()) {
                 if (entry.duration > inpValue) {
                     inpValue = entry.duration;
+                    recordMetric('INP', inpValue);
                 }
             }
         });
         inpObserver.observe({ type: 'event', buffered: true, durationThreshold: 16 });
 
-        // Dispatch on visibilitychange/unload to capture final values for cumulative metrics
+        // Dispatch a single batched payload when leaving the page
         window.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'hidden') {
-                if (lcpValue > 0) sendMetric('LCP', lcpValue);
-                if (clsValue > 0) sendMetric('CLS', clsValue);
-                if (inpValue > 0) sendMetric('INP', inpValue);
+                flushMetrics();
             }
         });
+        window.addEventListener('pagehide', flushMetrics);
     } catch (e) {
         console.warn('BALOA RUM Telemetry not fully supported in this browser:', e);
     }

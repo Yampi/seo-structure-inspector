@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace BaloaStructureAuditorSEO\Free\Analyzers;
 
+use BaloaStructureAuditorSEO\Core\Evidence;
 use BaloaStructureAuditorSEO\Core\ScoringEngine;
 use BaloaStructureAuditorSEO\Core\BaseAnalyzer;
 use BaloaStructureAuditorSEO\Core\DTO\AnalyzerResult;
@@ -67,7 +68,7 @@ class AEOAnalyzer extends BaseAnalyzer {
 				continue;
 			}
 			$check['severity']       = 'info';
-			$check['recommendation'] = 'Oportunidad: aplícalo en tus páginas de servicio o del blog. ' . ( $check['recommendation'] ?? '' );
+			$check['recommendation'] = __( 'Opportunity: apply it on your service or blog pages. ', 'baloa-structure-auditor-seo' ) . ( $check['recommendation'] ?? '' );
 			$check['context']        = array_merge( is_array( $check['context'] ?? null ) ? $check['context'] : [], [ 'page_type' => PageTypeDetector::HOME ] );
 		}
 		unset( $check );
@@ -81,11 +82,11 @@ class AEOAnalyzer extends BaseAnalyzer {
 		$check = [ 'id' => 'aeo_question_headings', 'category' => 'aeo' ];
 
 		if ( $count >= 2 ) {
-			$checks[] = array_merge( $check, [ 'severity' => 'pass', 'message' => "{$count} heading(s) en formato pregunta detectados", 'context' => [ 'count' => $count, 'items' => $found ] ] );
+			$checks[] = array_merge( $check, [ 'severity' => 'pass', 'message' => sprintf( __( '%s question-style heading(s) found', 'baloa-structure-auditor-seo' ), $count ), 'context' => [ 'count' => $count, 'items' => $found ] ] );
 		} elseif ( $count === 1 ) {
-			$checks[] = array_merge( $check, [ 'severity' => 'warning', 'message' => 'Solo 1 heading en formato pregunta', 'recommendation' => 'Agrega mas headings con formato pregunta (H2/H3 terminados en ?). Cada pregunta es una oportunidad de aparecer en un featured snippet o en respuestas de IA.', 'context' => [ 'count' => $count ] ] );
+			$checks[] = array_merge( $check, [ 'severity' => 'warning', 'evidence' => Evidence::rows( [ Evidence::text_row( $found[0]['text'], __( 'only one', 'baloa-structure-auditor-seo' ) ) ] ), 'message' => __( 'Only 1 question-style heading', 'baloa-structure-auditor-seo' ), 'recommendation' => __( 'Add more question-style headings (H2/H3 ending in ?). Each question is a chance to appear in a featured snippet or in AI answers.', 'baloa-structure-auditor-seo' ), 'context' => [ 'count' => $count ] ] );
 		} else {
-			$checks[] = array_merge( $check, [ 'severity' => 'warning', 'message' => 'Sin headings en formato pregunta', 'recommendation' => 'Usa H2/H3 con preguntas reales que tu audiencia busca. Ejemplo: "¿Cuánto cuesta…?", "¿Cómo funciona…?" o "¿Qué incluye…?". Es la técnica más directa para aparecer en featured snippets.' ] );
+			$checks[] = array_merge( $check, [ 'severity' => 'warning', 'evidence' => Evidence::missing( __( 'H2 or H3 headings phrased as questions', 'baloa-structure-auditor-seo' ) ), 'message' => __( 'No question-style headings', 'baloa-structure-auditor-seo' ), 'recommendation' => __( 'Use H2/H3 with real questions your audience searches for. Example: "How much does… cost?", "How does… work?" or "What does… include?". It is the most direct technique for appearing in featured snippets.', 'baloa-structure-auditor-seo' ) ] );
 		}
 	}
 
@@ -94,10 +95,10 @@ class AEOAnalyzer extends BaseAnalyzer {
 		$details['faq_schema'] = $faq;
 		$check = [ 'id' => 'aeo_faq_schema', 'category' => 'aeo' ];
 
-		$limit = ' Google limita hoy los resultados enriquecidos de FAQ a sitios de gobierno y salud; aun así, el marcado ayuda a buscadores e IA a leer cada pregunta con su respuesta.';
+		$limit = __( ' Google currently limits FAQ rich results to government and health sites; even so, the markup helps search engines and AI read each question with its answer.', 'baloa-structure-auditor-seo' );
 
 		if ( $faq['found'] ) {
-			$checks[] = array_merge( $check, [ 'severity' => 'pass', 'message' => "Schema {$faq['type']} detectado ({$faq['count']} entradas)", 'context' => $faq ] );
+			$checks[] = array_merge( $check, [ 'severity' => 'pass', 'message' => sprintf( __( '%1$s Schema found (%2$s entries)', 'baloa-structure-auditor-seo' ), $faq['type'], $faq['count'] ), 'context' => $faq ] );
 			return;
 		}
 
@@ -107,17 +108,19 @@ class AEOAnalyzer extends BaseAnalyzer {
 			$questions = array_slice( array_column( $pairs, 'question' ), 0, 3 );
 			$checks[]  = array_merge( $check, [
 				'severity'       => 'warning',
-				'message'        => "La página tiene {$count} preguntas con su respuesta visibles (" . implode( ', ', array_map( static fn( $q ) => '«' . $q . '»', $questions ) ) . ') y no están marcadas con Schema FAQPage ni QAPage',
-				'recommendation' => 'Marca esas preguntas y respuestas con JSON-LD @type FAQPage, con el mismo texto que se ve en la página.' . $limit,
+				'message'        => sprintf( __( 'The page has %s visible questions with their answers (', 'baloa-structure-auditor-seo' ), $count ) . implode( ', ', array_map( static fn( $q ) => sprintf( /* translators: %s: texto citado de la página */ __( '"%s"', 'baloa-structure-auditor-seo' ), $q ), $questions ) ) . __( ') and they are not marked up with FAQPage or QAPage Schema', 'baloa-structure-auditor-seo' ),
+				'recommendation' => __( 'Mark up those questions and answers with JSON-LD @type FAQPage, using the same text shown on the page.', 'baloa-structure-auditor-seo' ) . $limit,
 				'context'        => [ 'count' => $count, 'items' => $questions ],
+				'evidence'       => Evidence::rows( array_map( static fn( array $pair ): array => Evidence::text_row( $pair['question'], __( 'not marked up', 'baloa-structure-auditor-seo' ) ), $pairs ) ),
 			] );
 			return;
 		}
 
 		$checks[] = array_merge( $check, [
 			'severity'       => 'info',
-			'message'        => 'La página no tiene preguntas frecuentes visibles, así que no necesita Schema FAQPage',
-			'recommendation' => 'Si tienes una página de preguntas frecuentes, márcala allí con FAQPage.' . $limit,
+			'evidence' => Evidence::missing( __( 'Visible frequently asked questions', 'baloa-structure-auditor-seo' ) ),
+			'message'        => __( 'The page has no visible frequently asked questions, so it does not need FAQPage Schema', 'baloa-structure-auditor-seo' ),
+			'recommendation' => __( 'If you have a frequently asked questions page, mark it up there with FAQPage.', 'baloa-structure-auditor-seo' ) . $limit,
 			'context'        => [ 'count' => $count ],
 		] );
 	}
@@ -129,11 +132,11 @@ class AEOAnalyzer extends BaseAnalyzer {
 		$check = [ 'id' => 'aeo_qa_pairs', 'category' => 'aeo' ];
 
 		if ( $count >= 2 ) {
-			$checks[] = array_merge( $check, [ 'severity' => 'pass', 'message' => "{$count} pares pregunta-respuesta detectados en el DOM", 'context' => [ 'count' => $count, 'samples' => array_slice( $pairs, 0, 2 ) ] ] );
+			$checks[] = array_merge( $check, [ 'severity' => 'pass', 'message' => sprintf( __( '%s question-answer pairs found in the DOM', 'baloa-structure-auditor-seo' ), $count ), 'context' => [ 'count' => $count, 'samples' => array_slice( $pairs, 0, 2 ) ] ] );
 		} elseif ( $count === 1 ) {
-			$checks[] = array_merge( $check, [ 'severity' => 'warning', 'message' => 'Solo 1 par pregunta-respuesta en el DOM', 'recommendation' => 'Agrega mas secciones con heading pregunta seguido de parrafo respuesta. Los LLMs detectan este patron y lo usan para generar respuestas directas.', 'context' => [ 'count' => $count ] ] );
+			$checks[] = array_merge( $check, [ 'severity' => 'warning', 'evidence' => Evidence::rows( [ Evidence::text_row( $pairs[0]['question'], __( 'just one', 'baloa-structure-auditor-seo' ) ) ] ), 'message' => __( 'Only 1 question-answer pair in the DOM', 'baloa-structure-auditor-seo' ), 'recommendation' => __( 'Add more sections with a question heading followed by an answer paragraph. LLMs detect this pattern and use it to generate direct answers.', 'baloa-structure-auditor-seo' ), 'context' => [ 'count' => $count ] ] );
 		} else {
-			$checks[] = array_merge( $check, [ 'severity' => 'warning', 'message' => 'Sin estructura pregunta-respuesta clara en el contenido', 'recommendation' => 'Estructura secciones como: H2 con pregunta -> parrafo con respuesta concisa. Este patron es el mas efectivo para featured snippets y AI Overviews de Google.' ] );
+			$checks[] = array_merge( $check, [ 'severity' => 'warning', 'evidence' => Evidence::missing( __( 'A question followed by its answer paragraph', 'baloa-structure-auditor-seo' ) ), 'message' => __( 'No clear question-answer structure in the content', 'baloa-structure-auditor-seo' ), 'recommendation' => __( 'Structure sections as: H2 with a question -> paragraph with a concise answer. This pattern is the most effective for featured snippets and Google\'s AI Overviews.', 'baloa-structure-auditor-seo' ) ] );
 		}
 	}
 
@@ -144,9 +147,9 @@ class AEOAnalyzer extends BaseAnalyzer {
 		$check = [ 'id' => 'aeo_definitions', 'category' => 'aeo' ];
 
 		if ( $count >= 1 ) {
-			$checks[] = array_merge( $check, [ 'severity' => 'pass', 'message' => "{$count} oracion(es) definitoria(s) detectada(s)", 'context' => [ 'count' => $count, 'samples' => array_slice( $defs, 0, 2 ) ] ] );
+			$checks[] = array_merge( $check, [ 'severity' => 'pass', 'message' => sprintf( __( '%s defining sentence(s) found', 'baloa-structure-auditor-seo' ), $count ), 'context' => [ 'count' => $count, 'samples' => array_slice( $defs, 0, 2 ) ] ] );
 		} else {
-			$checks[] = array_merge( $check, [ 'severity' => 'warning', 'message' => 'Sin oraciones de definición directa', 'recommendation' => 'Incluye oraciones que definan claramente el tema: "X es...", "X se define como...", "X consiste en...". Son las frases que Google y los LLMs usan para definiciones rápidas.' ] );
+			$checks[] = array_merge( $check, [ 'severity' => 'warning', 'evidence' => Evidence::missing( __( 'A sentence that defines the topic', 'baloa-structure-auditor-seo' ) ), 'message' => __( 'No direct definition sentences', 'baloa-structure-auditor-seo' ), 'recommendation' => __( 'Include sentences that clearly define the topic: "X is...", "X is defined as...", "X consists of...". These are the sentences Google and LLMs use for quick definitions.', 'baloa-structure-auditor-seo' ) ] );
 		}
 	}
 
@@ -156,9 +159,9 @@ class AEOAnalyzer extends BaseAnalyzer {
 		$check = [ 'id' => 'aeo_answer_lists', 'category' => 'aeo' ];
 
 		if ( $count >= 1 ) {
-			$checks[] = array_merge( $check, [ 'severity' => 'pass', 'message' => ( 1 === $count ? '1 lista de respuesta detectada' : "{$count} listas de respuesta detectadas" ) . ' (ul/ol después de un encabezado)', 'context' => [ 'count' => $count ] ] );
+			$checks[] = array_merge( $check, [ 'severity' => 'pass', 'message' => ( 1 === $count ? __( '1 answer list found', 'baloa-structure-auditor-seo' ) : sprintf( __( '%s answer lists found', 'baloa-structure-auditor-seo' ), $count ) ) . __( ' (ul/ol after a heading)', 'baloa-structure-auditor-seo' ), 'context' => [ 'count' => $count ] ] );
 		} else {
-			$checks[] = array_merge( $check, [ 'severity' => 'warning', 'message' => 'Sin listas de respuesta (ul/ol después de un encabezado)', 'recommendation' => 'Agrega listas ordenadas o no ordenadas después de los encabezados. Google usa listas para los fragmentos destacados de tipo lista.' ] );
+			$checks[] = array_merge( $check, [ 'severity' => 'warning', 'evidence' => Evidence::missing( __( 'A list after a heading', 'baloa-structure-auditor-seo' ) ), 'message' => __( 'No answer lists (ul/ol after a heading)', 'baloa-structure-auditor-seo' ), 'recommendation' => __( 'Add ordered or unordered lists after the headings. Google uses lists for list-type featured snippets.', 'baloa-structure-auditor-seo' ) ] );
 		}
 	}
 
@@ -168,9 +171,9 @@ class AEOAnalyzer extends BaseAnalyzer {
 		$check = [ 'id' => 'aeo_snippet_length', 'category' => 'aeo' ];
 
 		if ( $count >= 1 ) {
-			$checks[] = array_merge( $check, [ 'severity' => 'pass', 'message' => "{$count} parrafo(s) con longitud ideal para featured snippet (40-60 palabras)", 'context' => [ 'count' => $count ] ] );
+			$checks[] = array_merge( $check, [ 'severity' => 'pass', 'message' => sprintf( __( '%s paragraph(s) with the ideal length for a featured snippet (40-60 words)', 'baloa-structure-auditor-seo' ), $count ), 'context' => [ 'count' => $count ] ] );
 		} else {
-			$checks[] = array_merge( $check, [ 'severity' => 'warning', 'message' => 'Ningún párrafo con la longitud recomendada para un fragmento destacado (40-60 palabras)', 'recommendation' => 'Escribe párrafos de respuesta de entre 40 y 60 palabras. Es la longitud habitual de los fragmentos destacados de Google y facilita que los LLMs los citen.' ] );
+			$checks[] = array_merge( $check, [ 'severity' => 'warning', 'evidence' => Evidence::missing( __( 'A paragraph of 40 to 60 words', 'baloa-structure-auditor-seo' ) ), 'message' => __( 'No paragraph with the recommended length for a featured snippet (40-60 words)', 'baloa-structure-auditor-seo' ), 'recommendation' => __( 'Write answer paragraphs of 40 to 60 words. That is the usual length of Google\'s featured snippets and makes it easier for LLMs to cite them.', 'baloa-structure-auditor-seo' ) ] );
 		}
 	}
 
@@ -179,9 +182,9 @@ class AEOAnalyzer extends BaseAnalyzer {
 		$check = [ 'id' => 'aeo_how_patterns', 'category' => 'aeo' ];
 
 		if ( $count >= 1 ) {
-			$checks[] = array_merge( $check, [ 'severity' => 'pass', 'message' => "{$count} patron(es) instructivo(s) detectado(s) (como, que es, pasos)", 'context' => [ 'count' => $count ] ] );
+			$checks[] = array_merge( $check, [ 'severity' => 'pass', 'message' => sprintf( __( '%s instructional pattern(s) found (how to, what is, steps)', 'baloa-structure-auditor-seo' ), $count ), 'context' => [ 'count' => $count ] ] );
 		} else {
-			$checks[] = array_merge( $check, [ 'severity' => 'warning', 'message' => 'Sin patrones instructivos explícitos', 'recommendation' => 'Incluye encabezados con patrones como "Cómo hacer X", "Qué es X", "Pasos para X". Responden a búsquedas informativas frecuentes y a preguntas que se hacen a la IA.' ] );
+			$checks[] = array_merge( $check, [ 'severity' => 'warning', 'evidence' => Evidence::missing( __( 'Headings such as How to, What is or Steps to', 'baloa-structure-auditor-seo' ) ), 'message' => __( 'No explicit instructional patterns', 'baloa-structure-auditor-seo' ), 'recommendation' => __( 'Include headings with patterns such as "How to do X", "What is X", "Steps to X". They answer frequent informational searches and questions people ask AI.', 'baloa-structure-auditor-seo' ) ] );
 		}
 	}
 
@@ -190,7 +193,7 @@ class AEOAnalyzer extends BaseAnalyzer {
 		foreach ( [ 'h2', 'h3', 'h4' ] as $tag ) {
 			foreach ( $dom->getElementsByTagName( $tag ) as $node ) {
 				$text = trim( $node->textContent );
-				if ( preg_match( '/[?]$/', $text ) || preg_match( '/^[?]/u', $text ) ) {
+				if ( preg_match( '/[?]$/', $text ) || preg_match( '/^¿/u', $text ) ) {
 					$found[] = [ 'tag' => $tag, 'text' => $text ];
 				}
 			}
@@ -203,9 +206,13 @@ class AEOAnalyzer extends BaseAnalyzer {
 		foreach ( $items as $data ) {
 			$entries = $data['@graph'] ?? [ $data ];
 			foreach ( $entries as $entry ) {
-				$type = \BaloaStructureAuditorSEO\Services\JsonLdExtractor::normalize_type( $entry['@type'] ?? '' );
-				if ( in_array( $type, [ 'FAQPage', 'QAPage' ], true ) ) {
-					return [ 'found' => true, 'type' => $type, 'count' => count( $entry['mainEntity'] ?? [] ) ];
+				if ( ! is_array( $entry ) ) {
+					continue;
+				}
+				$entry_types = \BaloaStructureAuditorSEO\Services\JsonLdExtractor::types( $entry['@type'] ?? '' );
+				$matched     = array_values( array_intersect( $entry_types, [ 'FAQPage', 'QAPage' ] ) );
+				if ( ! empty( $matched ) ) {
+					return [ 'found' => true, 'type' => $matched[0], 'count' => count( $entry['mainEntity'] ?? [] ) ];
 				}
 			}
 		}
@@ -217,11 +224,11 @@ class AEOAnalyzer extends BaseAnalyzer {
 		foreach ( [ 'h2', 'h3', 'h4' ] as $tag ) {
 			foreach ( $dom->getElementsByTagName( $tag ) as $node ) {
 				$text = trim( $node->textContent );
-				if ( ! ( preg_match( '/[?]$/', $text ) || preg_match( '/^[?]/u', $text ) ) || self::is_cta_question( $text ) ) {
+				if ( ! ( preg_match( '/[?]$/', $text ) || preg_match( '/^¿/u', $text ) ) || self::is_cta_question( $text ) ) {
 					continue;
 				}
 				$answer = self::get_sibling_paragraph( $node );
-				if ( $answer && str_word_count( $answer ) >= 10 ) {
+				if ( $answer && preg_match_all( '/[\p{L}\p{N}]+/u', $answer ) >= 10 ) {
 					$pairs[] = [ 'question' => $text, 'answer' => mb_substr( $answer, 0, 120 ) ];
 				}
 			}
@@ -239,11 +246,29 @@ class AEOAnalyzer extends BaseAnalyzer {
 	}
 
 	private static function get_sibling_paragraph( \DOMNode $node ): ?string {
-		$sibling = $node->nextSibling;
-		while ( $sibling && $sibling->nodeType === XML_TEXT_NODE ) {
-			$sibling = $sibling->nextSibling;
+		$current = $node;
+		// Check direct sibling first, then up to 2 ancestor wrapper containers (Elementor/Divi/Bricks widgets).
+		for ( $depth = 0; $depth < 3 && $current instanceof \DOMNode; $depth++ ) {
+			$sibling = $current->nextSibling;
+			while ( $sibling && $sibling->nodeType !== XML_ELEMENT_NODE ) {
+				$sibling = $sibling->nextSibling;
+			}
+			if ( $sibling instanceof \DOMElement ) {
+				$tag = strtolower( $sibling->nodeName );
+				if ( 'p' === $tag ) {
+					return trim( $sibling->textContent );
+				}
+				if ( in_array( $tag, [ 'div', 'section', 'article' ], true ) ) {
+					$first_p = $sibling->getElementsByTagName( 'p' )->item( 0 );
+					if ( $first_p instanceof \DOMElement && '' !== trim( $first_p->textContent ) ) {
+						return trim( $first_p->textContent );
+					}
+				}
+				return null;
+			}
+			$current = $current->parentNode;
 		}
-		return ( $sibling && $sibling->nodeName === 'p' ) ? trim( $sibling->textContent ) : null;
+		return null;
 	}
 
 	private static function find_definitions( \DOMDocument $dom ): array {

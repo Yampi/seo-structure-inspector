@@ -48,7 +48,7 @@ class DiagnosisBuilder {
 		$id       = (string) $check['id'];
 		$base_id  = SnippetExtractor::normalize_id( $id );
 		$term     = Bookman::get_term( $base_id ) ?: Bookman::get_term( $id );
-		$extracto = (string) SnippetExtractor::extract( $id, $html, $details );
+		$extracto = (string) SnippetExtractor::extract( $id, $html, $details, is_array( $check['evidence'] ?? null ) ? $check['evidence'] : [] );
 		$steps    = SolutionBuilder::get_structured_action_steps( $id, $module, $term, self::causa( $check, $term ), $details );
 
 		return [

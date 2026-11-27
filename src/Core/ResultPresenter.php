@@ -98,8 +98,73 @@ class ResultPresenter {
         $check['score_impact_pts']    = $impact['global_delta'];
         $check['module_delta_pts']    = $impact['module_delta'];
         $check['wp_edit_url']         = self::resolve_wp_edit_url( $check_id, $url );
+        if ( ! empty( $check['evidence'] ) && is_array( $check['evidence'] ) ) {
+            $preview = self::build_evidence_preview( $check['evidence'] );
+            if ( ! empty( $preview ) ) {
+                $check['evidence_preview'] = $preview;
+            }
+        }
 
         return self::preserve_en_keys( $check );
+    }
+
+    /**
+     * Compact preview (max 5 items) extracted from structured Evidence for Step 2 UI without sending full payloads.
+     *
+     * @param array<string, mixed> $ev
+     * @return array<string, mixed>
+     */
+    private static function build_evidence_preview( array $ev ): array {
+        $kind = (string) ( $ev['kind'] ?? '' );
+        if ( 'rows' === $kind && ! empty( $ev['rows'] ) && is_array( $ev['rows'] ) ) {
+            $items = [];
+            foreach ( array_slice( $ev['rows'], 0, 5 ) as $row ) {
+                if ( ! is_array( $row ) ) {
+                    continue;
+                }
+                $code = mb_substr( trim( (string) ( $row['code'] ?? $row['text'] ?? '' ) ), 0, 160 );
+                $note = mb_substr( trim( (string) ( $row['note'] ?? '' ) ), 0, 80 );
+                if ( '' !== $code ) {
+                    $items[] = [ 'code' => $code, 'note' => $note ];
+                }
+            }
+            if ( ! empty( $items ) ) {
+                return [ 'kind' => 'rows', 'total' => (int) ( $ev['total'] ?? count( $ev['rows'] ) ), 'items' => $items ];
+            }
+        }
+        if ( 'tag' === $kind && ! empty( $ev['code'] ) ) {
+            return [
+                'kind'      => 'tag',
+                'code'      => mb_substr( (string) $ev['code'], 0, 200 ),
+                'note'      => mb_substr( (string) ( $ev['note'] ?? '' ), 0, 80 ),
+                'suggested' => mb_substr( (string) ( $ev['suggested'] ?? '' ), 0, 200 ),
+            ];
+        }
+        if ( 'compare' === $kind && ! empty( $ev['values'] ) && is_array( $ev['values'] ) ) {
+            $pairs = [];
+            foreach ( array_slice( $ev['values'], 0, 4 ) as $v ) {
+                if ( is_array( $v ) ) {
+                    $pairs[] = [
+                        'source' => mb_substr( (string) ( $v['source'] ?? '' ), 0, 40 ),
+                        'value'  => mb_substr( (string) ( $v['value'] ?? '' ), 0, 140 ),
+                    ];
+                }
+            }
+            if ( ! empty( $pairs ) ) {
+                return [ 'kind' => 'compare', 'note' => (string) ( $ev['note'] ?? '' ), 'values' => $pairs ];
+            }
+        }
+        if ( 'metric' === $kind && isset( $ev['value'] ) ) {
+            return [
+                'kind'  => 'metric',
+                'value' => $ev['value'],
+                'min'   => $ev['min'] ?? null,
+                'max'   => $ev['max'] ?? null,
+                'unit'  => (string) ( $ev['unit'] ?? '' ),
+                'note'  => (string) ( $ev['note'] ?? '' ),
+            ];
+        }
+        return [];
     }
 
     private static function get_autofix_details( string $check_id, string $mod_key, string $url ): array {

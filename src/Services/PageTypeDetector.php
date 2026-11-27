@@ -20,7 +20,7 @@ class PageTypeDetector {
 
     public static function detect( \DOMDocument $dom, string $url = '' ): string {
         $types = [];
-        $home  = self::is_root_url( $url );
+        $home  = self::is_root_url( $url ) || self::is_wp_home_body( $dom );
         foreach ( JsonLdExtractor::extract_from_dom( $dom ) as $data ) {
             $entries = isset( $data['@graph'] ) && is_array( $data['@graph'] ) ? $data['@graph'] : [ $data ];
             foreach ( $entries as $entry ) {
@@ -60,7 +60,29 @@ class PageTypeDetector {
             return false;
         }
         $path = (string) ( wp_parse_url( $url, PHP_URL_PATH ) ?? '' );
-        return in_array( $path, [ '', '/' ], true ) && null === wp_parse_url( $url, PHP_URL_QUERY );
+        $is_root_path = in_array( $path, [ '', '/' ], true )
+            || (bool) preg_match( '#^/[a-z]{2}(?:-[a-z]{2})?/?$#i', $path );
+        if ( ! $is_root_path ) {
+            return false;
+        }
+        $query = wp_parse_url( $url, PHP_URL_QUERY );
+        if ( null === $query || '' === $query ) {
+            return true;
+        }
+        // Allow tracking-only query params (utm_*, fbclid, gclid) on homepages.
+        parse_str( (string) $query, $params );
+        foreach ( array_keys( $params ) as $k ) {
+            $kl = strtolower( (string) $k );
+            if ( ! str_starts_with( $kl, 'utm_' ) && ! in_array( $kl, [ 'fbclid', 'gclid', 'ref' ], true ) ) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static function is_wp_home_body( \DOMDocument $dom ): bool {
+        $body = $dom->getElementsByTagName( 'body' )->item( 0 );
+        return $body instanceof \DOMElement && (bool) preg_match( '/(^|\s)(home|front-page)(\s|$)/', $body->getAttribute( 'class' ) );
     }
 
     private static function is_wp_single_post( \DOMDocument $dom ): bool {

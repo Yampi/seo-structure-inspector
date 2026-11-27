@@ -16,6 +16,7 @@ namespace BaloaStructureAuditorSEO\Free\Analyzers;
 use BaloaStructureAuditorSEO\Core\ScoringEngine;
 use BaloaStructureAuditorSEO\Core\BaseAnalyzer;
 use BaloaStructureAuditorSEO\Core\DTO\AnalyzerResult;
+use BaloaStructureAuditorSEO\Core\Evidence;
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
@@ -45,7 +46,7 @@ class ImageAnalyzer extends BaseAnalyzer {
     }
 
     private static function collect_image_data( \DOMDocument $dom ): array {
-        $data = [ 'total' => 0, 'all' => [], 'no_alt' => [], 'empty_alt' => [], 'generic_names' => [], 'no_lazy' => [], 'non_webp' => [] ];
+        $data = [ 'total' => 0, 'all' => [], 'no_alt' => [], 'empty_alt' => [], 'generic_names' => [], 'no_lazy' => [], 'non_webp' => [], 'rows' => [] ];
         $imgs = $dom->getElementsByTagName( 'img' );
         $data['total'] = $imgs->length;
         $img_index = 0;
@@ -58,10 +59,12 @@ class ImageAnalyzer extends BaseAnalyzer {
 
             $data['all'][] = $src;
             self::classify_alt( $img, $data );
-            self::classify_filename( $src, $data );
+            self::classify_filename( $img, $src, $data );
             self::classify_loading( $img, $src, $data, $img_index );
             self::classify_format( $img, $src, $data );
         }
+
+        $data['total'] = count( $data['all'] );
 
         return $data;
     }
@@ -69,14 +72,17 @@ class ImageAnalyzer extends BaseAnalyzer {
     private static function classify_alt( \DOMElement $img, array &$data ): void {
         if ( ! $img->hasAttribute( 'alt' ) ) {
             $data['no_alt'][] = trim( $img->getAttribute( 'src' ) );
+            $data['rows']['no_alt'][] = Evidence::node_row( $img, __( 'alt missing', 'baloa-structure-auditor-seo' ) );
         } elseif ( trim( $img->getAttribute( 'alt' ) ) === '' ) {
             $data['empty_alt'][] = trim( $img->getAttribute( 'src' ) );
+            $data['rows']['empty_alt'][] = Evidence::node_row( $img, __( 'empty alt', 'baloa-structure-auditor-seo' ) );
         }
     }
 
-    private static function classify_filename( string $src, array &$data ): void {
+    private static function classify_filename( \DOMElement $img, string $src, array &$data ): void {
         if ( self::is_generic_filename( basename( $src ) ) ) {
             $data['generic_names'][] = $src;
+            $data['rows']['generic_names'][] = Evidence::node_row( $img, __( 'generic name', 'baloa-structure-auditor-seo' ) );
         }
     }
 
@@ -91,6 +97,7 @@ class ImageAnalyzer extends BaseAnalyzer {
         }
         if ( ! $img->hasAttribute( 'loading' ) || strtolower( trim( $img->getAttribute( 'loading' ) ) ) !== 'lazy' ) {
             $data['no_lazy'][] = $src;
+            $data['rows']['no_lazy'][] = Evidence::node_row( $img, __( 'no lazy', 'baloa-structure-auditor-seo' ) );
         }
     }
 
@@ -124,6 +131,9 @@ class ImageAnalyzer extends BaseAnalyzer {
      * de 64 px o menos) apenas pesan y los SVG/GIF no se convierten: no cuentan como problema.
      */
     private static function classify_format( \DOMElement $img, string $src, array &$data ): void {
+        if ( self::has_modern_picture_source( $img ) ) {
+            return;
+        }
         $ext = strtolower( pathinfo( (string) wp_parse_url( $src, PHP_URL_PATH ), PATHINFO_EXTENSION ) );
         if ( ! in_array( $ext, [ 'jpg', 'jpeg', 'png' ], true ) ) {
             return;
@@ -134,11 +144,26 @@ class ImageAnalyzer extends BaseAnalyzer {
             return;
         }
         $data['non_webp'][] = $src;
+        $data['rows']['non_webp'][] = Evidence::node_row( $img, __( 'not WebP/AVIF', 'baloa-structure-auditor-seo' ) );
+    }
+
+    private static function has_modern_picture_source( \DOMElement $img ): bool {
+        $parent = $img->parentNode;
+        if ( ! $parent instanceof \DOMElement || 'picture' !== strtolower( $parent->nodeName ) ) {
+            return false;
+        }
+        foreach ( $parent->getElementsByTagName( 'source' ) as $source ) {
+            $type = strtolower( trim( $source->getAttribute( 'type' ) ) );
+            if ( str_contains( $type, 'webp' ) || str_contains( $type, 'avif' ) ) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static function run_all_checks( array $data ): array {
         if ( $data['total'] === 0 ) {
-            return [ [ 'id' => 'images_present', 'severity' => 'warning', 'category' => 'images', 'message' => __( 'No se detectaron imágenes en la página', 'baloa-structure-auditor-seo' ), 'recommendation' => __( 'Asegúrate de agregar imágenes descriptivas para mejorar la experiencia de usuario y capturar tráfico orgánico.', 'baloa-structure-auditor-seo' ) ] ];
+            return [ [ 'evidence' => Evidence::missing( __( '<img> images on the page', 'baloa-structure-auditor-seo' ) ), 'id' => 'images_present', 'severity' => 'warning', 'category' => 'images', 'message' => __( 'No images were found on the page', 'baloa-structure-auditor-seo' ), 'recommendation' => __( 'Make sure you add descriptive images to improve the user experience and capture organic traffic.', 'baloa-structure-auditor-seo' ) ] ];
         }
 
         return array_merge(
@@ -155,7 +180,7 @@ class ImageAnalyzer extends BaseAnalyzer {
         $count = count( $data['no_alt'] );
         if ( $count === 0 ) return [];
         /* translators: %d: número de imágenes sin atributo alt */
-        return [ [ 'id' => 'images_missing_alt', 'severity' => 'error', 'category' => 'images', 'message' => sprintf( _n( '%d imagen sin atributo alt', '%d imágenes sin atributo alt', $count, 'baloa-structure-auditor-seo' ), $count ), 'recommendation' => __( 'Agrega texto alternativo (alt) descriptivo a todas las imágenes importantes para accesibilidad y SEO.', 'baloa-structure-auditor-seo' ), 'context' => [ 'count' => $count, 'samples' => array_slice( $data['no_alt'], 0, 3 ) ] ] ];
+        return [ [ 'id' => 'images_missing_alt', 'severity' => 'error', 'category' => 'images', 'message' => sprintf( _n( '%d image without an alt attribute', '%d images without an alt attribute', $count, 'baloa-structure-auditor-seo' ), $count ), 'recommendation' => __( 'Add descriptive alternative text (alt) to all important images for accessibility and SEO.', 'baloa-structure-auditor-seo' ), 'context' => [ 'count' => $count, 'samples' => array_slice( $data['no_alt'], 0, 3 ) ], 'evidence' => Evidence::rows( $data['rows']['no_alt'] ) ] ];
     }
 
     private static function check_empty_alt( array $data ): array {
@@ -163,21 +188,21 @@ class ImageAnalyzer extends BaseAnalyzer {
         if ( $count === 0 ) return [];
         /* translators: %d: número de imágenes con alt vacío */
         // alt="" es la forma correcta de marcar una imagen decorativa (W3C): se informa, no resta nota.
-        return [ [ 'id' => 'images_empty_alt', 'severity' => 'info', 'category' => 'images', 'message' => sprintf( _n( '%d imagen con alt vacío', '%d imágenes con alt vacío', $count, 'baloa-structure-auditor-seo' ), $count ), 'recommendation' => __( 'El alt vacío (alt="") es correcto solo si la imagen es decorativa. Si aporta contexto, añade texto descriptivo.', 'baloa-structure-auditor-seo' ), 'context' => [ 'count' => $count, 'samples' => array_slice( $data['empty_alt'], 0, 3 ) ] ] ];
+        return [ [ 'id' => 'images_empty_alt', 'severity' => 'info', 'category' => 'images', 'message' => sprintf( _n( '%d image with an empty alt', '%d images with an empty alt', $count, 'baloa-structure-auditor-seo' ), $count ), 'recommendation' => __( 'An empty alt (alt="") is only correct if the image is decorative. If it adds context, add descriptive text.', 'baloa-structure-auditor-seo' ), 'context' => [ 'count' => $count, 'samples' => array_slice( $data['empty_alt'], 0, 3 ) ], 'evidence' => Evidence::rows( $data['rows']['empty_alt'] ) ] ];
     }
 
     private static function check_generic_filenames( array $data ): array {
         $count = count( $data['generic_names'] );
         if ( $count === 0 ) return [];
         /* translators: %d: número de imágenes con nombre de archivo genérico */
-        return [ [ 'id' => 'images_generic_filename', 'severity' => 'warning', 'category' => 'images', 'message' => sprintf( _n( '%d imagen con nombre de archivo genérico', '%d imágenes con nombre de archivo genérico', $count, 'baloa-structure-auditor-seo' ), $count ), 'recommendation' => __( 'Usa nombres de archivo descriptivos con palabras clave antes de subir las imágenes.', 'baloa-structure-auditor-seo' ), 'context' => [ 'count' => $count, 'samples' => array_slice( $data['generic_names'], 0, 3 ) ] ] ];
+        return [ [ 'id' => 'images_generic_filename', 'severity' => 'warning', 'category' => 'images', 'message' => sprintf( _n( '%d image with a generic file name', '%d images with a generic file name', $count, 'baloa-structure-auditor-seo' ), $count ), 'recommendation' => __( 'Use descriptive file names with keywords before uploading the images.', 'baloa-structure-auditor-seo' ), 'context' => [ 'count' => $count, 'samples' => array_slice( $data['generic_names'], 0, 3 ) ], 'evidence' => Evidence::rows( $data['rows']['generic_names'] ) ] ];
     }
 
     private static function check_lazy_loading( array $data ): array {
         $count = count( $data['no_lazy'] );
         if ( $count === 0 ) return [];
         /* translators: %d: número de imágenes sin carga diferida */
-        return [ [ 'id' => 'images_missing_lazy_loading', 'severity' => 'warning', 'category' => 'images', 'message' => sprintf( _n( '%d imagen sin carga diferida (lazy loading)', '%d imágenes sin carga diferida (lazy loading)', $count, 'baloa-structure-auditor-seo' ), $count ), 'recommendation' => __( 'Agrega el atributo loading="lazy" a las imágenes debajo del pliegue inicial para mejorar la velocidad.', 'baloa-structure-auditor-seo' ), 'context' => [ 'count' => $count, 'samples' => array_slice( $data['no_lazy'], 0, 3 ) ] ] ];
+        return [ [ 'id' => 'images_missing_lazy_loading', 'severity' => 'warning', 'category' => 'images', 'message' => sprintf( _n( '%d image without lazy loading', '%d images without lazy loading', $count, 'baloa-structure-auditor-seo' ), $count ), 'recommendation' => __( 'Add the loading="lazy" attribute to images below the initial fold to improve speed.', 'baloa-structure-auditor-seo' ), 'context' => [ 'count' => $count, 'samples' => array_slice( $data['no_lazy'], 0, 3 ) ], 'evidence' => Evidence::rows( $data['rows']['no_lazy'] ) ] ];
     }
 
     private static function check_webp_format( array $data ): array {
@@ -185,15 +210,15 @@ class ImageAnalyzer extends BaseAnalyzer {
         if ( $count === 0 ) return [];
         $files = array_map( static fn( $src ) => basename( (string) wp_parse_url( $src, PHP_URL_PATH ) ), array_slice( array_values( array_unique( $data['non_webp'] ) ), 0, 3 ) );
         /* translators: 1: número de imágenes grandes en JPG/PNG, 2: hasta tres nombres de archivo */
-        $message = sprintf( _n( '%1$d imagen grande no está en WebP/AVIF: %2$s', '%1$d imágenes grandes no están en WebP/AVIF, entre ellas: %2$s', $count, 'baloa-structure-auditor-seo' ), $count, implode( ', ', $files ) );
-        return [ [ 'id' => 'images_webp_format', 'severity' => 'warning', 'category' => 'images', 'message' => $message, 'recommendation' => __( 'Convierte tus imágenes a WebP o AVIF para reducir el peso de carga sin perder calidad visual.', 'baloa-structure-auditor-seo' ), 'context' => [ 'count' => $count, 'samples' => array_slice( $data['non_webp'], 0, 3 ) ] ] ];
+        $message = sprintf( _n( '%1$d large image is not in WebP/AVIF: %2$s', '%1$d large images are not in WebP/AVIF, including: %2$s', $count, 'baloa-structure-auditor-seo' ), $count, implode( ', ', $files ) );
+        return [ [ 'id' => 'images_webp_format', 'severity' => 'warning', 'category' => 'images', 'message' => $message, 'recommendation' => __( 'Convert your images to WebP or AVIF to reduce the load weight without losing visual quality.', 'baloa-structure-auditor-seo' ), 'context' => [ 'count' => $count, 'samples' => array_slice( $data['non_webp'], 0, 3 ) ], 'evidence' => Evidence::rows( $data['rows']['non_webp'] ) ] ];
     }
 
     private static function check_alt_ok( array $data ): array {
         $ok_count = $data['total'] - count( $data['no_alt'] ) - count( $data['empty_alt'] );
         if ( $ok_count <= 0 ) return [];
         /* translators: 1: número de imágenes con alt correcto, 2: total de imágenes */
-        return [ [ 'id' => 'images_with_alt', 'severity' => 'pass', 'category' => 'images', 'message' => sprintf( __( '%1$d/%2$d imágenes con alt correcto', 'baloa-structure-auditor-seo' ), $ok_count, $data['total'] ), 'context' => [ 'ok' => $ok_count, 'total' => $data['total'] ] ] ];
+        return [ [ 'id' => 'images_with_alt', 'severity' => 'pass', 'category' => 'images', 'message' => sprintf( __( '%1$d/%2$d images with correct alt', 'baloa-structure-auditor-seo' ), $ok_count, $data['total'] ), 'context' => [ 'ok' => $ok_count, 'total' => $data['total'] ] ] ];
     }
 
     private static function build_details( array $data ): array {

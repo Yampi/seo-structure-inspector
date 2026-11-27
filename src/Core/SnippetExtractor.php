@@ -7,7 +7,18 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
 class SnippetExtractor {
 
-	public static function extract( string $check_id, string $html, array $details = [] ): ?string {
+	/** Filas visibles cuando la lista se resume porque un Auto-Fix la corrige entera. */
+	private const SUMMARY_ROWS = 5;
+
+	/**
+	 * @param array $evidence Lo que encontró la prueba (Core\Evidence). Si viene, manda sobre la búsqueda en el HTML.
+	 */
+	public static function extract( string $check_id, string $html, array $details = [], array $evidence = [] ): ?string {
+		$from_evidence = self::render_evidence( $evidence );
+		if ( null !== $from_evidence ) {
+			return $from_evidence;
+		}
+
 		$check_id = self::normalize_id( $check_id );
 
 		if ( '' === trim( $html ) ) {
@@ -45,8 +56,197 @@ class SnippetExtractor {
 			'aeo_question_headings'  => self::extract_heading_questions( $html ),
 			'aeo_faq_schema'         => self::extract_schema_faq( $html ),
 			'aeo_qa_pairs'           => self::extract_qa_pairs( $html ),
-			default                  => self::extract_fallback( $html, $check_id ),
+			// Sin evidencia ni extractor propio no hay fragmento: el <body> no tiene que ver con el problema.
+			default                  => null,
 		};
+	}
+
+	/**
+	 * Texto de lo que encontró la prueba, sin escapar: lo escapa quien lo muestra.
+	 */
+	private static function render_evidence( array $evidence ): ?string {
+		$note = (string) ( $evidence['note'] ?? '' );
+
+		return match ( $evidence['type'] ?? '' ) {
+			Evidence::ROWS    => self::with_scope( self::render_rows( (array) ( $evidence['rows'] ?? [] ) ), $note ),
+			Evidence::TAG     => self::with_note( (string) ( $evidence['html'] ?? '' ), $note ),
+			Evidence::COMPARE => self::render_compare( (array) ( $evidence['values'] ?? [] ), $note ),
+			Evidence::JSON    => self::with_note( (string) ( $evidence['json'] ?? '' ), $note ),
+			Evidence::MISSING => self::render_missing( (string) ( $evidence['what'] ?? '' ) ),
+			Evidence::METRIC  => self::render_metric( $evidence ),
+			default           => null,
+		};
+	}
+
+	/**
+	 * HTML de la evidencia para la tarjeta de solución, o '' si la forma no es conocida.
+	 */
+	public static function evidence_html( array $evidence ): string {
+		$note = (string) ( $evidence['note'] ?? '' );
+
+		return match ( $evidence['type'] ?? '' ) {
+			Evidence::ROWS    => self::rows_html( $evidence ),
+			Evidence::TAG     => '<div class="baloa-evidence-rows">' . self::row_markup( self::marked_code( $evidence ), $note ) . '</div>',
+			Evidence::COMPARE => self::compare_html( (array) ( $evidence['values'] ?? [] ), $note ),
+			Evidence::JSON    => self::json_html( (string) ( $evidence['json'] ?? '' ), $note ),
+			Evidence::MISSING => '<p class="baloa-evidence-missing">' . esc_html( self::render_missing( (string) ( $evidence['what'] ?? '' ) ) ) . '</p>',
+			Evidence::METRIC  => self::metric_html( $evidence ),
+			default           => '',
+		};
+	}
+
+	/** Etiqueta escapada, con el trozo indicado resaltado. */
+	private static function marked_code( array $evidence ): string {
+		$html = (string) ( $evidence['html'] ?? '' );
+		$mark = (string) ( $evidence['mark'] ?? '' );
+		$at   = '' !== $mark ? mb_strrpos( $html, $mark ) : false;
+		if ( false === $at ) {
+			return '<code>' . esc_html( $html ) . '</code>';
+		}
+		return '<code>' . esc_html( mb_substr( $html, 0, $at ) )
+			. '<span class="baloa-evidence-mark">' . esc_html( $mark ) . '</span>'
+			. esc_html( mb_substr( $html, $at + mb_strlen( $mark ) ) ) . '</code>';
+	}
+
+	/** $muted: fila de contexto (el encabezado anterior a un salto), no un fallo. */
+	private static function row_markup( string $content, string $note, bool $muted = false ): string {
+		$class = $muted ? 'baloa-evidence-note is-muted' : 'baloa-evidence-note';
+		return '<div class="baloa-evidence-row">' . $content
+			. ( '' !== $note ? '<span class="' . $class . '">' . esc_html( $note ) . '</span>' : '' )
+			. '</div>';
+	}
+
+	private static function compare_html( array $values, string $note ): string {
+		$html = '<div class="baloa-evidence-rows">';
+		foreach ( $values as $item ) {
+			$html .= '<div class="baloa-evidence-row baloa-evidence-compare"><span class="baloa-evidence-source">' . esc_html( (string) ( $item['source'] ?? '' ) ) . '</span>'
+				. '<code>' . esc_html( (string) ( $item['value'] ?? '' ) ) . '</code></div>';
+		}
+		$html .= '</div>';
+		return $html . ( '' !== $note ? '<p class="baloa-evidence-alert">' . esc_html( $note ) . '</p>' : '' );
+	}
+
+	private static function json_html( string $json, string $note ): string {
+		return ( '' !== $note ? '<p class="baloa-evidence-alert">' . esc_html( $note ) . '</p>' : '' )
+			. '<div class="baloa-code-block-wrap"><pre class="baloa-solution-code"><code>' . esc_html( $json ) . '</code></pre></div>';
+	}
+
+	/** Número grande y barra con la zona correcta. Solo usa width: es lo que deja pasar wp_kses_post. */
+	private static function metric_html( array $evidence ): string {
+		$value = (float) ( $evidence['value'] ?? 0 );
+		$min   = isset( $evidence['min'] ) ? (float) $evidence['min'] : null;
+		$max   = isset( $evidence['max'] ) ? (float) $evidence['max'] : null;
+		$top   = max( 1.0, $value, $max ?? 0.0, $min ?? 0.0 ) * 1.25;
+		$from  = null === $max || null !== $min ? ( $min ?? 0.0 ) : 0.0;
+		$to    = $max ?? $top;
+		$basis = (string) ( $evidence['basis'] ?? '' );
+
+		return '<p class="baloa-evidence-number">' . esc_html( self::number_text( $value, (string) ( $evidence['unit'] ?? '' ) ) ) . '</p>'
+			. '<div class="baloa-evidence-track">'
+			. '<div class="baloa-evidence-zone"><span style="width:' . esc_attr( self::percent( $from, $top ) ) . '"></span><span class="is-goal" style="width:' . esc_attr( self::percent( $to - $from, $top ) ) . '"></span></div>'
+			. '<div class="baloa-evidence-bar" style="width:' . esc_attr( self::percent( $value, $top ) ) . '"></div>'
+			. '</div>'
+			. '<p class="baloa-evidence-goal">' . esc_html( self::target_text( $evidence ) ) . '</p>'
+			. ( '' !== $basis ? '<p class="baloa-evidence-more">' . esc_html( $basis ) . '</p>' : '' );
+	}
+
+	private static function percent( float $part, float $top ): string {
+		return round( max( 0.0, min( 100.0, $part / $top * 100 ) ), 1 ) . '%';
+	}
+
+	/**
+	 * Filas de la tarjeta de solución. Con Auto-Fix se resumen; si la corrección es manual
+	 * se muestran todas (con scroll en pantalla; en papel, la lista completa).
+	 */
+	public static function rows_html( array $evidence ): string {
+		$rows  = array_values( (array) ( $evidence['rows'] ?? [] ) );
+		$total = (int) ( $evidence['total'] ?? count( $rows ) );
+		$shown = ! empty( $evidence['autofix'] ) ? array_slice( $rows, 0, self::SUMMARY_ROWS ) : $rows;
+		$class = count( $shown ) === count( $rows ) ? 'baloa-evidence-rows is-complete' : 'baloa-evidence-rows';
+
+		/* translators: %d: número de elementos encontrados */
+		$html  = '<p class="baloa-evidence-total">' . esc_html( sprintf( _n( '%d encontrado', '%d encontrados', $total, 'baloa-structure-auditor-seo' ), $total ) ) . '</p>';
+		$html .= '<div class="' . esc_attr( $class ) . '">' . implode( '', array_map( [ self::class, 'row_html' ], $shown ) ) . '</div>';
+
+		if ( $total > count( $shown ) ) {
+			/* translators: %d: número de elementos que no se muestran */
+			$html .= '<p class="baloa-evidence-more">' . esc_html( sprintf( __( 'y %d más', 'baloa-structure-auditor-seo' ), $total - count( $shown ) ) ) . '</p>';
+		}
+		if ( '' !== (string) ( $evidence['note'] ?? '' ) ) {
+			$html .= '<p class="baloa-evidence-more">' . esc_html( (string) $evidence['note'] ) . '</p>';
+		}
+		return $html;
+	}
+
+	private static function row_html( array $row ): string {
+		$content = isset( $row['html'] )
+			? '<code>' . esc_html( (string) $row['html'] ) . '</code>'
+			: '<span>' . esc_html( (string) ( $row['text'] ?? '' ) ) . '</span>';
+
+		return self::row_markup( $content, (string) ( $row['note'] ?? '' ), ! empty( $row['muted'] ) );
+	}
+
+	private static function with_scope( string $text, string $scope ): string {
+		return '' !== $scope ? "{$text}\n{$scope}" : $text;
+	}
+
+	private static function with_note( string $text, string $note ): string {
+		return '' !== $note ? "{$text}   <-- {$note}" : $text;
+	}
+
+	private static function render_rows( array $rows ): string {
+		$lines = array_map(
+			static fn( array $row ): string => self::with_note( (string) ( $row['html'] ?? $row['text'] ?? '' ), (string) ( $row['note'] ?? '' ) ),
+			$rows
+		);
+		return implode( "\n", $lines );
+	}
+
+	private static function render_compare( array $values, string $note ): string {
+		$lines = array_map(
+			static fn( array $item ): string => (string) ( $item['source'] ?? '' ) . ': ' . (string) ( $item['value'] ?? '' ),
+			$values
+		);
+		if ( '' !== $note ) {
+			$lines[] = $note;
+		}
+		return implode( "\n", $lines );
+	}
+
+	private static function render_missing( string $what ): string {
+		/* translators: %s: elemento que falta en la página */
+		return sprintf( __( 'Falta en esta página: %s', 'baloa-structure-auditor-seo' ), $what );
+	}
+
+	private static function number_text( float $value, string $unit ): string {
+		return round( $value, 2 ) . $unit;
+	}
+
+	private static function target_text( array $evidence ): string {
+		$unit = (string) ( $evidence['unit'] ?? '' );
+		$min  = $evidence['min'] ?? null;
+		$max  = $evidence['max'] ?? null;
+		if ( null !== $min && null !== $max ) {
+			/* translators: 1: valor mínimo, 2: valor máximo */
+			return sprintf( __( 'Entre %1$s y %2$s', 'baloa-structure-auditor-seo' ), self::number_text( (float) $min, $unit ), self::number_text( (float) $max, $unit ) );
+		}
+		if ( null !== $min ) {
+			/* translators: %s: valor mínimo */
+			return sprintf( __( 'Mínimo %s', 'baloa-structure-auditor-seo' ), self::number_text( (float) $min, $unit ) );
+		}
+		/* translators: %s: valor máximo */
+		return sprintf( __( 'Máximo %s', 'baloa-structure-auditor-seo' ), self::number_text( (float) $max, $unit ) );
+	}
+
+	private static function render_metric( array $evidence ): string {
+		/* translators: %s: valor medido en la página */
+		$lines = [ sprintf( __( 'Medido: %s', 'baloa-structure-auditor-seo' ), self::number_text( (float) ( $evidence['value'] ?? 0 ), (string) ( $evidence['unit'] ?? '' ) ) ) ];
+		/* translators: %s: valor objetivo de la prueba */
+		$lines[] = sprintf( __( 'Objetivo: %s', 'baloa-structure-auditor-seo' ), self::target_text( $evidence ) );
+		if ( '' !== (string) ( $evidence['basis'] ?? '' ) ) {
+			$lines[] = (string) $evidence['basis'];
+		}
+		return implode( "\n", $lines );
 	}
 
 	/**
@@ -355,17 +555,5 @@ class SnippetExtractor {
 		}
 		$p_count = preg_match_all( '/<p[^>]*>/i', $html, $m ) ? count( $m[0] ) : 0;
 		return "Se detectaron ~{$pairs} heading(s) con pregunta y {$p_count} párrafo(s).";
-	}
-
-	private static function extract_fallback( string $html, string $check_id ): ?string {
-		preg_match_all( '/<body[^>]*>(.*)<\/body>/is', $html, $m );
-		if ( ! empty( $m[1] ) ) {
-			$body = is_array( $m[1] ) ? ( $m[1][0] ?? '' ) : (string) $m[1];
-			if ( mb_strlen( $body ) > 400 ) {
-				$body = mb_substr( $body, 0, 400 ) . "\n... (truncado)";
-			}
-			return "Código relevante para '{$check_id}':\n" . esc_html( $body );
-		}
-		return null;
 	}
 }

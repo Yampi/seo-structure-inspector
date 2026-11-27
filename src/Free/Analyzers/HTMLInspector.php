@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace BaloaStructureAuditorSEO\Free\Analyzers;
 
+use BaloaStructureAuditorSEO\Core\Evidence;
 use BaloaStructureAuditorSEO\Core\ScoringEngine;
 use BaloaStructureAuditorSEO\Core\CheckPresenter;
 use BaloaStructureAuditorSEO\Core\BaseAnalyzer;
@@ -91,8 +92,9 @@ class HTMLInspector extends BaseAnalyzer {
                 'id' => 'narrative_intro_missing',
                 'severity' => 'warning',
                 'category' => 'seo',
-                'message' => 'Falta introducción y encuadre inicial antes de las subsecciones',
-                'recommendation' => 'Añade 1 o 2 párrafos introductorios al inicio para dar contexto a los motores de IA.',
+                'message' => __( 'Missing introduction and initial framing before the subsections', 'baloa-structure-auditor-seo' ),
+                'recommendation' => __( 'Add 1 or 2 introductory paragraphs at the start to give AI engines context.', 'baloa-structure-auditor-seo' ),
+                'evidence' => Evidence::missing( __( 'Introduction before the subsections', 'baloa-structure-auditor-seo' ) ),
             ];
         }
         return $checks;
@@ -102,7 +104,7 @@ class HTMLInspector extends BaseAnalyzer {
         if ( $d['body']['count'] === 1 ) {
             return [ [ 'id' => 'single_body', 'severity' => 'pass', 'category' => 'seo', 'context' => [ 'count' => 1 ] ] ];
         }
-        return [ [ 'id' => 'single_body', 'severity' => 'error', 'category' => 'seo', 'context' => [ 'count' => $d['body']['count'] ] ] ];
+        return [ [ 'id' => 'single_body', 'severity' => 'error', 'category' => 'seo', 'context' => [ 'count' => $d['body']['count'] ], 'evidence' => 0 === $d['body']['count'] ? Evidence::missing( __( '<body>', 'baloa-structure-auditor-seo' ) ) : Evidence::metric( (float) $d['body']['count'], 1, 1, __( ' tags', 'baloa-structure-auditor-seo' ) ) ] ];
     }
 
     private static function check_h1( array $d ): array {
@@ -111,14 +113,25 @@ class HTMLInspector extends BaseAnalyzer {
             return [ [ 'id' => 'single_h1', 'severity' => 'pass', 'category' => 'seo', 'context' => [ 'count' => 1, 'value' => ( $d['h1']['texts'][0] ?? '' ) ] ] ];
         }
         if ( $h1 === 0 ) {
-            return [ [ 'id' => 'single_h1', 'severity' => 'error', 'category' => 'seo', 'context' => [ 'count' => 0 ] ] ];
+            return [ [ 'id' => 'single_h1', 'severity' => 'error', 'category' => 'seo', 'context' => [ 'count' => 0 ], 'evidence' => Evidence::missing( __( '<h1>', 'baloa-structure-auditor-seo' ) ) ] ];
         }
-        return [ [ 'id' => 'single_h1', 'severity' => 'error', 'category' => 'seo', 'context' => [ 'count' => $h1, 'texts' => $d['h1']['texts'] ] ] ];
+        return [ [ 'id' => 'single_h1', 'severity' => 'error', 'category' => 'seo', 'context' => [ 'count' => $h1, 'texts' => $d['h1']['texts'] ], 'evidence' => Evidence::rows( self::heading_rows( $d, 'h1', __( 'there should be only one', 'baloa-structure-auditor-seo' ) ) ) ] ];
+    }
+
+    /** Filas con el HTML real de los encabezados de un nivel. */
+    private static function heading_rows( array $d, string $tag, string $note ): array {
+        $rows = [];
+        foreach ( $d['heading_order'] as $heading ) {
+            if ( $tag === $heading['tag'] ) {
+                $rows[] = [ 'html' => $heading['outer_html'], 'note' => $note ];
+            }
+        }
+        return $rows;
     }
 
     private static function check_heading_hierarchy( array $d ): array {
         if ( $d['h3']['count'] > 0 && $d['h2']['count'] === 0 ) {
-            return [ [ 'id' => 'heading_hierarchy', 'severity' => 'error', 'category' => 'seo', 'context' => [ 'h2_count' => 0, 'h3_count' => $d['h3']['count'] ] ] ];
+            return [ [ 'id' => 'heading_hierarchy', 'severity' => 'error', 'category' => 'seo', 'context' => [ 'h2_count' => 0, 'h3_count' => $d['h3']['count'] ], 'evidence' => Evidence::rows( self::heading_rows( $d, 'h3', __( 'no H2 before', 'baloa-structure-auditor-seo' ) ) ) ] ];
         }
         if ( $d['h2']['count'] > 0 ) {
             return [ [ 'id' => 'heading_hierarchy', 'severity' => 'pass', 'category' => 'seo', 'context' => [ 'h2_count' => $d['h2']['count'] ] ] ];
@@ -128,7 +141,7 @@ class HTMLInspector extends BaseAnalyzer {
 
     private static function check_heading_order( array $d ): array {
         if ( count( $d['heading_order'] ) === 0 ) {
-            return [ [ 'id' => 'heading_order', 'severity' => 'info', 'category' => 'seo', 'message' => 'Informativo/No aplica: Esta página no utiliza encabezados', 'supports_autofix' => false ] ];
+            return [ [ 'id' => 'heading_order', 'severity' => 'info', 'category' => 'seo', 'message' => __( 'Informational/Not applicable: This page does not use headings', 'baloa-structure-auditor-seo' ), 'supports_autofix' => false, 'evidence' => Evidence::missing( __( '<h1>, <h2> or <h3> headings', 'baloa-structure-auditor-seo' ) ) ] ];
         }
 
         $order_issues = self::detect_heading_order_issues( $d['heading_order'] );
@@ -138,7 +151,7 @@ class HTMLInspector extends BaseAnalyzer {
 
         $checks = [];
         foreach ( $order_issues as $i => $oi ) {
-            $checks[] = [ 'id' => 'heading_order_' . $i, 'severity' => 'error', 'category' => 'seo', 'message' => $oi, 'recommendation' => 'Fix heading order so levels are not skipped. Structure: h1 -> h2 -> h3.' ];
+            $checks[] = [ 'id' => 'heading_order_' . $i, 'severity' => 'error', 'category' => 'seo', 'message' => $oi['message'], 'recommendation' => 'Fix heading order so levels are not skipped. Structure: h1 -> h2 -> h3.', 'evidence' => Evidence::rows( $oi['rows'] ) ];
         }
         return $checks;
     }
@@ -147,14 +160,14 @@ class HTMLInspector extends BaseAnalyzer {
         if ( $d['footer']['count'] >= 1 ) {
             return [ [ 'id' => 'has_footer', 'severity' => 'pass', 'category' => 'seo', 'context' => [ 'count' => $d['footer']['count'] ] ] ];
         }
-        return [ [ 'id' => 'has_footer', 'severity' => 'warning', 'category' => 'seo' ] ];
+        return [ [ 'id' => 'has_footer', 'severity' => 'warning', 'category' => 'seo', 'evidence' => Evidence::missing( __( '<footer>', 'baloa-structure-auditor-seo' ) ) ] ];
     }
 
     private static function check_main( array $d ): array {
         if ( $d['main']['count'] >= 1 ) {
             return [ [ 'id' => 'has_main', 'severity' => 'pass', 'category' => 'seo', 'context' => [ 'count' => $d['main']['count'] ] ] ];
         }
-        return [ [ 'id' => 'has_main', 'severity' => 'warning', 'category' => 'seo' ] ];
+        return [ [ 'id' => 'has_main', 'severity' => 'warning', 'category' => 'seo', 'evidence' => Evidence::missing( __( '<main>', 'baloa-structure-auditor-seo' ) ) ] ];
     }
 
     private static function check_semantic_tags( array $d ): array {
@@ -162,14 +175,14 @@ class HTMLInspector extends BaseAnalyzer {
         if ( $has_semantic ) {
             return [ [ 'id' => 'semantic_tags', 'severity' => 'pass', 'category' => 'seo', 'context' => [ 'section_count' => $d['section']['count'], 'article_count' => $d['article']['count'] ] ] ];
         }
-        return [ [ 'id' => 'semantic_tags', 'severity' => 'warning', 'category' => 'seo' ] ];
+        return [ [ 'id' => 'semantic_tags', 'severity' => 'warning', 'category' => 'seo', 'evidence' => Evidence::missing( __( '<section> or <article>', 'baloa-structure-auditor-seo' ) ) ] ];
     }
 
     private static function check_paragraphs( array $d ): array {
         if ( $d['p']['count'] > 0 ) {
             return [ [ 'id' => 'has_paragraphs', 'severity' => 'pass', 'category' => 'seo', 'context' => [ 'count' => $d['p']['count'] ] ] ];
         }
-        return [ [ 'id' => 'has_paragraphs', 'severity' => 'error', 'category' => 'seo', 'context' => [ 'count' => 0 ] ] ];
+        return [ [ 'id' => 'has_paragraphs', 'severity' => 'error', 'category' => 'seo', 'context' => [ 'count' => 0 ], 'evidence' => Evidence::missing( __( '<p>', 'baloa-structure-auditor-seo' ) ) ] ];
     }
 
     private static function check_article_in_section( array $d ): array {
@@ -183,24 +196,33 @@ class HTMLInspector extends BaseAnalyzer {
      * Checks that headings don't skip levels (e.g. h1 -> h3 without h2).
      *
      * @param array $headings Flat list from get_heading_order().
-     * @return string[] Error messages.
+     * @return array<int, array{message: string, rows: array}> Un fallo por salto, con los dos encabezados implicados.
      */
     private static function detect_heading_order_issues( array $headings ): array {
         $level_map = [ 'h1' => 1, 'h2' => 2, 'h3' => 3 ];
         $errors    = [];
         $prev      = 0;
+        $previous  = [];
 
         foreach ( $headings as $h ) {
             $level = $level_map[ $h['tag'] ] ?? null;
             if ( $level === null ) continue;
 
             if ( $prev > 0 && $level > $prev + 1 ) {
-                $errors[] = sprintf(
-                    'Hierarchy skip: <%s> after <h%d> — "%s"',
-                    $h['tag'], $prev, mb_substr( $h['text'], 0, 60 )
-                );
+                $errors[] = [
+                    'message' => sprintf(
+                        'Hierarchy skip: <%s> after <h%d> — "%s"',
+                        $h['tag'], $prev, mb_substr( $h['text'], 0, 60 )
+                    ),
+                    'rows'    => [
+                        [ 'html' => $previous['outer_html'], 'note' => __( 'previous', 'baloa-structure-auditor-seo' ), 'muted' => true ],
+                        /* translators: %d: nivel de encabezado esperado */
+                        [ 'html' => $h['outer_html'], 'note' => sprintf( __( 'h%d expected', 'baloa-structure-auditor-seo' ), $prev + 1 ) ],
+                    ],
+                ];
             }
-            $prev = $level;
+            $prev     = $level;
+            $previous = $h;
         }
 
         return $errors;

@@ -568,6 +568,44 @@ if (typeof window.BALOA_Admin !== 'undefined') {
         '</div>';
     }
 
+    // Desglose genérico desde evidence_preview (evidencia real de la página para cualquier check)
+    if (!extraBreakdownHtml && c.evidence_preview && typeof c.evidence_preview === 'object') {
+      const ev = c.evidence_preview;
+      if (ev.kind === 'rows' && Array.isArray(ev.items) && ev.items.length > 0) {
+        const moreCount = Math.max(0, (ev.total || ev.items.length) - ev.items.length);
+        extraBreakdownHtml =
+          '<div class="baloa-prob-breakdown-box" style="margin-top: 14px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px;">' +
+            '<div style="font-size: 12.5px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">' +
+              '🔎 Evidencia detectada en tu página (' + admin.escHtml(String(ev.total || ev.items.length)) + '):' +
+            '</div>' +
+            '<div style="display: flex; flex-direction: column; gap: 6px;">' +
+              ev.items.map(function(row) {
+                return '<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 12px;">' +
+                         '<code style="color: var(--text-primary); word-break: break-all;">' + admin.escHtml(row.code || '') + '</code>' +
+                         (row.note ? '<span style="font-size: 11px; color: var(--text-muted); flex-shrink: 0;">' + admin.escHtml(row.note) + '</span>' : '') +
+                       '</div>';
+              }).join('') +
+              (moreCount > 0 ? '<div style="font-size: 11px; color: var(--text-muted); padding-top: 2px;">… y ' + moreCount + ' elemento(s) más en la guía de solución.</div>' : '') +
+            '</div>' +
+          '</div>';
+      } else if (ev.kind === 'tag' && ev.code) {
+        extraBreakdownHtml =
+          '<div class="baloa-prob-breakdown-box" style="margin-top: 14px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; font-size: 12px;">' +
+            '<div style="font-weight: 700; color: var(--text-primary); margin-bottom: 6px;">🔎 Valor actual en tu página:</div>' +
+            '<code style="display: block; padding: 6px 8px; background: var(--bg-secondary); border-radius: 5px; word-break: break-all;">' + admin.escHtml(ev.code) + '</code>' +
+            (ev.suggested ? '<div style="margin-top: 6px; color: var(--green, #10b981);"><strong>Sugerido:</strong> <code>' + admin.escHtml(ev.suggested) + '</code></div>' : '') +
+          '</div>';
+      } else if (ev.kind === 'compare' && Array.isArray(ev.values) && ev.values.length > 0) {
+        extraBreakdownHtml =
+          '<div class="baloa-prob-breakdown-box" style="margin-top: 14px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; font-size: 12px;">' +
+            '<div style="font-weight: 700; color: var(--text-primary); margin-bottom: 6px;">🔎 Comparativa en tu página' + (ev.note ? ' (' + admin.escHtml(ev.note) + ')' : '') + ':</div>' +
+            ev.values.map(function(v) {
+              return '<div style="margin-bottom: 4px;"><strong>' + admin.escHtml(v.source || '') + ':</strong> <code>' + admin.escHtml(v.value || '') + '</code></div>';
+            }).join('') +
+          '</div>';
+      }
+    }
+
     // 3a. Card Principal: Qué ocurre en tu página (Ancho completo)
     const mainDiagnosisCardHtml =
       '<div class="baloa-prob-narrative-item full-width">' +

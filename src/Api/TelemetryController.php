@@ -32,21 +32,20 @@ class TelemetryController {
      * Callback to receive telemetry.
      */
     public static function receive_telemetry( \WP_REST_Request $request ): \WP_REST_Response {
-        // Rate limit by IP (max 10 requests per minute)
-        $ip            = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
-        $ip_hash       = md5( $ip );
-        $transient_key = 'baloa_structure_auditor_seo_telemetry_limit_' . $ip_hash;
-        $count         = (int) get_transient( $transient_key );
-        
-        if ( $count >= 10 ) {
+        if ( ! \BaloaStructureAuditorSEO\Admin\Settings::get_option( 'enable_telemetry', false ) ) {
             return new \WP_REST_Response( [
                 'success' => false,
-                'message' => 'Rate limit exceeded.',
-            ], 429 );
+                'message' => 'Telemetry is disabled.',
+            ], 403 );
         }
-        set_transient( $transient_key, $count + 1, MINUTE_IN_SECONDS );
 
+        // Parse JSON body (supports both application/json and sendBeacon text/plain fallback)
         $params = $request->get_json_params();
+        if ( ! is_array( $params ) || empty( $params ) ) {
+            $raw    = $request->get_body();
+            $parsed = is_string( $raw ) && '' !== $raw ? json_decode( $raw, true ) : null;
+            $params = is_array( $parsed ) ? $parsed : null;
+        }
         if ( ! is_array( $params ) ) {
             return new \WP_REST_Response( [
                 'success' => false,
@@ -54,15 +53,40 @@ class TelemetryController {
             ], 400 );
         }
 
-        $name  = sanitize_text_field( $params['name'] ?? '' );
-        $value = floatval( $params['value'] ?? 0.0 );
-        $url   = esc_url_raw( $params['url'] ?? '' );
+        $url = esc_url_raw( (string) ( $params['url'] ?? '' ) );
+        $items = [];
+        if ( isset( $params['metrics'] ) && is_array( $params['metrics'] ) ) {
+            foreach ( array_slice( $params['metrics'], 0, 6 ) as $m ) {
+                if ( is_array( $m ) ) {
+                    $items[] = [
+                        'name'  => sanitize_text_field( (string) ( $m['name'] ?? '' ) ),
+                        'value' => floatval( $m['value'] ?? 0.0 ),
+                    ];
+                }
+            }
+        } else {
+            $items[] = [
+                'name'  => sanitize_text_field( (string) ( $params['name'] ?? '' ) ),
+                'value' => floatval( $params['value'] ?? 0.0 ),
+            ];
+        }
+
+        if ( empty( $items ) ) {
+            return new \WP_REST_Response( [
+                'success' => false,
+                'message' => 'No metrics provided.',
+            ], 400 );
+        }
 
         try {
-            // Instantiate Value Object to validate data
-            $sample = new MetricSample( $name, $value, $url );
+            $samples = [];
+            foreach ( $items as $item ) {
+                $samples[] = new MetricSample( $item['name'], $item['value'], $url );
+            }
             if ( class_exists( '\BaloaStructureAuditorSEO\Pro\Services\TelemetryService' ) ) {
-                \BaloaStructureAuditorSEO\Pro\Services\TelemetryService::store_sample( $sample );
+                foreach ( $samples as $sample ) {
+                    \BaloaStructureAuditorSEO\Pro\Services\TelemetryService::store_sample( $sample );
+                }
             }
         } catch ( \InvalidArgumentException $e ) {
             return new \WP_REST_Response( [

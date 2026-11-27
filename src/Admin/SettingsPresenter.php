@@ -281,7 +281,13 @@ class SettingsPresenter {
 			'option_none_value' => 0,
 			'echo'              => 0,
 		] );
-		echo wp_kses_post( $dropdown );
+		echo wp_kses(
+			(string) $dropdown,
+			[
+				'select' => [ 'name' => true, 'id' => true, 'class' => true ],
+				'option' => [ 'value' => true, 'selected' => true, 'class' => true ],
+			]
+		);
 		?>
 		<p class="description">
 			<?php esc_html_e( 'Selecciona la página de Preguntas Frecuentes. El plugin extraerá las preguntas y respuestas del contenido y generará automáticamente un esquema JSON-LD FAQPage.', 'baloa-structure-auditor-seo' ); ?>
@@ -307,6 +313,86 @@ class SettingsPresenter {
 			__( 'Habilitar telemetría RUM en el frontend para Core Web Vitals', 'baloa-structure-auditor-seo' ),
 			__( 'Recolecta métricas de carga y estabilidad reales (LCP, FID, CLS, INP) de los usuarios que navegan por tu sitio para agregarlas en el panel de control.', 'baloa-structure-auditor-seo' )
 		);
+	}
+
+	private static function render_standalone_checkbox( string $option_name, bool $checked, string $label, string $desc = '' ): void {
+		?>
+		<label>
+			<input type="checkbox" name="<?php echo esc_attr( $option_name ); ?>" value="1" <?php checked( $checked, true ); ?> />
+			<?php echo esc_html( $label ); ?>
+		</label>
+		<?php if ( '' !== $desc ) : ?>
+			<p class="description"><?php echo wp_kses_post( $desc ); ?></p>
+		<?php endif; ?>
+		<?php
+	}
+
+	public static function render_field_content_signals( array $args ): void {
+		$enabled = \BaloaStructureAuditorSEO\Services\ContentSignalsService::is_enabled();
+		$config  = \BaloaStructureAuditorSEO\Services\ContentSignalsService::get_config();
+		self::render_standalone_checkbox(
+			'baloa_content_signals_enabled',
+			$enabled,
+			__( 'Inyectar directiva Content-Signal en robots.txt virtual', 'baloa-structure-auditor-seo' ),
+			__( 'Declara de forma explícita tus preferencias de uso para buscadores, respuestas IA (RAG/AEO) y entrenamiento de modelos (contentsignals.org).', 'baloa-structure-auditor-seo' )
+		);
+		self::render_content_signals_selects( $config );
+	}
+
+	private static function render_content_signals_selects( array $config ): void {
+		$labels = [
+			'search'   => __( 'search (indexación en buscadores)', 'baloa-structure-auditor-seo' ),
+			'ai-input' => __( 'ai-input (respuestas IA / RAG / AEO)', 'baloa-structure-auditor-seo' ),
+			'ai-train' => __( 'ai-train (entrenamiento de modelos)', 'baloa-structure-auditor-seo' ),
+		];
+		echo '<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;">';
+		foreach ( $labels as $key => $label ) {
+			$val = (string) ( $config[ $key ] ?? '' );
+			echo '<label style="display:flex;flex-direction:column;gap:4px;font-size:12px;">';
+			echo '<span>' . esc_html( $label ) . '</span>';
+			echo '<select name="baloa_content_signals_config[' . esc_attr( $key ) . ']">';
+			echo '<option value="yes"' . selected( $val, 'yes', false ) . '>' . esc_html__( 'Permitir (yes)', 'baloa-structure-auditor-seo' ) . '</option>';
+			echo '<option value="no"' . selected( $val, 'no', false ) . '>' . esc_html__( 'Rechazar (no)', 'baloa-structure-auditor-seo' ) . '</option>';
+			echo '<option value=""' . selected( $val, '', false ) . '>' . esc_html__( 'Omitir (sin preferencia)', 'baloa-structure-auditor-seo' ) . '</option>';
+			echo '</select></label>';
+		}
+		echo '</div>';
+	}
+
+	public static function render_field_agent_link_headers( array $args ): void {
+		self::render_standalone_checkbox(
+			'baloa_agent_link_headers_enabled',
+			\BaloaStructureAuditorSEO\Services\AgentHeadersService::is_enabled(),
+			__( 'Enviar cabeceras HTTP Link (rel="service-doc", rel="sitemap") para agentes IA', 'baloa-structure-auditor-seo' ),
+			__( 'Anuncia automáticamente /llms.txt, tu sitemap XML activo y /.well-known/api-catalog (si está habilitado) en la cabecera HTTP Link.', 'baloa-structure-auditor-seo' )
+		);
+	}
+
+	public static function render_field_markdown_negotiation( array $args ): void {
+		self::render_standalone_checkbox(
+			'baloa_enable_markdown_negotiation',
+			\BaloaStructureAuditorSEO\Services\MarkdownNegotiationService::is_enabled(),
+			__( 'Servir versión Markdown limpia cuando un agente envía Accept: text/markdown', 'baloa-structure-auditor-seo' ),
+			__( 'Reduce el consumo de tokens al devolver contenido semántico con frontmatter YAML y cabecera x-markdown-tokens (compatible con Markdown for Agents de Cloudflare).', 'baloa-structure-auditor-seo' )
+		);
+	}
+
+	public static function render_field_agent_well_known( array $args ): void {
+		$api_desc = sprintf(
+			/* translators: %s: api-catalog URL */
+			__( 'Publica un catálogo JSON Linkset en <a href="%s" target="_blank">/.well-known/api-catalog</a> apuntando a tu REST API (<code>/wp-json/</code>) y a <code>/llms.txt</code>.', 'baloa-structure-auditor-seo' ),
+			esc_url( home_url( '/.well-known/api-catalog' ) )
+		);
+		$search_desc = sprintf(
+			/* translators: %s: search endpoint URL */
+			__( 'Habilita búsquedas públicas en Markdown vía <code>GET</code>/<code>QUERY</code> en <a href="%s" target="_blank">/.well-known/search</a> sobre entradas y páginas publicadas.', 'baloa-structure-auditor-seo' ),
+			esc_url( home_url( '/.well-known/search' ) )
+		);
+		echo '<div style="display:flex;flex-direction:column;gap:10px;"><div>';
+		self::render_standalone_checkbox( 'baloa_agent_api_catalog_enabled', \BaloaStructureAuditorSEO\Services\AgentDiscoveryService::is_api_catalog_enabled(), __( 'Servir /.well-known/api-catalog (RFC 9727)', 'baloa-structure-auditor-seo' ), $api_desc );
+		echo '</div><div>';
+		self::render_standalone_checkbox( 'baloa_agent_search_enabled', \BaloaStructureAuditorSEO\Services\AgentDiscoveryService::is_agent_search_enabled(), __( 'Servir /.well-known/search en Markdown (Search for Agents)', 'baloa-structure-auditor-seo' ), $search_desc );
+		echo '</div></div>';
 	}
 
 	public static function render_field_ai_crawler_control( array $args ): void {

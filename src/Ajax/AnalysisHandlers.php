@@ -100,7 +100,7 @@ class AnalysisHandlers {
                 \BaloaStructureAuditorSEO\Services\HistoryService::save_snapshot_data( $post_id, (string) $url, $result_array, (string) $keyword );
             }
 
-            wp_send_json_success( $result_array );
+            wp_send_json_success( \BaloaStructureAuditorSEO\Core\Evidence::strip( $result_array ) );
         } catch ( \Throwable $e ) {
             \BaloaStructureAuditorSEO\Core\Logger::error( 'analyze_url failed', [
                 'class'   => get_class( $e ),
@@ -212,6 +212,9 @@ class AnalysisHandlers {
         if ( $has_keyword ) {
             $modules[] = [ 'key' => 'keyword', 'name' => __( 'Palabra Clave', 'baloa-structure-auditor-seo' ), 'icon' => 'key' ];
         }
+        if ( \BaloaStructureAuditorSEO\Core\AnalyzerRegistry::has( 'gsc' ) ) {
+            $modules[] = [ 'key' => 'gsc', 'name' => __( 'Search Console', 'baloa-structure-auditor-seo' ), 'icon' => 'search' ];
+        }
         return $modules;
     }
 
@@ -239,7 +242,7 @@ class AnalysisHandlers {
 
         wp_send_json_success( [
             'module'       => $params['module'],
-            'result'       => $module_res,
+            'result'       => \BaloaStructureAuditorSEO\Core\Evidence::strip( $module_res ),
             'global_score' => $score,
             'is_deferred'  => $params['is_deferred'],
         ] );
@@ -282,7 +285,7 @@ class AnalysisHandlers {
         $report[ $module ] = $module_res;
 
         $dtos = [];
-        $keys = [ 'html', 'keyword', 'eeat', 'schema', 'readability', 'metatags', 'llms', 'aeo', 'geo', 'cwv', 'cwv_mobile', 'cwv_desktop', 'links', 'images' ];
+        $keys = [ 'html', 'keyword', 'eeat', 'schema', 'readability', 'metatags', 'llms', 'aeo', 'geo', 'cwv', 'cwv_mobile', 'cwv_desktop', 'links', 'images', 'gsc' ];
         foreach ( $keys as $k ) {
             if ( isset( $report[ $k ] ) && is_array( $report[ $k ] ) ) {
                 $dtos[ $k ] = \BaloaStructureAuditorSEO\Core\DTO\AnalyzerResult::fromArray( $report[ $k ] );
@@ -292,7 +295,9 @@ class AnalysisHandlers {
         $report['global_score'] = $score;
         set_transient( $rep_key, $report, 2 * HOUR_IN_SECONDS );
 
-        if ( class_exists( '\BaloaStructureAuditorSEO\Services\HistoryService' ) ) {
+        // Only persist snapshot once core modules have run (avoid 10 partial snapshots burning MAX_SNAPSHOTS).
+        $core_present = isset( $report['html'], $report['metatags'], $report['links'], $report['images'], $report['schema'] );
+        if ( $core_present && class_exists( '\BaloaStructureAuditorSEO\Services\HistoryService' ) ) {
             \BaloaStructureAuditorSEO\Services\HistoryService::save_snapshot_data( $post_id, $url, $report, $keyword );
         }
         return $score;
@@ -364,7 +369,7 @@ class AnalysisHandlers {
             // Cleanup task
             delete_transient( $transient_key );
 
-            wp_send_json_success( $results );
+            wp_send_json_success( \BaloaStructureAuditorSEO\Core\Evidence::strip( $results ) );
         }
 
         wp_send_json_error( [ 'message' => __( 'Estado de tarea desconocido.', 'baloa-structure-auditor-seo' ) ] );
@@ -524,10 +529,7 @@ class AnalysisHandlers {
             return true;
         }
         $api_url  = rtrim( $url, '/' ) . '/wp-json/wp/v2/posts';
-        if ( ! FetcherService::is_safe_remote_url( $api_url ) || ! FetcherService::is_dns_safe( $api_url ) ) {
-            return false;
-        }
-        $response = wp_remote_head( $api_url, \BaloaStructureAuditorSEO\Core\Http::args( [ 'timeout' => 1.5 ] ) );
+        $response = FetcherService::safe_remote_head( $api_url, \BaloaStructureAuditorSEO\Core\Http::args( [ 'timeout' => 1.5 ] ) );
         return ! is_wp_error( $response ) && wp_remote_retrieve_response_code( $response ) === 200;
     }
 
@@ -551,10 +553,7 @@ class AnalysisHandlers {
 
     private static function fetch_remote_post_type( string $url, string $type ): array {
         $rest_url = rtrim( $url, '/' ) . '/wp-json/wp/v2/' . $type . '?per_page=3&_fields=id,title,link';
-        if ( ! FetcherService::is_safe_remote_url( $rest_url ) || ! FetcherService::is_dns_safe( $rest_url ) ) {
-            return [];
-        }
-        $response = wp_remote_get( $rest_url, \BaloaStructureAuditorSEO\Core\Http::args( [ 'timeout' => 2.0 ] ) );
+        $response = FetcherService::safe_remote_get( $rest_url, \BaloaStructureAuditorSEO\Core\Http::args( [ 'timeout' => 2.0 ] ) );
 
         if ( is_wp_error( $response ) || wp_remote_retrieve_response_code( $response ) !== 200 ) {
             return [];
@@ -629,6 +628,10 @@ class AnalysisHandlers {
         $url     = isset( $_POST['url'] ) ? self::sanitize_url( esc_url_raw( wp_unslash( $_POST['url'] ) ) ) : '';
         $post_id = isset( $_POST['post_id'] ) ? absint( wp_unslash( $_POST['post_id'] ) ) : 0;
 
+        if ( $post_id > 0 && ! current_user_can( 'read_post', $post_id ) ) {
+            wp_send_json_error( [ 'message' => __( 'No tienes permisos para acceder a este contenido.', 'baloa-structure-auditor-seo' ) ], 403 );
+        }
+
         if ( ! $url && $post_id > 0 ) {
             $url = get_permalink( $post_id ) ?: '';
         }
@@ -642,8 +645,9 @@ class AnalysisHandlers {
             wp_send_json_error( [ 'message' => __( 'No se pudo obtener el contenido HTML de la página.', 'baloa-structure-auditor-seo' ) ] );
         }
 
-        $context = new \BaloaStructureAuditorSEO\Core\DTO\AnalysisContext( $url, $html );
-        $inspector_class = class_exists( '\\BaloaStructureAuditorSEO\\Pro\\Analyzers\\HTMLInspector' )
+        $context = new \BaloaStructureAuditorSEO\Core\DTO\AnalysisContext( $html, $url );
+        $is_premium = \BaloaStructureAuditorSEO\Core\Plugin::get_instance()->get_license()->is_premium();
+        $inspector_class = ( $is_premium && class_exists( '\\BaloaStructureAuditorSEO\\Pro\\Analyzers\\HTMLInspector' ) )
             ? '\\BaloaStructureAuditorSEO\\Pro\\Analyzers\\HTMLInspector'
             : '\\BaloaStructureAuditorSEO\\Free\\Analyzers\\HTMLInspector';
 
@@ -661,6 +665,9 @@ class AnalysisHandlers {
 
     private static function resolve_post_html( int $post_id, string $url ): string {
         if ( $post_id > 0 ) {
+            if ( ! current_user_can( 'read_post', $post_id ) ) {
+                return '';
+            }
             $post = get_post( $post_id );
             if ( $post && ! empty( $post->post_content ) ) {
                 $rendered = apply_filters( 'the_content', $post->post_content );

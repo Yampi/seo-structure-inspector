@@ -804,8 +804,11 @@
 
         const plainResult = splitSentences.join(' ');
 
-        // Highlight main action verbs and key concept terms in HTML view
-        let htmlResult = plainResult;
+        // Escape user/page text before highlighting keywords to prevent DOM XSS
+        const escFn = (window.BALOA_ADMIN && typeof window.BALOA_ADMIN.escHtml === 'function')
+          ? window.BALOA_ADMIN.escHtml
+          : (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        let htmlResult = escFn(plainResult);
         htmlResult = htmlResult.replace(/\b(optimizar|simplificar|estructura|lectores|claridad|Google|IA|SEO)\b/gi, '<strong>$1</strong>');
 
         return {

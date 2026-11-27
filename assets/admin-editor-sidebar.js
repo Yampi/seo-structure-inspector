@@ -108,23 +108,24 @@
     const flat = flattenBlocks(blocks);
     const headings = flat.filter((b) => b.name === 'core/heading');
 
-    let h1Count = 0;
+    // En WordPress el título superior ya es el <h1>; el primer encabezado del cuerpo debe ser H2.
+    let h1InBodyCount = 0;
     let hasJumps = false;
-    let prevLevel = 0;
+    let prevLevel = 1;
 
     const analyzedHeadings = headings.map((h) => {
       const level = (h.attributes && h.attributes.level) || 2;
       const text = stripHtml((h.attributes && h.attributes.content) || '');
-      if (level === 1) h1Count++;
+      if (level === 1) h1InBodyCount++;
 
       let jump = false;
       let jumpFrom = 0;
-      if (prevLevel > 0 && level > prevLevel + 1) {
+      if (level > prevLevel + 1) {
         jump = true;
         jumpFrom = prevLevel;
         hasJumps = true;
       }
-      prevLevel = level;
+      prevLevel = level === 1 ? 2 : level;
 
       return {
         clientId: h.clientId,
@@ -141,19 +142,21 @@
       let currentExpected = 1;
       let fixedCount = 0;
 
-      analyzedHeadings.forEach((h, idx) => {
-        if (idx === 0) {
-          currentExpected = h.level <= 2 ? h.level : 2;
-        } else {
-          if (h.level > currentExpected + 1) {
-            const correctedLevel = currentExpected + 1;
-            updateBlockAttributes(h.clientId, { level: correctedLevel });
-            currentExpected = correctedLevel;
-            fixedCount++;
-            return;
-          }
-          currentExpected = h.level;
+      analyzedHeadings.forEach((h) => {
+        if (h.level === 1) {
+          updateBlockAttributes(h.clientId, { level: 2 });
+          currentExpected = 2;
+          fixedCount++;
+          return;
         }
+        if (h.level > currentExpected + 1) {
+          const correctedLevel = Math.max(2, currentExpected + 1);
+          updateBlockAttributes(h.clientId, { level: correctedLevel });
+          currentExpected = correctedLevel;
+          fixedCount++;
+          return;
+        }
+        currentExpected = h.level;
       });
 
       showToast(i18n.hierarchy_normalized || `✓ ${fixedCount} encabezados normalizados con éxito.`);
@@ -176,18 +179,16 @@
         el(
           'div',
           { className: 'baloa-outline-alerts' },
-          h1Count === 0 &&
-            el('div', { className: 'baloa-outline-alert-item' }, '⚠️ ' + (i18n.missing_h1 || 'No hay ningún H1 en el contenido.')),
-          h1Count > 1 &&
-            el('div', { className: 'baloa-outline-alert-item' }, '⚠️ ' + (i18n.multiple_h1 || `Se detectaron ${h1Count} encabezados H1.`)),
+          h1InBodyCount > 0 &&
+            el('div', { className: 'baloa-outline-alert-item' }, '⚠️ ' + (i18n.multiple_h1 || `Se detectaron ${h1InBodyCount} bloque(s) H1 dentro del cuerpo. El título del post ya es el H1; cámbialos a H2.`)),
           hasJumps &&
-            el('div', { className: 'baloa-outline-alert-item' }, '⚠️ ' + (i18n.jump_detected || 'Existen saltos ilógicos de nivel (ej. H2 a H4).')),
-          !hasJumps && h1Count <= 1 && headings.length > 0 &&
-            el('div', { className: 'baloa-outline-alert-item baloa-outline-alert-item--ok' }, i18n.hierarchy_ok || '✓ Jerarquía semántica sin saltos.')
+            el('div', { className: 'baloa-outline-alert-item' }, '⚠️ ' + (i18n.jump_detected || 'Existen saltos ilógicos de nivel (ej. H1 a H3 o H2 a H4).')),
+          !hasJumps && h1InBodyCount === 0 && headings.length > 0 &&
+            el('div', { className: 'baloa-outline-alert-item baloa-outline-alert-item--ok' }, i18n.hierarchy_ok || '✓ Jerarquía semántica sin saltos (Título = H1).')
         )
       ),
 
-      hasJumps &&
+      (hasJumps || h1InBodyCount > 0) &&
         el(
           'button',
           {
@@ -231,12 +232,14 @@
   /* ── PESTAÑA 2: AUDITOR DE IMÁGENES & ALT TEXT ── */
   function TabMedia({ blocks, selectBlock, updateBlockAttributes, showToast }) {
     const flat = flattenBlocks(blocks);
-    const images = flat.filter((b) => b.name === 'core/image');
+    const images = flat.filter((b) => b.name === 'core/image' || b.name === 'core/media-text' || b.name === 'core/cover');
 
-    const missingAltCount = images.filter((b) => {
-      const alt = (b.attributes && b.attributes.alt) || '';
-      return alt.trim().length === 0;
-    }).length;
+    const getImgUrl = (b) => (b.attributes && (b.attributes.url || b.attributes.mediaUrl)) || '';
+    const getImgAlt = (b) => (b.attributes && (b.attributes.alt || b.attributes.mediaAlt)) || '';
+    const getAltAttrKey = (b) => (b.name === 'core/media-text' ? 'mediaAlt' : 'alt');
+    const isGenericAlt = (alt) => /^(imagen|foto|image|photo|img|dsc|screenshot|banner|logo)[\s_-]*\d*$/i.test(alt.trim());
+
+    const missingAltCount = images.filter((b) => getImgAlt(b).trim().length === 0).length;
 
     return el(
       'div',
@@ -268,10 +271,13 @@
           'div',
           { className: 'baloa-sidebar-claims-list' },
           images.map((img, idx) => {
-            const url = (img.attributes && img.attributes.url) || '';
-            const alt = (img.attributes && img.attributes.alt) || '';
+            const url = getImgUrl(img);
+            const alt = getImgAlt(img);
             const hasAlt = alt.trim().length > 0;
+            const altTooLong = hasAlt && countWords(alt) > 25;
+            const altGeneric = hasAlt && isGenericAlt(alt);
             const filename = url.split('/').pop() || `Imagen #${idx + 1}`;
+            const altKey = getAltAttrKey(img);
 
             return el(
               'div',
@@ -294,10 +300,12 @@
                     'span',
                     {
                       className: `baloa-media-status-badge ${
-                        hasAlt ? 'baloa-media-status-badge--ok' : 'baloa-media-status-badge--warn'
+                        hasAlt && !altGeneric && !altTooLong ? 'baloa-media-status-badge--ok' : 'baloa-media-status-badge--warn'
                       }`
                     },
-                    hasAlt ? '✓ ' + (i18n.has_alt || 'Con ALT') : '⚠️ ' + (i18n.missing_alt || 'Falta ALT')
+                    !hasAlt
+                      ? '⚠️ ' + (i18n.missing_alt || 'Falta ALT')
+                      : (altGeneric ? '⚠️ ALT genérico' : (altTooLong ? '⚠️ ALT >25 pal.' : '✓ ' + (i18n.has_alt || 'Con ALT')))
                   )
                 )
               ),
@@ -312,7 +320,7 @@
                   placeholder: i18n.alt_placeholder || 'Describe la imagen para accesibilidad y SEO...',
                   value: alt,
                   onChange: (e) => {
-                    updateBlockAttributes(img.clientId, { alt: e.target.value });
+                    updateBlockAttributes(img.clientId, { [altKey]: e.target.value });
                   }
                 })
               ),
@@ -394,7 +402,7 @@
 
     const insertKeyTakeaways = () => {
       const heading = createBlock('core/heading', {
-        level: 3,
+        level: 2,
         content: `Puntos Clave: ${topicTitle}`
       });
       const list = createBlock('core/list', {
@@ -423,7 +431,7 @@
 
     const insertComparisonTable = () => {
       const heading = createBlock('core/heading', {
-        level: 3,
+        level: 2,
         content: `Comparativa y Criterios Clave: ${topicKeyword}`
       });
       const table = createBlock('core/table', {
@@ -1290,12 +1298,167 @@
     );
   }
 
-  /* ── SALUD ESTRUCTURAL EN VIVO (DLG-EXEC) ── */
-  function LiveHealthScore({ blocks }) {
+  /* ── PESTAÑA PULIDO EDITORIAL (BORRADORES HUMANOS Y DE IA — 100% LOCAL) ── */
+  const AI_CLICHES_EDITOR = [
+    'en el panorama actual', 'es importante destacar', 'cabe destacar', 'en el vertiginoso mundo',
+    'en definitiva', 'es crucial', 'es fundamental recordar', 'en última instancia', 'a fin de cuentas',
+    'sin lugar a dudas', 'como ya se ha mencionado', 'sumergirse en', 'piedra angular', 'en un mundo cada vez más',
+    'delve into', "in today's fast-paced", "it's important to note", 'in the ever-evolving',
+    'game-changer', 'in conclusion', 'cannot be overstated', 'navigating the complexities'
+  ];
+
+  function TabPolish({ blocks, keyword, selectBlock, showToast }) {
     const flat = flattenBlocks(blocks);
-    let h1Count = 0;
+    const paragraphs = flat.filter((b) => b.name === 'core/paragraph');
+    const clicheHits = [];
+    const longParas = [];
+    const unbackedStats = [];
+    let totalWords = 0;
+    let introFluff = null;
+
+    paragraphs.forEach((p, idx) => {
+      const rawHtml = (p.attributes && p.attributes.content) || '';
+      const plain = stripHtml(rawHtml);
+      const words = countWords(plain);
+      totalWords += words;
+      const lower = plain.toLowerCase();
+
+      if (idx === 0 && words > 0) {
+        const startsGeneric = /^(en un mundo|en la actualidad|hoy en d[ií]a|en el panorama|in today'?s|in the modern|in an era)/i.test(plain);
+        if (startsGeneric || words > 85) {
+          introFluff = {
+            clientId: p.clientId,
+            reason: startsGeneric
+              ? 'El primer párrafo abre con una introducción genérica. Empieza directo con la respuesta o el tema.'
+              : `El primer párrafo es muy largo (${words} pal.). Mantén la intro bajo 80 palabras.`
+          };
+        }
+      }
+
+      if (words > 120) {
+        longParas.push({ clientId: p.clientId, words, snippet: plain.slice(0, 90) + '…' });
+      }
+
+      AI_CLICHES_EDITOR.forEach((phrase) => {
+        if (lower.includes(phrase)) {
+          clicheHits.push({ clientId: p.clientId, phrase, snippet: plain.slice(0, 80) + '…' });
+        }
+      });
+
+      const hasStat = /(\b\d+[.,]?\d*\s*%|seg[uú]n\s+(estudios|datos|informes)|according\s+to\s+(studies|reports|data))/i.test(plain);
+      const hasExternalLink = /<a\b[^>]*href=["']https?:\/\//i.test(rawHtml);
+      if (hasStat && !hasExternalLink) {
+        unbackedStats.push({ clientId: p.clientId, snippet: plain.slice(0, 95) + '…' });
+      }
+    });
+
+    const clichesPer1k = totalWords > 0 ? Number(((clicheHits.length / Math.max(250, totalWords)) * 1000).toFixed(1)) : 0;
+
+    return el(
+      'div',
+      { className: 'baloa-tab-content' },
+
+      el(
+        'div',
+        { className: 'baloa-sidebar-stats-card' },
+        el(
+          'div',
+          { className: 'baloa-sidebar-stats-row' },
+          el('span', { className: 'baloa-sidebar-stats-title' }, 'Pulido Editorial (Humano / IA)'),
+          el('span', { className: 'baloa-sidebar-coverage-val' }, `${totalWords} pal.`)
+        ),
+        el(
+          'div',
+          { className: 'baloa-sidebar-stats-chips' },
+          el('span', { className: `baloa-stat-chip ${clicheHits.length <= 1 ? 'baloa-stat-chip--backed' : 'baloa-stat-chip--unbacked'}` }, `${clicheHits.length} muletillas (${clichesPer1k}/1k)`),
+          el('span', { className: `baloa-stat-chip ${longParas.length === 0 ? 'baloa-stat-chip--backed' : 'baloa-stat-chip--unbacked'}` }, `${longParas.length} párr. >120 pal.`),
+          el('span', { className: `baloa-stat-chip ${unbackedStats.length === 0 ? 'baloa-stat-chip--backed' : 'baloa-stat-chip--unbacked'}` }, `${unbackedStats.length} cifras sin fuente`)
+        )
+      ),
+
+      introFluff && el(
+        'div',
+        { className: 'baloa-term-card' },
+        el('strong', { style: { display: 'block', marginBottom: '4px' } }, '⚠️ Introducción mejorable'),
+        el('p', { style: { margin: '0 0 8px 0', fontSize: '12px' } }, introFluff.reason),
+        el('button', {
+          type: 'button',
+          className: 'baloa-claim-btn',
+          onClick: () => { scrollToBlock(introFluff.clientId, selectBlock); showToast('✓ Intro localizada'); }
+        }, '🎯 Localizar intro')
+      ),
+
+      clicheHits.length > 0 && el(
+        'div',
+        { className: 'baloa-term-card' },
+        el('strong', { style: { display: 'block', marginBottom: '6px' } }, `✍️ Muletillas repetitivas (${clicheHits.length})`),
+        clicheHits.slice(0, 6).map((hit, idx) =>
+          el(
+            'div',
+            { key: `cliche-${idx}`, style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', marginBottom: '6px', fontSize: '12px' } },
+            el('span', {}, `“${hit.phrase}”`),
+            el('button', {
+              type: 'button',
+              className: 'baloa-claim-btn',
+              onClick: () => { scrollToBlock(hit.clientId, selectBlock); showToast(`✓ Bloque con "${hit.phrase}"`); }
+            }, '🎯 Ir')
+          )
+        )
+      ),
+
+      unbackedStats.length > 0 && el(
+        'div',
+        { className: 'baloa-term-card' },
+        el('strong', { style: { display: 'block', marginBottom: '6px' } }, `🔗 Cifras/datos sin enlace externo (${unbackedStats.length})`),
+        el('p', { style: { margin: '0 0 6px 0', fontSize: '11.5px', opacity: 0.85 } }, 'Verifica que no sean datos inventados y enlaza la fuente primaria antes de publicar.'),
+        unbackedStats.slice(0, 5).map((item, idx) =>
+          el(
+            'div',
+            { key: `stat-${idx}`, style: { marginBottom: '6px', fontSize: '11.5px' } },
+            el('div', { style: { marginBottom: '4px' } }, item.snippet),
+            el('button', {
+              type: 'button',
+              className: 'baloa-claim-btn',
+              onClick: () => { scrollToBlock(item.clientId, selectBlock); showToast('✓ Cifra localizada'); }
+            }, '🎯 Localizar bloque')
+          )
+        )
+      ),
+
+      longParas.length > 0 && el(
+        'div',
+        { className: 'baloa-term-card' },
+        el('strong', { style: { display: 'block', marginBottom: '6px' } }, `📄 Párrafos muy largos (${longParas.length})`),
+        longParas.slice(0, 5).map((item, idx) =>
+          el(
+            'div',
+            { key: `lp-${idx}`, style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', marginBottom: '6px', fontSize: '12px' } },
+            el('span', {}, `${item.words} pal. — ${item.snippet.slice(0, 45)}…`),
+            el('button', {
+              type: 'button',
+              className: 'baloa-claim-btn',
+              onClick: () => { scrollToBlock(item.clientId, selectBlock); showToast('✓ Párrafo localizado'); }
+            }, '🎯 Ir')
+          )
+        )
+      ),
+
+      !introFluff && clicheHits.length === 0 && longParas.length === 0 && unbackedStats.length === 0 && el(
+        'div',
+        { className: 'baloa-outline-alert-item baloa-outline-alert-item--ok' },
+        '✓ Texto limpio: sin muletillas repetitivas, sin muros de texto y sin cifras sueltas.'
+      )
+    );
+  }
+
+  /* ── SALUD ESTRUCTURAL EN VIVO (DLG-EXEC) ── */
+  function LiveHealthScore({ blocks, keyword, postTitle }) {
+    const flat = flattenBlocks(blocks);
+    let h1InBodyCount = 0;
     let h2Count = 0;
-    let headingLevels = [];
+    let headingLevels = [1]; // El título del post es el H1
+    let headingTexts = [];
+    let firstParagraph = '';
     let totalImages = 0;
     let missingAlt = 0;
     let totalWords = 0;
@@ -1305,16 +1468,29 @@
       if (b.name === 'core/heading') {
         const level = (b.attributes && b.attributes.level) || 2;
         headingLevels.push(level);
-        if (level === 1) h1Count++;
+        if (level === 1) h1InBodyCount++;
         if (level === 2) h2Count++;
-      } else if (b.name === 'core/image') {
+        headingTexts.push(stripHtml((b.attributes && b.attributes.content) || ''));
+      } else if (b.name === 'core/image' || b.name === 'core/media-text' || b.name === 'core/cover') {
         totalImages++;
-        const alt = b.attributes && b.attributes.alt ? b.attributes.alt.trim() : '';
+        const alt = b.attributes && (b.attributes.alt || b.attributes.mediaAlt) ? String(b.attributes.alt || b.attributes.mediaAlt).trim() : '';
         if (!alt) missingAlt++;
+      } else if (b.name === 'core/paragraph' && !firstParagraph) {
+        const pText = stripHtml((b.attributes && b.attributes.content) || '');
+        if (pText) firstParagraph = pText;
       }
 
-      if (b.attributes && b.attributes.content) {
-        totalWords += countWords(b.attributes.content);
+      if (b.attributes) {
+        if (b.attributes.content) totalWords += countWords(b.attributes.content);
+        if (b.attributes.values) totalWords += countWords(b.attributes.values);
+        if (b.attributes.citation) totalWords += countWords(b.attributes.citation);
+        if (Array.isArray(b.attributes.body)) {
+          b.attributes.body.forEach((row) => {
+            if (row && Array.isArray(row.cells)) {
+              row.cells.forEach((cell) => { if (cell && cell.content) totalWords += countWords(cell.content); });
+            }
+          });
+        }
       }
     }
 
@@ -1326,10 +1502,11 @@
       }
     }
 
+    const hasTitle = Boolean(postTitle && String(postTitle).trim().length > 0);
     let score = 0;
-    if (h1Count === 1) {
+    if (hasTitle && h1InBodyCount === 0) {
       score += 25;
-    } else if (h1Count === 0) {
+    } else if (!hasTitle && h1InBodyCount === 1) {
       score += 20;
     } else {
       score += 5;
@@ -1339,15 +1516,13 @@
       score += 25;
     }
 
-    if (headingLevels.length > 0 && !hasJumps) {
+    if (headingLevels.length > 1 && !hasJumps) {
       score += 20;
-    } else if (headingLevels.length === 0) {
+    } else if (headingLevels.length <= 1) {
       score += 10;
     }
 
-    if (totalImages === 0) {
-      score += 15;
-    } else if (missingAlt === 0) {
+    if (totalImages === 0 || missingAlt === 0) {
       score += 15;
     } else if (missingAlt < totalImages) {
       score += 7;
@@ -1360,6 +1535,12 @@
     }
 
     score = Math.min(100, Math.max(0, score));
+
+    const kwNorm = (keyword || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const normText = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const kwInTitle = kwNorm ? normText(postTitle).includes(kwNorm) : null;
+    const kwInIntro = kwNorm ? normText(firstParagraph).includes(kwNorm) : null;
+    const kwInH2 = kwNorm ? headingTexts.some((t) => normText(t).includes(kwNorm)) : null;
 
     let badgeClass = 'baloa-health-badge--poor';
     let barColor = '#d63638';
@@ -1391,9 +1572,9 @@
       el(
         'div',
         { className: 'baloa-health-chips' },
-        h1Count === 1 && el('span', { className: 'baloa-health-chip baloa-health-chip--ok' }, '✓ ' + (i18n.score_h1_ok || '1 H1')),
-        h1Count === 0 && el('span', { className: 'baloa-health-chip' }, 'ℹ️ ' + (i18n.score_h1_missing || 'H1 tema')),
-        h1Count > 1 && el('span', { className: 'baloa-health-chip baloa-health-chip--warn' }, '⚠️ ' + (i18n.score_h1_multiple || `${h1Count} H1s`)),
+        hasTitle && h1InBodyCount === 0 && el('span', { className: 'baloa-health-chip baloa-health-chip--ok' }, '✓ ' + (i18n.score_h1_ok || 'H1 título OK')),
+        !hasTitle && el('span', { className: 'baloa-health-chip baloa-health-chip--warn' }, '⚠️ ' + (i18n.score_h1_missing || 'Falta título')),
+        h1InBodyCount > 0 && el('span', { className: 'baloa-health-chip baloa-health-chip--warn' }, '⚠️ ' + (i18n.score_h1_multiple || `${h1InBodyCount} H1 en cuerpo`)),
         h2Count >= 1
           ? el('span', { className: 'baloa-health-chip baloa-health-chip--ok' }, `✓ ${h2Count} H2`)
           : el('span', { className: 'baloa-health-chip baloa-health-chip--warn' }, '⚠️ ' + (i18n.score_h2_missing || 'Sin H2')),
@@ -1401,10 +1582,13 @@
         totalImages > 0 && missingAlt > 0 && el('span', { className: 'baloa-health-chip baloa-health-chip--warn' }, `⚠️ ${missingAlt} sin ALT`),
         hasJumps
           ? el('span', { className: 'baloa-health-chip baloa-health-chip--warn' }, '⚠️ ' + (i18n.score_hierarchy_jump || 'Salto H'))
-          : headingLevels.length > 0 && el('span', { className: 'baloa-health-chip baloa-health-chip--ok' }, '✓ ' + (i18n.score_hierarchy_ok || 'Jerarquía OK')),
+          : headingLevels.length > 1 && el('span', { className: 'baloa-health-chip baloa-health-chip--ok' }, '✓ ' + (i18n.score_hierarchy_ok || 'Jerarquía OK')),
         totalWords >= 300
           ? el('span', { className: 'baloa-health-chip baloa-health-chip--ok' }, `✓ ${totalWords} pal.`)
-          : el('span', { className: 'baloa-health-chip baloa-health-chip--warn' }, `⚠️ ${totalWords} pal.`)
+          : el('span', { className: 'baloa-health-chip baloa-health-chip--warn' }, `⚠️ ${totalWords} pal.`),
+        kwNorm && el('span', { className: `baloa-health-chip ${kwInTitle ? 'baloa-health-chip--ok' : 'baloa-health-chip--warn'}` }, `${kwInTitle ? '✓' : '⚠️'} KW Título`),
+        kwNorm && el('span', { className: `baloa-health-chip ${kwInIntro ? 'baloa-health-chip--ok' : 'baloa-health-chip--warn'}` }, `${kwInIntro ? '✓' : '⚠️'} KW Intro`),
+        kwNorm && el('span', { className: `baloa-health-chip ${kwInH2 ? 'baloa-health-chip--ok' : 'baloa-health-chip--warn'}` }, `${kwInH2 ? '✓' : '⚠️'} KW H2`)
       )
     );
   }
@@ -1448,6 +1632,13 @@
     const liveContent = useSelect((select) => {
       const editor = select('core/editor');
       return editor ? editor.getEditedPostContent() : '';
+    }, []);
+
+    const liveTitle = useSelect((select) => {
+      const editor = select('core/editor');
+      return editor && typeof editor.getEditedPostAttribute === 'function'
+        ? (editor.getEditedPostAttribute('title') || cfg.post_title || '')
+        : (cfg.post_title || '');
     }, []);
 
     const blocks = useSelect((select) => {
@@ -1510,11 +1701,18 @@
         className: 'baloa-tab-btn-aeo'
       },
       {
+        name: 'polish',
+        title: '✍️ ' + (i18n.tab_polish || 'Pulido'),
+        className: 'baloa-tab-btn-polish'
+      },
+      {
         name: 'citations',
         title: '📚 ' + (i18n.tab_citations || 'Bibliografía'),
         className: 'baloa-tab-btn-citations'
       }
     ];
+
+    const initialTab = window.location.hash.includes('baloa-sidebar=citations') ? 'citations' : 'outline';
 
     return el(
       'div',
@@ -1529,7 +1727,7 @@
         el('p', { className: 'baloa-sidebar-header-desc' }, i18n.assistant_subtitle || 'Copiloto de estructura, medios, AEO y fuentes en tiempo real.')
       ),
 
-      el(LiveHealthScore, { blocks }),
+      el(LiveHealthScore, { blocks, keyword, postTitle: liveTitle }),
 
       cfg.active_fixes && el(ActiveFixesBox, { activeFixes: cfg.active_fixes }),
 
@@ -1556,6 +1754,7 @@
         {
           className: 'baloa-tab-panel',
           activeClass: 'is-active',
+          initialTabName: initialTab,
           tabs: tabs
         },
         (tab) => {
@@ -1580,6 +1779,14 @@
               blocks,
               selectBlock,
               insertBlocks,
+              showToast
+            });
+          }
+          if (tab.name === 'polish') {
+            return el(TabPolish, {
+              blocks,
+              keyword,
+              selectBlock,
               showToast
             });
           }

@@ -68,7 +68,8 @@ class EditorSidebarService {
 		}
 
 		$post = get_post();
-		if ( ! $post || ! in_array( $post->post_type, [ 'post', 'page' ], true ) ) {
+		$public_types = function_exists( 'get_post_types' ) ? array_values( array_diff( get_post_types( [ 'public' => true ] ), [ 'attachment' ] ) ) : [ 'post', 'page' ];
+		if ( ! $post || ! in_array( $post->post_type, $public_types, true ) ) {
 			return;
 		}
 
@@ -168,13 +169,14 @@ class EditorSidebarService {
 			'tab_outline'            => __( 'Jerarquía', 'baloa-structure-auditor-seo' ),
 			'tab_media'              => __( 'Medios', 'baloa-structure-auditor-seo' ),
 			'tab_aeo'                => __( 'AEO', 'baloa-structure-auditor-seo' ),
+			'tab_polish'             => __( 'Pulido', 'baloa-structure-auditor-seo' ),
 			'tab_citations'          => __( 'Autoridad & Fuentes', 'baloa-structure-auditor-seo' ),
 
 			// Salud Estructural y Dashboard 14 Módulos
 			'score_health_label'     => __( 'Salud Estructural en Vivo', 'baloa-structure-auditor-seo' ),
-			'score_h1_ok'            => __( 'H1 único presente', 'baloa-structure-auditor-seo' ),
-			'score_h1_missing'       => __( 'Falta encabezado H1', 'baloa-structure-auditor-seo' ),
-			'score_h1_multiple'      => __( 'Múltiples H1 detectados', 'baloa-structure-auditor-seo' ),
+			'score_h1_ok'            => __( 'H1 del título OK', 'baloa-structure-auditor-seo' ),
+			'score_h1_missing'       => __( 'Falta título del post (H1)', 'baloa-structure-auditor-seo' ),
+			'score_h1_multiple'      => __( 'H1 duplicado en el cuerpo', 'baloa-structure-auditor-seo' ),
 			'score_h2_ok'            => __( 'Estructura H2 presente', 'baloa-structure-auditor-seo' ),
 			'score_h2_missing'       => __( 'Sin encabezados H2', 'baloa-structure-auditor-seo' ),
 			'score_alt_ok'           => __( 'Imágenes con atributo ALT', 'baloa-structure-auditor-seo' ),

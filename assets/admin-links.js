@@ -474,7 +474,7 @@
           else if (c.id === 'links_external_count') title = 'Ausencia de enlaces externos a fuentes de referencia';
           else if (c.id === 'links_redirect_check') title = `Redirecciones intermedias detectadas (${c.context?.redirect_count || 'Varios'})`;
           else if (c.id === 'links_timeout_check') title = 'Enlaces con tiempo de respuesta excedido (Timeout)';
-          else if (c.id === 'links_equity_loss') title = 'Fuga de autoridad por enlaces dofollow salientes';
+          else if (c.id === 'links_equity_loss') title = 'Muchos enlaces externos (dato informativo)';
           else if (c.id === 'links_anchor_diversity') title = 'Sobre-optimización repetitiva de textos ancla';
 
           const resState = (this.admin && typeof this.admin.getProblemResolutionState === 'function')

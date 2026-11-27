@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace BaloaStructureAuditorSEO\Free\Analyzers;
 
+use BaloaStructureAuditorSEO\Core\Evidence;
 use BaloaStructureAuditorSEO\Core\ScoringEngine;
 use BaloaStructureAuditorSEO\Core\BaseAnalyzer;
 
@@ -39,7 +40,7 @@ class ReadabilityAnalyzer extends BaseAnalyzer {
         $text = self::extract_body_text( $dom );
 
         if ( empty( trim( $text ) ) ) {
-            return \BaloaStructureAuditorSEO\Core\DTO\AnalyzerResult::error( 'No se encontro contenido de texto para analizar.' );
+            return \BaloaStructureAuditorSEO\Core\DTO\AnalyzerResult::error( __( 'No text content was found to analyze.', 'baloa-structure-auditor-seo' ) );
         }
 
         $sentences  = self::split_sentences( $text );
@@ -85,12 +86,22 @@ class ReadabilityAnalyzer extends BaseAnalyzer {
         $example      = self::longest_sentence_note( $long_sentences );
 
         if ( $flesch >= 60 ) {
-            return [ [ 'id' => 'readability_flesch', 'severity' => 'pass', 'category' => 'seo', 'message' => "Legibilidad (Fernández-Huerta): {$flesch}/100 — {$flesch_label}", 'context' => $ctx ] ];
+            return [ [ 'id' => 'readability_flesch', 'severity' => 'pass', 'category' => 'seo', 'message' => sprintf( __( 'Readability (Fernández-Huerta): %1$s/100 — %2$s', 'baloa-structure-auditor-seo' ), $flesch, $flesch_label ), 'context' => $ctx ] ];
         }
         if ( $flesch >= 40 ) {
-            return [ [ 'id' => 'readability_flesch', 'severity' => 'warning', 'category' => 'seo', 'message' => "Legibilidad (Fernández-Huerta) {$flesch}/100 — texto moderadamente difícil ({$flesch_label}){$example}", 'recommendation' => 'Simplifica el texto: usa oraciones más cortas, evita jerga innecesaria y prefiere vocabulario común. Un texto más legible mejora el tiempo de permanencia y es más fácil de procesar por LLMs.', 'context' => $ctx ] ];
+            return [ [ 'id' => 'readability_flesch', 'evidence' => self::flesch_evidence( $flesch, $long_sentences ), 'severity' => 'warning', 'category' => 'seo', 'message' => sprintf( __( 'Readability (Fernández-Huerta) %1$s/100 — moderately difficult text (%2$s)%3$s', 'baloa-structure-auditor-seo' ), $flesch, $flesch_label, $example ), 'recommendation' => __( 'Simplify the text: use shorter sentences, avoid unnecessary jargon and prefer common vocabulary. More readable text improves time on page and is easier for LLMs to process.', 'baloa-structure-auditor-seo' ), 'context' => $ctx ] ];
         }
-        return [ [ 'id' => 'readability_flesch', 'severity' => 'error', 'category' => 'seo', 'message' => "Legibilidad (Fernández-Huerta) {$flesch}/100 — texto muy difícil de leer ({$flesch_label}){$example}", 'recommendation' => 'El contenido es demasiado complejo. Divide oraciones largas, usa listas para información densa, y reduce el uso de palabras técnicas sin explicación. Los LLMs priorizan contenido claro y bien estructurado para sus respuestas.', 'context' => $ctx ] ];
+        return [ [ 'id' => 'readability_flesch', 'evidence' => self::flesch_evidence( $flesch, $long_sentences ), 'severity' => 'error', 'category' => 'seo', 'message' => sprintf( __( 'Readability (Fernández-Huerta) %1$s/100 — very difficult text to read (%2$s)%3$s', 'baloa-structure-auditor-seo' ), $flesch, $flesch_label, $example ), 'recommendation' => __( 'The content is too complex. Split long sentences, use lists for dense information and reduce unexplained technical words. LLMs prioritize clear, well-structured content for their answers.', 'baloa-structure-auditor-seo' ), 'context' => $ctx ] ];
+    }
+
+    /** Sin frases largas que señalar, la evidencia es la propia nota. */
+    private static function flesch_evidence( int $flesch, array $long_sentences ): array {
+        return [] !== $long_sentences ? Evidence::rows( self::sentence_rows( $long_sentences ) ) : Evidence::metric( (float) $flesch, 60, null, '/100' );
+    }
+
+    private static function sentence_rows( array $texts ): array {
+        /* translators: %d: número de palabras */
+        return array_map( static fn( string $text ): array => Evidence::text_row( $text, sprintf( __( '%d words', 'baloa-structure-auditor-seo' ), self::word_count( $text ) ) ), $texts );
     }
 
     /** ". Frase más larga: «…»" para que el usuario vea qué se midió. */
@@ -101,43 +112,43 @@ class ReadabilityAnalyzer extends BaseAnalyzer {
         usort( $long_sentences, static fn( $a, $b ) => self::word_count( $b ) <=> self::word_count( $a ) );
         $s     = (string) $long_sentences[0];
         $short = mb_strlen( $s ) > 140 ? mb_substr( $s, 0, 140 ) . '…' : $s;
-        return sprintf( '. Frase más larga (%d palabras): «%s»', self::word_count( $s ), $short );
+        return sprintf( __( '. Longest sentence (%d words): "%s"', 'baloa-structure-auditor-seo' ), self::word_count( $s ), $short );
     }
 
     private static function check_long_sentences( array $sentences, array $long_sentences ): array {
         $long_pct = count( $sentences ) > 0 ? round( count( $long_sentences ) / count( $sentences ) * 100 ) : 0;
 
         if ( $long_pct <= 25 ) {
-            return [ [ 'id' => 'readability_long_sentences', 'severity' => 'pass', 'category' => 'seo', 'message' => "Oraciones largas: {$long_pct}% (dentro del limite recomendado 25%)", 'context' => [ 'percent' => $long_pct ] ] ];
+            return [ [ 'id' => 'readability_long_sentences', 'severity' => 'pass', 'category' => 'seo', 'message' => sprintf( __( 'Long sentences: %s%% (within the recommended limit of 25%%)', 'baloa-structure-auditor-seo' ), $long_pct ), 'context' => [ 'percent' => $long_pct ] ] ];
         }
-        return [ [ 'id' => 'readability_long_sentences', 'severity' => 'warning', 'category' => 'seo', 'message' => "Oraciones largas (>20 palabras): {$long_pct}% — supera el 25% recomendado", 'recommendation' => 'Divide las oraciones largas en dos. Las oraciones cortas mejoran la legibilidad, el SEO y la probabilidad de ser usadas en featured snippets y respuestas de IA.', 'context' => [ 'percent' => $long_pct, 'samples' => array_slice( $long_sentences, 0, 2 ) ] ] ];
+        return [ [ 'id' => 'readability_long_sentences', 'severity' => 'warning', 'category' => 'seo', 'message' => sprintf( __( 'Long sentences (>20 words): %s%% — above the recommended 25%%', 'baloa-structure-auditor-seo' ), $long_pct ), 'recommendation' => __( 'Split long sentences in two. Short sentences improve readability, SEO and the chances of being used in featured snippets and AI answers.', 'baloa-structure-auditor-seo' ), 'context' => [ 'percent' => $long_pct, 'samples' => array_slice( $long_sentences, 0, 2 ) ], 'evidence' => Evidence::rows( self::sentence_rows( $long_sentences ) ) ] ];
     }
 
     private static function check_passive_voice( array $sentences, array $passive ): array {
         $passive_pct = count( $sentences ) > 0 ? round( count( $passive ) / count( $sentences ) * 100 ) : 0;
 
         if ( $passive_pct <= 10 ) {
-            return [ [ 'id' => 'readability_passive_voice', 'severity' => 'pass', 'category' => 'seo', 'message' => "Voz pasiva: {$passive_pct}% de oraciones (aceptable 10%)", 'context' => [ 'percent' => $passive_pct ] ] ];
+            return [ [ 'id' => 'readability_passive_voice', 'severity' => 'pass', 'category' => 'seo', 'message' => sprintf( __( 'Passive voice: %s%% of sentences (acceptable 10%%)', 'baloa-structure-auditor-seo' ), $passive_pct ), 'context' => [ 'percent' => $passive_pct ] ] ];
         }
-        return [ [ 'id' => 'readability_passive_voice', 'severity' => 'warning', 'category' => 'seo', 'message' => "Voz pasiva: {$passive_pct}% de oraciones — supera el 10% recomendado", 'recommendation' => 'Reescribe las oraciones en voz activa. Ejemplo: en lugar de "El artículo fue escrito por..." usa "escribió el artículo". La voz activa es más directa y fácil de procesar para lectores y LLMs.', 'context' => [ 'percent' => $passive_pct, 'samples' => array_slice( $passive, 0, 2 ) ] ] ];
+        return [ [ 'id' => 'readability_passive_voice', 'severity' => 'warning', 'category' => 'seo', 'message' => sprintf( __( 'Passive voice: %s%% of sentences — above the recommended 10%%', 'baloa-structure-auditor-seo' ), $passive_pct ), 'recommendation' => __( 'Rewrite the sentences in the active voice. Example: instead of "The article was written by..." use "wrote the article". The active voice is more direct and easier for readers and LLMs to process.', 'baloa-structure-auditor-seo' ), 'context' => [ 'percent' => $passive_pct, 'samples' => array_slice( $passive, 0, 2 ) ], 'evidence' => Evidence::rows( array_map( static fn( string $s ): array => Evidence::text_row( $s, __( 'passive voice', 'baloa-structure-auditor-seo' ) ), $passive ) ) ] ];
     }
 
     private static function check_long_paragraphs( array $long_paragraphs ): array {
         $long_p_count = count( $long_paragraphs );
 
         if ( $long_p_count === 0 ) {
-            return [ [ 'id' => 'readability_long_paragraphs', 'severity' => 'pass', 'category' => 'seo', 'message' => 'Sin parrafos excesivamente largos (>150 palabras)' ] ];
+            return [ [ 'id' => 'readability_long_paragraphs', 'severity' => 'pass', 'category' => 'seo', 'message' => __( 'No overly long paragraphs (>150 words)', 'baloa-structure-auditor-seo' ) ] ];
         }
-        return [ [ 'id' => 'readability_long_paragraphs', 'severity' => 'warning', 'category' => 'geo', 'message' => "{$long_p_count} párrafo(s) con más de 150 palabras", 'recommendation' => 'Divide los párrafos largos en bloques más pequeños. Los LLMs extraen mejor la información de párrafos de 40-80 palabras. Los párrafos cortos también mejoran la chunkability del contenido para AI Overviews.', 'context' => [ 'count' => $long_p_count ] ] ];
+        return [ [ 'id' => 'readability_long_paragraphs', 'severity' => 'warning', 'category' => 'geo', 'message' => sprintf( __( '%s paragraph(s) with more than 150 words', 'baloa-structure-auditor-seo' ), $long_p_count ), 'recommendation' => __( 'Split long paragraphs into smaller blocks. LLMs extract information better from paragraphs of 40-80 words. Short paragraphs also improve the content\'s chunkability for AI Overviews.', 'baloa-structure-auditor-seo' ), 'context' => [ 'count' => $long_p_count ], 'evidence' => Evidence::rows( self::sentence_rows( $long_paragraphs ) ) ] ];
     }
 
     private static function check_transitions( array $transitions ): array {
         $trans_pct = $transitions['ratio'];
 
         if ( $trans_pct >= 30 ) {
-            return [ [ 'id' => 'readability_transitions', 'severity' => 'pass', 'category' => 'seo', 'message' => "Palabras de transicion: {$trans_pct}% de oraciones (buen flujo de lectura)", 'context' => [ 'percent' => $trans_pct ] ] ];
+            return [ [ 'id' => 'readability_transitions', 'severity' => 'pass', 'category' => 'seo', 'message' => sprintf( __( 'Transition words: %s%% of sentences (good reading flow)', 'baloa-structure-auditor-seo' ), $trans_pct ), 'context' => [ 'percent' => $trans_pct ] ] ];
         }
-        return [ [ 'id' => 'readability_transitions', 'severity' => 'warning', 'category' => 'seo', 'message' => "Palabras de transición: {$trans_pct}% de oraciones — por debajo del 30% recomendado", 'recommendation' => 'Agrega conectores: "sin embargo", "además", "por lo tanto", "en consecuencia", "por ejemplo". Mejoran la cohesión del texto y facilitan la lectura secuencial por parte de los LLMs.', 'context' => [ 'percent' => $trans_pct ] ] ];
+        return [ [ 'id' => 'readability_transitions', 'severity' => 'warning', 'category' => 'seo', 'evidence' => Evidence::metric( (float) $trans_pct, 30, null, '%', sprintf( __( '%1$d of %2$d sentences', 'baloa-structure-auditor-seo' ), $transitions['count'], $transitions['total'] ) ), 'message' => sprintf( __( 'Transition words: %s%% of sentences — below the recommended 30%%', 'baloa-structure-auditor-seo' ), $trans_pct ), 'recommendation' => __( 'Add connectors: "however", "also", "therefore", "as a result", "for example". They improve the text\'s cohesion and make sequential reading easier for LLMs.', 'baloa-structure-auditor-seo' ), 'context' => [ 'percent' => $trans_pct ] ] ];
     }
 
     /** Elementos de bloque: su final cierra una frase aunque no lleve punto (menús, botones, reseñas). */
@@ -245,13 +256,13 @@ class ReadabilityAnalyzer extends BaseAnalyzer {
 
     private static function flesch_label( int $score ): string {
         return match( true ) {
-            $score >= 90 => 'Muy fácil',
-            $score >= 80 => 'Fácil',
-            $score >= 70 => 'Bastante fácil',
+            $score >= 90 => __( 'Very easy', 'baloa-structure-auditor-seo' ),
+            $score >= 80 => __( 'Easy', 'baloa-structure-auditor-seo' ),
+            $score >= 70 => __( 'Fairly easy', 'baloa-structure-auditor-seo' ),
             $score >= 60 => 'Normal',
-            $score >= 50 => 'Bastante difícil',
-            $score >= 30 => 'Difícil',
-            default      => 'Muy difícil',
+            $score >= 50 => __( 'Fairly difficult', 'baloa-structure-auditor-seo' ),
+            $score >= 30 => __( 'Difficult', 'baloa-structure-auditor-seo' ),
+            default      => __( 'Very difficult', 'baloa-structure-auditor-seo' ),
         };
     }
 
@@ -270,29 +281,29 @@ class ReadabilityAnalyzer extends BaseAnalyzer {
 
     private static function transition_word_ratio( array $sentences ): array {
         $transitions = [
-            'sin embargo','ademas','por lo tanto','no obstante','en consecuencia',
+            'sin embargo','además','ademas','por lo tanto','no obstante','en consecuencia',
             'asimismo','por otro lado','en cambio','de hecho','es decir',
             'por ejemplo','en primer lugar','en segundo lugar','finalmente',
-            'en conclusion','a pesar de','aunque','debido a','por eso',
-            'asi que','entonces','tambien','incluso','mientras que',
+            'en conclusión','en conclusion','a pesar de','aunque','debido a','por eso',
+            'así que','asi que','entonces','también','tambien','incluso','mientras que',
             'however','furthermore','therefore','nevertheless','consequently',
             'moreover','on the other hand','in contrast','in fact','that is',
             'for example','first','second','finally','in conclusion',
             'despite','although','because','so','thus','also','even','whereas',
         ];
+        $pattern = '/(?<![\p{L}\p{N}])(?:' . implode( '|', array_map( static fn( string $t ): string => preg_quote( $t, '/' ), $transitions ) ) . ')(?![\p{L}\p{N}])/iu';
 
         $count = 0;
         foreach ( $sentences as $sentence ) {
-            $lower = mb_strtolower( $sentence );
-            foreach ( $transitions as $t ) {
-                if ( str_contains( $lower, $t ) ) { $count++; break; }
+            if ( preg_match( $pattern, $sentence ) === 1 ) {
+                $count++;
             }
         }
 
         $total = count( $sentences );
         $ratio = $total > 0 ? (int) round( $count / $total * 100 ) : 0;
 
-        return [ 'count' => $count, 'ratio' => $ratio ];
+        return [ 'count' => $count, 'ratio' => $ratio, 'total' => $total ];
     }
 
 	public function id(): string {

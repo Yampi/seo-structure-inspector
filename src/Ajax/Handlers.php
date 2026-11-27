@@ -96,6 +96,25 @@ class Handlers {
     }
 
     /**
+     * Informe y HTML guardados del último análisis, aunque la URL llegue con o sin barra final.
+     *
+     * @return array{report: array, html: string}
+     */
+    private static function cached_analysis( string $url ): array {
+        $user_id = get_current_user_id();
+        $alt_url = str_ends_with( $url, '/' ) ? rtrim( $url, '/' ) : $url . '/';
+
+        foreach ( [ $url, $alt_url ] as $candidate ) {
+            $report = get_transient( 'baloa_structure_auditor_seo_rep_' . $user_id . '_' . md5( $candidate ) );
+            if ( is_array( $report ) && [] !== $report ) {
+                return [ 'report' => $report, 'html' => (string) get_transient( 'baloa_structure_auditor_seo_html_' . $user_id . '_' . md5( $candidate ) ) ];
+            }
+        }
+
+        return [ 'report' => [], 'html' => (string) get_transient( 'baloa_structure_auditor_seo_html_' . $user_id . '_' . md5( $url ) ) ];
+    }
+
+    /**
      * AJAX handler to get a detailed step-by-step solution for a specific check.
      * Available for both Free (explanation) and Premium (explanation + autofix).
      *
@@ -110,23 +129,24 @@ class Handlers {
         $desc     = isset( $_POST['desc'] ) ? sanitize_text_field( wp_unslash( $_POST['desc'] ) ) : '';
         $url      = isset( $_POST['url'] ) ? esc_url_raw( wp_unslash( $_POST['url'] ) ) : '';
 
-        $html    = '';
-        $details = [];
+        $html     = '';
+        $details  = [];
+        $evidence = [];
         if ( $url ) {
-            $user_id = get_current_user_id();
-            $hash    = md5( $url );
-            $html    = (string) get_transient( 'baloa_structure_auditor_seo_html_' . $user_id . '_' . $hash );
-            $report  = get_transient( 'baloa_structure_auditor_seo_rep_' . $user_id . '_' . $hash );
-            if ( is_array( $report ) && isset( $report[ $module ]['details'] ) && is_array( $report[ $module ]['details'] ) ) {
+            $cached = self::cached_analysis( $url );
+            $html   = $cached['html'];
+            $report = $cached['report'];
+            if ( isset( $report[ $module ]['details'] ) && is_array( $report[ $module ]['details'] ) ) {
                 $details = $report[ $module ]['details'];
             }
+            $evidence = \BaloaStructureAuditorSEO\Core\Evidence::find( $report, $module, $check_id );
         }
 
         if ( class_exists( '\BaloaStructureAuditorSEO\Pro\Services\SolutionService' ) ) {
-            $solution_html = \BaloaStructureAuditorSEO\Pro\Services\SolutionService::get_solution_html( $check_id, $module, $desc, $html, $details );
+            $solution_html = \BaloaStructureAuditorSEO\Pro\Services\SolutionService::get_solution_html( $check_id, $module, $desc, $html, $details, $evidence );
         } else {
             try {
-                $solution_html = \BaloaStructureAuditorSEO\Core\SolutionBuilder::build( $check_id, $module, $desc, $html, $details );
+                $solution_html = \BaloaStructureAuditorSEO\Core\SolutionBuilder::build( $check_id, $module, $desc, $html, $details, $evidence );
             } catch ( \Throwable $e ) {
                 if ( class_exists( '\BaloaStructureAuditorSEO\Core\Logger' ) ) {
                     \BaloaStructureAuditorSEO\Core\Logger::error( 'get_solution failed', [

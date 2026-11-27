@@ -212,6 +212,13 @@ class Plugin {
             false,
             dirname( plugin_basename( BALOA_STRUCTURE_AUDITOR_SEO_DIR . 'baloa-structure-auditor-seo.php' ) ) . '/languages'
         );
+
+        // El texto base es inglés y el plugin solo trae es_ES: las demás variantes de español
+        // (es_MX, es_AR, es_CO…) sin archivo propio usan es_ES en vez de caer al inglés.
+        $locale = function_exists( 'determine_locale' ) ? determine_locale() : get_locale();
+        if ( str_starts_with( (string) $locale, 'es_' ) && 'es_ES' !== $locale && ! is_textdomain_loaded( 'baloa-structure-auditor-seo' ) ) {
+            load_textdomain( 'baloa-structure-auditor-seo', BALOA_STRUCTURE_AUDITOR_SEO_DIR . 'languages/baloa-structure-auditor-seo-es_ES.mo' );
+        }
     }
 
     public static function activate(): void {

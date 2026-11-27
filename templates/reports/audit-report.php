@@ -13,11 +13,11 @@ $bsa_hex = static function ( int $score ): string {
 };
 ?>
 <!DOCTYPE html>
-<html lang="es">
+<html lang="<?php echo esc_attr( \BaloaStructureAuditorSEO\Pro\Services\PDFReport::report_lang() ); ?>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title><?php echo esc_html( sprintf( /* translators: %s: dominio */ __( 'Informe de Auditoría - %s', 'baloa-structure-auditor-seo' ), $d['domain'] ) ); ?></title>
+<title><?php echo esc_html( sprintf( /* translators: %s: dominio */ __( 'Audit Report - %s', 'baloa-structure-auditor-seo' ), $d['domain'] ) ); ?></title>
 <style>
 :root{--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--bg:#f8fafc;--card:#fff;--brand:#4f46e5;--ok:#16a34a;--warn:#d97706;--bad:#dc2626}
 *{box-sizing:border-box}
@@ -88,7 +88,7 @@ ol{padding-left:20px;margin:6px 0}
 <div class="wrap">
   <div class="head">
     <div>
-      <h1><?php esc_html_e( 'Informe de Auditoría', 'baloa-structure-auditor-seo' ); ?></h1>
+      <h1><?php esc_html_e( 'Audit Report', 'baloa-structure-auditor-seo' ); ?></h1>
       <small><?php echo esc_html( $d['domain'] ); ?> · <a href="<?php echo esc_url( $d['url'] ); ?>"><?php echo esc_html( $d['url'] ); ?></a> · <?php echo esc_html( $d['date'] ); ?></small>
     </div>
     <div style="text-align:right">
@@ -97,20 +97,20 @@ ol{padding-left:20px;margin:6px 0}
       <div class="muted"><?php echo esc_html( $d['global_label'] ); ?></div>
       <?php else : ?>
       <div class="score-big" style="color:var(--muted)">—<small style="font-size:16px">/100</small></div>
-      <div class="muted"><?php esc_html_e( 'Sin datos de análisis', 'baloa-structure-auditor-seo' ); ?></div>
+      <div class="muted"><?php esc_html_e( 'No analysis data', 'baloa-structure-auditor-seo' ); ?></div>
       <?php endif; ?>
     </div>
   </div>
 
   <div class="bar-actions no-print">
-    <button type="button" class="btn" data-print-mode="executive"><?php esc_html_e( 'PDF Ejecutivo', 'baloa-structure-auditor-seo' ); ?></button>
-    <button type="button" class="btn" data-print-mode="technical"><?php esc_html_e( 'PDF Técnico', 'baloa-structure-auditor-seo' ); ?></button>
-    <button type="button" class="btn primary" data-print-mode="all"><?php esc_html_e( 'PDF Completo', 'baloa-structure-auditor-seo' ); ?></button>
+    <button type="button" class="btn" data-print-mode="executive"><?php esc_html_e( 'Executive PDF', 'baloa-structure-auditor-seo' ); ?></button>
+    <button type="button" class="btn" data-print-mode="technical"><?php esc_html_e( 'Technical PDF', 'baloa-structure-auditor-seo' ); ?></button>
+    <button type="button" class="btn primary" data-print-mode="all"><?php esc_html_e( 'Full PDF', 'baloa-structure-auditor-seo' ); ?></button>
   </div>
 
   <div class="tabs" role="tablist">
-    <button type="button" class="tab-btn<?php echo 'executive' === $d['tab'] ? ' active' : ''; ?>" role="tab" data-tab-target="executive"><?php esc_html_e( 'Ejecutiva', 'baloa-structure-auditor-seo' ); ?></button>
-    <button type="button" class="tab-btn<?php echo 'technical' === $d['tab'] ? ' active' : ''; ?>" role="tab" data-tab-target="technical"><?php esc_html_e( 'Técnica', 'baloa-structure-auditor-seo' ); ?></button>
+    <button type="button" class="tab-btn<?php echo 'executive' === $d['tab'] ? ' active' : ''; ?>" role="tab" data-tab-target="executive"><?php esc_html_e( 'Executive', 'baloa-structure-auditor-seo' ); ?></button>
+    <button type="button" class="tab-btn<?php echo 'technical' === $d['tab'] ? ' active' : ''; ?>" role="tab" data-tab-target="technical"><?php esc_html_e( 'Technical', 'baloa-structure-auditor-seo' ); ?></button>
   </div>
 
   <section id="tab-executive" class="panel" role="tabpanel">

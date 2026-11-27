@@ -72,13 +72,42 @@ class AgentHeadersService {
 	 * @return array<int, string>
 	 */
 	private static function build_default_links(): array {
-		$site_url = home_url();
-		$links    = [];
+		$site_url = untrailingslashit( home_url() );
+		$links    = [
+			sprintf( '<%s/llms.txt>; rel="service-doc"', $site_url ),
+		];
 
-		$links[] = sprintf( '<%s/llms.txt>; rel="service-doc"', untrailingslashit( $site_url ) );
-		$links[] = sprintf( '<%s/sitemap.xml>; rel="sitemap"', untrailingslashit( $site_url ) );
+		$sitemap = self::resolve_sitemap_url();
+		if ( '' !== $sitemap ) {
+			$links[] = sprintf( '<%s>; rel="sitemap"', $sitemap );
+		}
+
+		if ( class_exists( AgentDiscoveryService::class ) && AgentDiscoveryService::is_api_catalog_enabled() ) {
+			$links[] = sprintf( '<%s/.well-known/api-catalog>; rel="api-catalog"', $site_url );
+		}
 
 		return $links;
+	}
+
+	/**
+	 * Resolves the active XML sitemap URL without HTTP requests.
+	 */
+	public static function resolve_sitemap_url(): string {
+		if ( defined( 'WPSEO_VERSION' ) || class_exists( '\RankMath' ) ) {
+			return home_url( '/sitemap_index.xml' );
+		}
+		if ( defined( 'AIOSEO_VERSION' ) ) {
+			return home_url( '/sitemap.xml' );
+		}
+		if ( function_exists( 'get_sitemap_url' ) ) {
+			$server = function_exists( 'wp_sitemaps_get_server' ) ? wp_sitemaps_get_server() : null;
+			if ( $server && ! $server->sitemaps_enabled() ) {
+				return '';
+			}
+			$core = get_sitemap_url( 'index' );
+			return is_string( $core ) ? $core : '';
+		}
+		return untrailingslashit( home_url() ) . '/sitemap.xml';
 	}
 
 	/**

@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace BaloaStructureAuditorSEO\Free\Analyzers;
 
+use BaloaStructureAuditorSEO\Core\Evidence;
 use BaloaStructureAuditorSEO\Core\Http;
 use BaloaStructureAuditorSEO\Core\ScoringEngine;
 use BaloaStructureAuditorSEO\Core\DTO\AnalyzerResult;
@@ -105,9 +106,9 @@ class CoreWebVitals {
 	 */
 	private static function quota_message( bool $has_key ): string {
 		if ( $has_key ) {
-			return __( 'Google PageSpeed rechazó la petición por cuota agotada en tu clave de API. Espera unos minutos o revisa los límites de tu proyecto en Google Cloud Console.', 'baloa-structure-auditor-seo' );
+			return __( 'Google PageSpeed rejected the request because your API key\'s quota is exhausted. Wait a few minutes or check your project\'s limits in Google Cloud Console.', 'baloa-structure-auditor-seo' );
 		}
-		return __( 'Se agotó la cuota gratuita compartida de Google PageSpeed, por eso no hay datos de Core Web Vitals. Añade tu propia clave de API (gratuita) en Ajustes del plugin para evitarlo.', 'baloa-structure-auditor-seo' );
+		return __( 'Google PageSpeed\'s shared free quota has run out, which is why there is no Core Web Vitals data. Add your own (free) API key in the plugin Settings to avoid this.', 'baloa-structure-auditor-seo' );
 	}
 
 	public static function analyze_both( string $page_url, string $api_key = '' ): array {
@@ -177,12 +178,12 @@ class CoreWebVitals {
 	}
 
 	private static function build_category_checks( array $cat_scores, array &$checks ): void {
-		$labels = [ 'performance' => 'Performance', 'seo' => 'SEO (Lighthouse)', 'accessibility' => 'Accesibilidad', 'best-practices' => 'Buenas practicas' ];
+		$labels = [ 'performance' => 'Performance', 'seo' => 'SEO (Lighthouse)', 'accessibility' => __( 'Accessibility (Lighthouse)', 'baloa-structure-auditor-seo' ), 'best-practices' => __( 'Best Practices (Lighthouse)', 'baloa-structure-auditor-seo' ) ];
 		$recs   = [
-			'performance'    => 'Mejora el rendimiento: optimiza imagenes, usa lazy loading, minimiza JS/CSS y considera un CDN. El rendimiento es factor de ranking en Google.',
-			'seo'            => 'Revisa los fallos SEO detectados por Lighthouse: pueden incluir meta tags, enlaces, estructura de encabezados o contenido no indexable.',
-			'accessibility'  => 'Mejora la accesibilidad: agrega alt a imagenes, asegura contraste suficiente, usa roles ARIA donde corresponda. La accesibilidad tambien beneficia el SEO.',
-			'best-practices' => 'Revisa las buenas practicas: HTTPS, sin librerias con vulnerabilidades conocidas, sin errores en consola.',
+			'performance'    => __( 'Improve performance: optimize images, use lazy loading, minimize JS/CSS and consider a CDN. Performance is a ranking factor on Google.', 'baloa-structure-auditor-seo' ),
+			'seo'            => __( 'Review the SEO failures found by Lighthouse: they may include meta tags, links, heading structure or non-indexable content.', 'baloa-structure-auditor-seo' ),
+			'accessibility'  => __( 'Improve accessibility: add alt to images, ensure enough contrast, use ARIA roles where appropriate. Accessibility also benefits SEO.', 'baloa-structure-auditor-seo' ),
+			'best-practices' => __( 'Review the best practices: HTTPS, no libraries with known vulnerabilities, no console errors.', 'baloa-structure-auditor-seo' ),
 		];
 
 		foreach ( $labels as $key => $label ) {
@@ -194,31 +195,31 @@ class CoreWebVitals {
 			if ( $s >= 90 ) {
 				$checks[] = [ 'id' => $id, 'severity' => 'pass', 'category' => 'performance', 'message' => "{$label}: {$s}/100", 'context' => [ 'score' => $s ] ];
 			} else {
-				$checks[] = [ 'id' => $id, 'severity' => ( $s >= 50 ? 'warning' : 'error' ), 'category' => 'performance', 'message' => "{$label}: {$s}/100 — " . ( $s >= 50 ? 'mejorable' : 'critico' ), 'recommendation' => $recs[ $key ] ?? '', 'context' => [ 'score' => $s ] ];
+				$checks[] = [ 'id' => $id, 'evidence' => Evidence::metric( (float) $s, 90, null, '/100', $label ), 'severity' => ( $s >= 50 ? 'warning' : 'error' ), 'category' => 'performance', 'message' => "{$label}: {$s}/100 — " . ( $s >= 50 ? __( 'could be improved', 'baloa-structure-auditor-seo' ) : __( 'critical level', 'baloa-structure-auditor-seo' ) ), 'recommendation' => $recs[ $key ] ?? '', 'context' => [ 'score' => $s ] ];
 			}
 		}
 	}
 
 	private static function build_core_metrics_checks( array $metrics, array &$checks ): void {
 		self::metric_check( $checks, $metrics['lcp'], 'cwv_lcp', 'LCP', 2500, 4000, 'ms', false,
-			'El LCP (Largest Contentful Paint) mide cuando aparece el elemento mas grande visible. Mejoralo optimizando imagenes, usando formatos modernos (WebP/AVIF) y precargando recursos criticos.',
-			'El LCP necesita mejora. Considera comprimir imagenes, usar CDN y optimizar el servidor.'
+			__( 'LCP (Largest Contentful Paint) measures when the largest visible element appears. Improve it by optimizing images, using modern formats (WebP/AVIF) and preloading critical resources.', 'baloa-structure-auditor-seo' ),
+			__( 'LCP needs improvement. Consider compressing images, using a CDN and optimizing the server.', 'baloa-structure-auditor-seo' )
 		);
 		self::metric_check( $checks, $metrics['cls'], 'cwv_cls', 'CLS', 10, 25, null, true,
-			'El CLS (Cumulative Layout Shift) mide la estabilidad visual. Buen resultado: los elementos no se mueven inesperadamente al cargar.',
-			'El CLS esta elevado. Asigna dimensiones explicitas a imagenes y elementos embebidos para evitar que el layout se desplace al cargar.'
+			__( 'CLS (Cumulative Layout Shift) measures visual stability. Good result: elements do not move unexpectedly while loading.', 'baloa-structure-auditor-seo' ),
+			__( 'CLS is high. Set explicit dimensions on images and embedded elements to keep the layout from shifting while loading.', 'baloa-structure-auditor-seo' )
 		);
 		self::metric_check( $checks, $metrics['inp'], 'cwv_inp', 'INP', 200, 500, 'ms', false,
-			'El INP (Interaction to Next Paint) mide la respuesta a interacciones. Buen resultado: la pagina responde rapidamente al usuario.',
-			'El INP es alto. Optimiza el JavaScript que bloquea el hilo principal y reduce las tareas largas.'
+			__( 'INP (Interaction to Next Paint) measures the response to interactions. Good result: the page responds quickly to the user.', 'baloa-structure-auditor-seo' ),
+			__( 'INP is high. Optimize the JavaScript that blocks the main thread and reduce long tasks.', 'baloa-structure-auditor-seo' )
 		);
 		self::metric_check( $checks, $metrics['fcp'], 'cwv_fcp', 'FCP', 1800, 3000, 'ms', false,
-			'El FCP (First Contentful Paint) mide cuando aparece el primer contenido. Buen resultado.',
-			'El FCP es lento. Elimina recursos que bloquean el render, optimiza el CSS critico e implementa preload para fuentes.'
+			__( 'FCP (First Contentful Paint) measures when the first content appears. Good result.', 'baloa-structure-auditor-seo' ),
+			__( 'FCP is slow. Remove render-blocking resources, optimize critical CSS and preload fonts.', 'baloa-structure-auditor-seo' )
 		);
 		self::metric_check( $checks, $metrics['ttfb'], 'cwv_ttfb', 'TTFB', 800, 1800, 'ms', false,
-			'El TTFB (Time to First Byte) es adecuado. El servidor responde rapidamente.',
-			'El TTFB es alto. Mejora el servidor, usa caching de paginas y considera un CDN para reducir la latencia.'
+			__( 'TTFB (Time to First Byte) is adequate. The server responds quickly.', 'baloa-structure-auditor-seo' ),
+			__( 'TTFB is high. Improve the server, use page caching and consider a CDN to reduce latency.', 'baloa-structure-auditor-seo' )
 		);
 	}
 
@@ -234,7 +235,7 @@ class CoreWebVitals {
 			$checks[] = [ 'id' => $id, 'severity' => 'pass', 'category' => 'performance', 'message' => "{$label}: {$display}", 'context' => [ 'value' => $raw, 'display' => $display, 'rating' => 'good' ] ];
 		} else {
 			$sev = ( $compare <= $poor ) ? 'warning' : 'error';
-			$checks[] = [ 'id' => $id, 'severity' => $sev, 'category' => 'performance', 'message' => "{$label}: {$display} — " . ( $compare <= $poor ? 'necesita mejora' : 'critico' ), 'recommendation' => $warn_rec, 'context' => [ 'value' => $raw, 'display' => $display, 'rating' => ( $compare <= $poor ? 'needs-improvement' : 'poor' ) ] ];
+			$checks[] = [ 'id' => $id, 'evidence' => Evidence::metric( $raw, null, $is_float ? $good / 100 : (float) $good, $is_float ? '' : ' ' . (string) $unit, $label ), 'severity' => $sev, 'category' => 'performance', 'message' => "{$label}: {$display} — " . ( $compare <= $poor ? __( 'needs improvement', 'baloa-structure-auditor-seo' ) : __( 'critical level', 'baloa-structure-auditor-seo' ) ), 'recommendation' => $warn_rec, 'context' => [ 'value' => $raw, 'display' => $display, 'rating' => ( $compare <= $poor ? 'needs-improvement' : 'poor' ) ] ];
 		}
 	}
 

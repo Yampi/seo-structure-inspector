@@ -95,8 +95,12 @@ class ModuleRegistry {
             $module->boot();
 
             $analyzer = $module->get_analyzer();
-            if ( $analyzer !== null ) {
-                AnalyzerRegistry::register( $module->get_id(), $analyzer );
+            if ( $analyzer !== null && ! AnalyzerRegistry::has( $module->get_id() ) ) {
+                $is_pro_analyzer = str_starts_with( ltrim( $analyzer, '\\' ), 'BaloaStructureAuditorSEO\\Pro\\' );
+                $is_premium      = ! $is_pro_analyzer || \BaloaStructureAuditorSEO\Core\Plugin::get_instance()->get_license()->is_premium();
+                if ( $is_premium ) {
+                    AnalyzerRegistry::register( $module->get_id(), $analyzer );
+                }
             }
         }
 
@@ -104,9 +108,12 @@ class ModuleRegistry {
     }
 
     /**
-     * Enqueue assets for all active modules.
+     * Enqueue assets for all active modules strictly on the plugin dashboard screen.
      */
-    public static function enqueue_all_assets(): void {
+    public static function enqueue_all_assets( string $hook = '' ): void {
+        if ( '' !== $hook && 'toplevel_page_baloa-structure-auditor-seo' !== $hook ) {
+            return;
+        }
         foreach ( self::$modules as $module ) {
             if ( $module->is_enabled() ) {
                 $module->enqueue_assets();

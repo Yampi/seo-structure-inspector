@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace BaloaStructureAuditorSEO\Free\Analyzers\Links;
 
+use BaloaStructureAuditorSEO\Core\Evidence;
 use BaloaStructureAuditorSEO\Core\Http;
 use BaloaStructureAuditorSEO\Services\FetcherService;
 
@@ -23,6 +24,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 class BrokenLinksCheck {
 
 	public static function check_links( array $urls, int $timeout = 5 ): array {
+		if ( count( $urls ) > 1 && class_exists( '\WpOrg\Requests\Requests' ) && empty( $GLOBALS['wp_mock_http_response'] ) && empty( $GLOBALS['wp_mock_fetch_handler'] ) ) {
+			return self::check_links_parallel( $urls, $timeout );
+		}
+
 		$results = [];
 		foreach ( $urls as $url ) {
 			$results[] = self::check_single_link( $url, $timeout );
@@ -30,16 +35,68 @@ class BrokenLinksCheck {
 		return $results;
 	}
 
-	private static function check_single_link( string $url, int $timeout ): array {
-		if ( ! FetcherService::is_safe_remote_url( $url ) || ! FetcherService::is_dns_safe( $url ) ) {
-			return [ 'url' => $url, 'status_code' => null, 'type' => 'broken', 'error' => 'URL no permitida (SSRF protection)' ];
+	private static function check_links_parallel( array $urls, int $timeout ): array {
+		$results  = [];
+		$requests = [];
+		$safe_map = [];
+
+		foreach ( $urls as $idx => $url ) {
+			if ( ! FetcherService::is_safe_remote_url( $url ) || ! FetcherService::is_dns_safe( $url ) ) {
+				$results[ $idx ] = [ 'url' => $url, 'status_code' => null, 'type' => 'broken', 'error' => __( 'URL not allowed (SSRF protection)', 'baloa-structure-auditor-seo' ) ];
+				continue;
+			}
+			$requests[ $idx ] = [
+				'url'     => $url,
+				'type'    => 'HEAD',
+				'headers' => [ 'User-Agent' => 'Baloa-Structure-Auditor-SEO/1.0' ],
+			];
+			$safe_map[ $idx ] = $url;
 		}
 
-		$response = wp_remote_head( $url, Http::args( [ 'timeout' => $timeout ] ) );
+		if ( ! empty( $requests ) ) {
+			$responses = \WpOrg\Requests\Requests::request_multiple( $requests, [
+				'timeout'          => min( $timeout, 4 ),
+				'follow_redirects' => false,
+				'redirects'        => 0,
+			] );
+
+			foreach ( $safe_map as $idx => $url ) {
+				$resp = $responses[ $idx ] ?? null;
+				if ( $resp instanceof \WpOrg\Requests\Response ) {
+					$status = (int) $resp->status_code;
+					if ( $status >= 400 ) {
+						$results[ $idx ] = self::check_single_link( $url, min( $timeout, 4 ) );
+						continue;
+					}
+					$loc = is_object( $resp->headers ) && isset( $resp->headers['location'] ) ? (string) $resp->headers['location'] : '';
+					$results[ $idx ] = [
+						'url'         => $url,
+						'status_code' => $status,
+						'type'        => self::classify_status( $url, $status ),
+						'location'    => self::absolute_location( $url, trim( $loc ) ),
+					];
+				} else {
+					$err  = ( $resp instanceof \Throwable ) ? $resp->getMessage() : __( 'no response', 'baloa-structure-auditor-seo' );
+					$type = str_contains( strtolower( $err ), 'timed out' ) ? 'timeout' : 'broken';
+					$results[ $idx ] = [ 'url' => $url, 'status_code' => null, 'type' => $type, 'error' => $err ];
+				}
+			}
+		}
+
+		ksort( $results );
+		return array_values( $results );
+	}
+
+	private static function check_single_link( string $url, int $timeout ): array {
+		if ( ! FetcherService::is_safe_remote_url( $url ) || ! FetcherService::is_dns_safe( $url ) ) {
+			return [ 'url' => $url, 'status_code' => null, 'type' => 'broken', 'error' => __( 'URL not allowed (SSRF protection)', 'baloa-structure-auditor-seo' ) ];
+		}
+
+		$response = wp_remote_head( $url, Http::args( [ 'timeout' => $timeout, 'redirection' => 0 ] ) );
 
 		// Muchos servidores (LinkedIn, Instagram, CDNs) rechazan HEAD: se repite con un GET corto antes de juzgar.
 		if ( ! is_wp_error( $response ) && (int) wp_remote_retrieve_response_code( $response ) >= 400 ) {
-			$response = wp_remote_get( $url, Http::args( [ 'timeout' => $timeout, 'limit_response_size' => 2048 ] ) );
+			$response = wp_remote_get( $url, Http::args( [ 'timeout' => $timeout, 'limit_response_size' => 2048, 'redirection' => 0 ] ) );
 		}
 
 		if ( is_wp_error( $response ) ) {
@@ -146,10 +203,19 @@ class BrokenLinksCheck {
 		$out = [];
 		foreach ( array_slice( $items, 0, $max ) as $r ) {
 			$code  = $r['status_code'] ?? null;
-			$out[] = ( $r['url'] ?? '' ) . ' (' . ( null !== $code ? (string) $code : ( (string) ( $r['error'] ?? 'sin respuesta' ) ) ) . ')';
+			$out[] = ( $r['url'] ?? '' ) . ' (' . ( null !== $code ? (string) $code : ( (string) ( $r['error'] ?? __( 'no response', 'baloa-structure-auditor-seo' ) ) ) ) . ')';
 		}
 		$rest = count( $items ) - count( $out );
-		return implode( ', ', $out ) . ( $rest > 0 ? " y {$rest} más" : '' );
+		return implode( ', ', $out ) . ( $rest > 0 ? sprintf( __( ' and %s more', 'baloa-structure-auditor-seo' ), $rest ) : '' );
+	}
+
+	/** Una fila por enlace con el código que devolvió o el error. */
+	private static function link_rows( array $items ): array {
+		return array_map( static fn( array $r ): array => Evidence::text_row( (string) ( $r['url'] ?? '' ), null !== ( $r['status_code'] ?? null ) ? (string) $r['status_code'] : (string) ( $r['error'] ?? '' ) ), $items );
+	}
+
+	private static function redirect_rows( array $items ): array {
+		return array_map( static fn( array $r ): array => Evidence::text_row( (string) ( $r['url'] ?? '' ) . ' → ' . (string) ( $r['location'] ?? '' ), (string) ( $r['status_code'] ?? '' ) ), $items );
 	}
 
 	public static function generate_checks( array $results ): array {
@@ -187,8 +253,9 @@ class BrokenLinksCheck {
 			'id'             => 'links_broken_check',
 			'severity'       => 'error',
 			'category'       => 'links',
-			'message'        => ( 1 === (int) $stats['broken'] ? "Se encontró 1 enlace roto (1 de {$total} revisados): " : "Se encontraron {$stats['broken']} enlaces rotos ({$stats['broken']} de {$total} revisados): " ) . self::describe( $broken ),
-			'recommendation' => 'Los enlaces rotos perjudican la experiencia de usuario y el rastreo SEO. Revisa y corrige o elimina los enlaces que devuelven errores 404, 410 o 500.',
+			'message'        => ( 1 === (int) $stats['broken'] ? sprintf( __( '1 broken link was found (1 of %s checked): ', 'baloa-structure-auditor-seo' ), $total ) : sprintf( __( '%1$s broken links were found (%2$s of %3$s checked): ', 'baloa-structure-auditor-seo' ), $stats['broken'], $stats['broken'], $total ) ) . self::describe( $broken ),
+			'recommendation' => __( 'Broken links hurt the user experience and SEO crawling. Review and fix or remove the links that return 404, 410 or 500 errors.', 'baloa-structure-auditor-seo' ),
+			'evidence'       => Evidence::rows( self::link_rows( $broken ) ),
 			'context'        => [
 				'broken_count' => $stats['broken'],
 				'total'        => $total,
@@ -218,14 +285,15 @@ class BrokenLinksCheck {
 				'id'             => 'links_redirect_check',
 				'severity'       => 'info',
 				'category'       => 'links',
-				'message'        => "{$stats['redirect']} enlace(s) redirigen, pero son normales en acortadores y enlaces de WhatsApp/Maps: " . self::describe( $redirects ),
-				'recommendation' => 'No hace falta cambiarlos: el servicio redirige a su destino por diseño.',
+				'evidence'       => Evidence::rows( self::redirect_rows( $redirects ) ),
+				'message'        => sprintf( __( '%s link(s) redirect, but that is normal for URL shorteners and WhatsApp/Maps links: ', 'baloa-structure-auditor-seo' ), $stats['redirect'] ) . self::describe( $redirects ),
+				'recommendation' => __( 'There is no need to change them: the service redirects to its destination by design.', 'baloa-structure-auditor-seo' ),
 				'context'        => $context,
 			];
 			return;
 		}
 
-		$pairs = array_map( fn( $r ) => ( $r['url'] ?? '' ) . ' → ' . ( '' !== (string) ( $r['location'] ?? '' ) ? $r['location'] : 'destino no indicado' ), array_slice( $avoidable, 0, 3 ) );
+		$pairs = array_map( fn( $r ) => ( $r['url'] ?? '' ) . ' → ' . ( '' !== (string) ( $r['location'] ?? '' ) ? $r['location'] : __( 'destination not given', 'baloa-structure-auditor-seo' ) ), array_slice( $avoidable, 0, 3 ) );
 		$rest  = count( $avoidable ) - count( $pairs );
 		$context['items']   = $avoidable;
 		$context['samples'] = $avoidable;
@@ -233,8 +301,9 @@ class BrokenLinksCheck {
 			'id'             => 'links_redirect_check',
 			'severity'       => 'warning',
 			'category'       => 'links',
-			'message'        => sprintf( '%d enlace(s) pasan por una redirección evitable: %s%s. Actualiza el enlace a la URL final.', count( $avoidable ), implode( ', ', $pairs ), $rest > 0 ? " y {$rest} más" : '' ),
-			'recommendation' => 'Las redirecciones innecesarias ralentizan la carga y diluyen la autoridad: actualiza el enlace a la URL final.',
+			'evidence'       => Evidence::rows( self::redirect_rows( $avoidable ) ),
+			'message'        => sprintf( __( '%d link(s) go through an avoidable redirect: %s%s. Update the link to the final URL.', 'baloa-structure-auditor-seo' ), count( $avoidable ), implode( ', ', $pairs ), $rest > 0 ? sprintf( __( ' and %s more', 'baloa-structure-auditor-seo' ), $rest ) : '' ),
+			'recommendation' => __( 'Unnecessary redirects slow down loading and dilute authority: update the link to the final URL.', 'baloa-structure-auditor-seo' ),
 			'context'        => $context,
 		];
 	}
@@ -248,8 +317,9 @@ class BrokenLinksCheck {
 			'id'             => 'links_timeout_check',
 			'severity'       => 'warning',
 			'category'       => 'links',
-			'message'        => "Se encontraron {$stats['timeout']} enlaces con timeout ({$stats['timeout']}/{$total}): " . self::describe( $timeouts ),
-			'recommendation' => 'Los enlaces que no responden pueden indicar servidores lentos o caídos. Revisa estos enlaces periódicamente.',
+			'message'        => sprintf( __( '%1$s links timed out (%2$s/%3$s): ', 'baloa-structure-auditor-seo' ), $stats['timeout'], $stats['timeout'], $total ) . self::describe( $timeouts ),
+			'recommendation' => __( 'Links that do not respond may indicate slow or down servers. Check these links regularly.', 'baloa-structure-auditor-seo' ),
+			'evidence'       => Evidence::rows( self::link_rows( $timeouts ) ),
 			'context'        => [
 				'timeout_count' => $stats['timeout'],
 				'total'         => $total,
@@ -268,8 +338,9 @@ class BrokenLinksCheck {
 			'id'             => 'links_unverifiable_check',
 			'severity'       => 'info',
 			'category'       => 'links',
-			'message'        => "{$stats['unverifiable']} enlace(s) no se pudieron verificar porque el sitio rechaza las comprobaciones automáticas: " . self::describe( $items ),
-			'recommendation' => 'No es un error de tu página. Ábrelos en el navegador si quieres confirmar que siguen funcionando.',
+			'message'        => sprintf( __( '%s link(s) could not be verified because the site rejects automated checks: ', 'baloa-structure-auditor-seo' ), $stats['unverifiable'] ) . self::describe( $items ),
+			'recommendation' => __( 'It is not an error on your page. Open them in your browser if you want to confirm they still work.', 'baloa-structure-auditor-seo' ),
+			'evidence'       => Evidence::rows( self::link_rows( $items ) ),
 			'context'        => [ 'count' => $stats['unverifiable'], 'total' => $total, 'items' => $items, 'samples' => $items ],
 		];
 	}
@@ -283,7 +354,7 @@ class BrokenLinksCheck {
 				'id'       => 'links_broken_check',
 				'severity' => 'pass',
 				'category' => 'links',
-				'message'  => "Ningún enlace roto: {$working} de {$total} responden correctamente" . ( $stats['unverifiable'] > 0 ? " y {$stats['unverifiable']} no se pudieron verificar" : '' ) . '.',
+				'message'  => sprintf( __( 'No broken links: %1$s of %2$s respond correctly', 'baloa-structure-auditor-seo' ), $working, $total ) . ( $stats['unverifiable'] > 0 ? sprintf( __( ' and %s could not be verified', 'baloa-structure-auditor-seo' ), $stats['unverifiable'] ) : '' ) . '.',
 				'context'  => [ 'ok_count' => $stats['ok'], 'redirect_count' => $stats['redirect'], 'unverifiable_count' => $stats['unverifiable'], 'total' => $total ],
 			];
 		}

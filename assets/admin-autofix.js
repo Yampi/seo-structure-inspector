@@ -417,10 +417,11 @@ if (typeof window.BALOA_Admin !== 'undefined') {
     `;
 
     // Action button determination
+    const hasFields = Array.isArray(info.fields) && info.fields.length > 0;
+    const hasAutogen = info.supports_autogen === true && hasFields;
     let primaryBtnText = isExpert ? '🧠 Aplicar Fix Experto' : 'Aplicar solución';
-    let hasAutogen = info.supports_autogen === true;
-    if (hasAutogen) {
-      primaryBtnText = isExpert ? '🧠 Generar y aplicar Fix Experto' : 'Aplicar solución recomendada';
+    if (info.supports_autogen === true && !hasFields) {
+      primaryBtnText = isExpert ? '🧠 Aplicar Fix Experto' : 'Aplicar solución automática';
     }
 
     let checkUrlLabel = checkUrl;
@@ -578,107 +579,119 @@ if (typeof window.BALOA_Admin !== 'undefined') {
   // ── BUILD BEFORE & AFTER COMPARISON PREVIEW ──
   admin.buildBeforeAfterPreview = function (check, info) {
     const id = check.id;
-    let beforeVal = 'Sin configurar o incompleto';
-    let afterVal = 'Optimizado automáticamente según los estándares SEO';
+    let beforeVal = (info && info.current_value) ? String(info.current_value) : 'Sin configurar o incompleto';
+    let afterVal = (info && info.suggested_value)
+      ? (typeof info.suggested_value === 'string' ? info.suggested_value : JSON.stringify(info.suggested_value))
+      : 'Optimizado automáticamente según los estándares SEO';
     let beforeMetric = '';
     let afterMetric = '';
+    const hasRealPreview = Boolean(info && (info.current_value || info.suggested_value));
 
-    if (id === 'meta_title') {
-      beforeVal = document.title ? document.title.substring(0, 45) : 'Título corto actual';
-      beforeMetric = `${beforeVal.length} caracteres (Demasiado corto)`;
-      afterVal = `${beforeVal}: Guía Práctica y Estructura SEO`;
-      afterMetric = `${afterVal.length} caracteres (Óptimo: 50–60)`;
-    } else if (id === 'missing_meta_desc' || id === 'meta_description') {
-      beforeVal = 'No se encontró etiqueta meta description en el encabezado <head>.';
-      beforeMetric = '0 caracteres';
-      afterVal = 'Aprende a estructurar tu contenido, optimizar meta tags y mejorar la visibilidad en motores de búsqueda y asistentes de IA con Baloa SEO.';
-      afterMetric = `${afterVal.length} caracteres (Óptimo: 120–160)`;
-    } else if (id === 'meta_canonical') {
-      beforeVal = 'Etiqueta rel="canonical" ausente o no apunta a la URL original.';
-      afterVal = admin.resolutionState.url || 'https://tusitio.com/pagina-actual/';
-    } else if (id === 'meta_robots') {
-      beforeVal = 'Directiva robots ausente o restrictiva.';
-      afterVal = 'index, follow, max-image-preview:large';
-    } else if (id.includes('og_') || id.includes('twitter')) {
-      beforeVal = 'Metadatos de Open Graph / Twitter Card ausentes o incompletos.';
-      afterVal = 'Tarjetas sociales completas con título, descripción e imagen optimizada.';
-    } else if (id === 'llms_txt_present') {
-      beforeVal = 'Archivo /llms.txt no disponible o con un texto fijo que no se actualiza.';
-      afterVal = '/llms.txt generado en cada visita con tus páginas publicadas, siempre al día.';
-    } else if (id === 'images_missing_alt' || id === 'images_empty_alt') {
-      beforeVal = 'Imágenes con atributo alt vacío o ausente.';
-      afterVal = 'Atributos alt rellenados dinámicamente usando el título del artículo.';
-    } else if (id === 'single_h1') {
-      beforeVal = 'Múltiples etiquetas <h1> en el documento (confunden la jerarquía del motor de búsqueda).';
-      afterVal = 'Se conserva el primer <h1> principal; los <h1> secundarios se transforman automáticamente en <h2>.';
-    } else if (id === 'has_main') {
-      beforeVal = 'Etiqueta semántica <main> ausente en el contenido de la página.';
-      afterVal = 'El contenido principal se envuelve de forma no destructiva en una etiqueta <main role="main">.';
-    } else if (id === 'has_footer') {
-      beforeVal = 'Etiqueta semántica <footer> ausente en el documento.';
-      afterVal = 'Se inyecta una etiqueta semántica <footer> con metadatos del sitio al pie del contenido.';
-    } else if (id === 'semantic_tags') {
-      beforeVal = 'Estructura sin etiquetas semánticas HTML5 (<article>, <section>).';
-      afterVal = 'El contenido se envuelve en una etiqueta semántica <article> con atributos de accesibilidad.';
-    } else if (id === 'has_paragraphs') {
-      beforeVal = 'Texto plano sin envolver en etiquetas semánticas de párrafo <p>.';
-      afterVal = 'El contenido se formatea automáticamente en párrafos legibles mediante wpautop.';
-    } else if (id === 'robots_txt_present') {
-      beforeVal = 'Archivo robots.txt virtual ausente o inaccesible.';
-      afterVal = 'Directivas estándar generadas con declaración de Sitemap y reglas de rastreo optimizadas.';
-    } else if (id === 'sitemap_present') {
-      beforeVal = 'Sin sitemap XML accesible para buscadores ni agentes de IA.';
-      afterVal = 'Sitemap nativo de WordPress activo en /wp-sitemap.xml, actualizado solo con tus páginas.';
-    } else if (id === 'robots_sitemap_directive') {
-      beforeVal = 'robots.txt no indica dónde está el sitemap.';
-      afterVal = 'Línea «Sitemap:» añadida a robots.txt con la dirección real de tu sitemap.';
-    } else if (id === 'ai_crawlers_wildcard_blocked' || id.includes('crawler_blocked')) {
-      beforeVal = 'Directivas robots.txt bloquean a rastreadores de IA mediante reglas restrictivas.';
-      afterVal = 'Reglas permisivas explícitas añadidas para GPTBot, ClaudeBot, PerplexityBot y Applebot.';
-    } else if (id === 'schema_json_ld_valid' || id === 'schema_json_ld_present') {
-      beforeVal = 'Marcado estructurado JSON-LD ausente o inválido.';
-      afterVal = 'Esquema Schema.org estructurado (WebPage/Article) validado e inyectado en <head>.';
-    } else if (id === 'aeo_faq_schema') {
-      beforeVal = 'Contenido de preguntas y respuestas sin marcado FAQPage estructurado.';
-      afterVal = 'Preguntas y respuestas extraídas y formateadas en JSON-LD @type FAQPage.';
-    } else if (id === 'aeo_speakable_schema') {
-      beforeVal = 'Contenido sin marcado SpeakableSpecification para asistentes de voz.';
-      afterVal = 'Propiedad speakable inyectada en JSON-LD apuntando a selectores legibles por voz.';
-    } else if (id === 'geo_local_schema' || id.includes('geo_meta')) {
-      beforeVal = 'Metadatos o coordenadas de posicionamiento geolocalizado ausentes.';
-      afterVal = id === 'geo_meta_position'
-        ? 'Etiqueta meta geo.position inyectada en <head> con coordenadas precisas para mapas e IAs.'
-        : (id === 'geo_meta_region'
-            ? 'Etiqueta meta geo.region inyectada para delimitación regional/territorial.'
-            : 'Esquema LocalBusiness / GeoCoordinates inyectado con datos locales del sitio.');
-    } else if (id === 'eeat_author_bio' || id === 'eeat_author_schema') {
-      beforeVal = 'Caja de biografía y credenciales del autor ausente en la publicación.';
-      afterVal = 'Caja semántica de autor con foto, biografía y metadatos E-E-A-T al pie del contenido.';
-    } else if (id === 'eeat_date_visible') {
-      beforeVal = 'Fecha de publicación o última actualización no visible para el lector.';
-      afterVal = 'Insignia visible de fecha con metadato time datetime inyectada al inicio del artículo.';
-    } else if (id === 'eeat_contact_linked' || id === 'eeat_privacy_linked') {
-      beforeVal = 'Enlaces de contacto o política de privacidad ausentes en el documento.';
-      afterVal = 'Enlaces de transparencia E-E-A-T inyectados al pie del contenido.';
-    } else if (id === 'images_missing_lazy_loading') {
-      beforeVal = 'Imágenes fuera de pantalla cargan inmediatamente sin lazy-loading.';
-      afterVal = 'Atributos loading="lazy" y decoding="async" inyectados automáticamente.';
-    } else if (id === 'image_cls_prevention') {
-      beforeVal = 'Imágenes sin atributos explícitos width y height (provocan saltos de diseño CLS).';
-      afterVal = 'Dimensiones width y height calculadas y estilo aspect-ratio inyectado dinámicamente.';
-    } else if (id === 'links_external_security') {
-      beforeVal = 'Enlaces externos sin rel="noopener" ni "noreferrer".';
-      afterVal = 'Atributos de seguridad rel="noopener noreferrer" añadidos de forma segura.';
-    } else if (id === 'kw_in_alt') {
-      beforeVal = 'Imágenes sin palabra clave en el atributo alt.';
-      afterVal = 'Palabra clave objetivo incorporada en el texto descriptivo alt de la imagen principal.';
-    } else if (id === 'kw_in_meta_description') {
-      beforeVal = 'La meta descripción no contiene la palabra clave objetivo.';
-      afterVal = 'Palabra clave integrada de forma natural en la meta descripción.';
-    } else if (info && info.suggested_value) {
-      beforeVal = info.current_value || 'Sin configurar';
-      afterVal = typeof info.suggested_value === 'string' ? info.suggested_value : JSON.stringify(info.suggested_value);
+    if (!hasRealPreview) {
+      if (id === 'meta_title') {
+        beforeVal = 'Título actual de la página fuera de rango (30–60 caracteres).';
+        afterVal = 'Nuevo <title> personalizado inyectado en <head>.';
+      } else if (id === 'missing_meta_desc' || id === 'meta_description') {
+        beforeVal = 'No se encontró etiqueta meta description en el encabezado <head>.';
+        afterVal = 'Meta descripción generada desde el contenido real de la página (120–155 caracteres).';
+      } else if (id === 'meta_canonical') {
+        beforeVal = 'Etiqueta rel="canonical" ausente o no apunta a la URL original.';
+        afterVal = admin.resolutionState.url || 'URL canónica oficial de esta página';
+      } else if (id === 'meta_robots') {
+        beforeVal = 'Directiva robots ausente o restrictiva.';
+        afterVal = 'index, follow';
+      } else if (id.includes('og_') || id.includes('twitter')) {
+        beforeVal = 'Metadatos de Open Graph / Twitter Card ausentes o incompletos.';
+        afterVal = 'Tarjetas sociales completas con título, descripción e imagen de la página.';
+      } else if (id === 'llms_txt_present') {
+        beforeVal = 'Archivo /llms.txt no disponible o con un texto fijo que no se actualiza.';
+        afterVal = '/llms.txt generado dinámicamente en cada visita con tus páginas publicadas.';
+      } else if (id === 'images_missing_alt' || id === 'images_empty_alt') {
+        beforeVal = 'Imágenes con atributo alt vacío o ausente.';
+        afterVal = 'Atributos alt completados desde el nombre limpio del archivo o título del post (reversible en Biblioteca de Medios).';
+      } else if (id === 'single_h1') {
+        beforeVal = 'Múltiples etiquetas <h1> en el documento (confunden la jerarquía).';
+        afterVal = 'Se conserva el primer <h1> principal; los <h1> secundarios del contenido pasan a <h2>.';
+      } else if (id === 'has_main') {
+        beforeVal = 'Etiqueta semántica <main> ausente en el contenido de la página.';
+        afterVal = 'El contenido principal se envuelve de forma no destructiva en <main role="main">.';
+      } else if (id === 'has_footer') {
+        beforeVal = 'Etiqueta semántica <footer> ausente en el documento.';
+        afterVal = 'Se inyecta una etiqueta semántica <footer> con los datos del sitio al pie.';
+      } else if (id === 'semantic_tags') {
+        beforeVal = 'Estructura sin etiquetas semánticas HTML5 (<article>, <section>).';
+        afterVal = 'El contenido se envuelve en una etiqueta semántica <article>.';
+      } else if (id === 'has_paragraphs') {
+        beforeVal = 'Texto plano sin envolver en etiquetas semánticas de párrafo <p>.';
+        afterVal = 'El contenido se formatea automáticamente en párrafos legibles mediante wpautop.';
+      } else if (id === 'robots_txt_present') {
+        beforeVal = 'Archivo robots.txt virtual ausente o inaccesible.';
+        afterVal = 'Directivas estándar generadas con declaración de Sitemap.';
+      } else if (id === 'sitemap_present') {
+        beforeVal = 'Sin sitemap XML accesible para buscadores.';
+        afterVal = 'Sitemap nativo de WordPress activo en /wp-sitemap.xml.';
+      } else if (id === 'robots_sitemap_directive') {
+        beforeVal = 'robots.txt no indica dónde está el sitemap.';
+        afterVal = 'Línea «Sitemap:» añadida a robots.txt con la dirección real de tu sitemap.';
+      } else if (id === 'ai_crawlers_wildcard_blocked' || id.includes('crawler_blocked')) {
+        beforeVal = 'Directivas robots.txt bloquean a rastreadores de IA mediante reglas restrictivas.';
+        afterVal = 'Reglas Allow explícitas añadidas en robots.txt virtual.';
+      } else if (id === 'schema_json_ld_valid' || id === 'schema_json_ld_present' || id === 'schema_present') {
+        beforeVal = 'Marcado estructurado JSON-LD ausente o inválido.';
+        afterVal = 'Esquema Schema.org JSON-LD validado e inyectado en <head>.';
+      } else if (id === 'aeo_faq_schema') {
+        beforeVal = 'Contenido de preguntas y respuestas sin marcado estructurado.';
+        afterVal = 'Preguntas y respuestas extraídas y formateadas en JSON-LD.';
+      } else if (id === 'aeo_speakable_schema') {
+        beforeVal = 'Contenido sin marcado SpeakableSpecification.';
+        afterVal = 'Propiedad speakable inyectada en JSON-LD.';
+      } else if (id === 'geo_local_schema' || id.includes('geo_meta')) {
+        beforeVal = 'Metadatos o esquema local ausentes.';
+        afterVal = id === 'geo_meta_position'
+          ? 'Etiqueta <meta name="geo.position"> inyectada en <head>.'
+          : (id === 'geo_meta_region'
+              ? 'Etiqueta <meta name="geo.region"> inyectada en <head>.'
+              : 'Esquema LocalBusiness inyectado con los datos locales indicados.');
+      } else if (id === 'eeat_author_bio' || id === 'eeat_author_schema') {
+        beforeVal = 'Caja de biografía y credenciales del autor ausente en la publicación.';
+        afterVal = 'Caja semántica de autor con foto y biografía al pie del contenido.';
+      } else if (id === 'eeat_date_visible') {
+        beforeVal = 'Fecha de publicación o actualización no visible para el lector.';
+        afterVal = 'Insignia visible de fecha con <time datetime> inyectada al inicio del artículo.';
+      } else if (id === 'eeat_contact_linked' || id === 'eeat_privacy_linked') {
+        beforeVal = 'Enlaces de contacto o política de privacidad ausentes en el documento.';
+        afterVal = 'Enlaces de transparencia inyectados al pie del contenido.';
+      } else if (id === 'images_missing_lazy_loading') {
+        beforeVal = 'Imágenes fuera de pantalla cargan sin lazy-loading.';
+        afterVal = 'Atributo loading="lazy" añadido a las imágenes secundarias (la primera imagen queda prioritaria).';
+      } else if (id === 'image_cls_prevention') {
+        beforeVal = 'Imágenes sin atributos explícitos width y height (provocan saltos de diseño CLS).';
+        afterVal = 'Dimensiones width y height y regla CSS aspect-ratio inyectadas dinámicamente.';
+      } else if (id === 'links_external_security') {
+        beforeVal = 'Enlaces externos sin rel="noopener noreferrer".';
+        afterVal = 'Atributo rel="noopener noreferrer" añadido a los enlaces externos.';
+      } else if (id === 'kw_in_alt') {
+        beforeVal = 'Imágenes sin palabra clave en el atributo alt.';
+        afterVal = 'Palabra clave objetivo incorporada en el texto alt.';
+      } else if (id === 'kw_in_meta_description') {
+        beforeVal = 'La meta descripción no contiene la palabra clave objetivo.';
+        afterVal = 'Palabra clave integrada en la meta descripción.';
+      }
     }
+
+    if (id === 'meta_title' && afterVal) {
+      beforeMetric = `${beforeVal.length} car.`;
+      afterMetric = `${afterVal.length} car. (Óptimo: 30–60)`;
+    } else if ((id === 'meta_description' || id === 'missing_meta_desc') && afterVal) {
+      afterMetric = `${afterVal.length} car. (Óptimo: 120–155)`;
+    }
+
+    const surfaceNote = (info && (info.target_surface || info.rollback_summary))
+      ? `<div style="margin-top:8px;font-size:11px;color:var(--text-muted);display:flex;flex-wrap:wrap;gap:10px;">
+          ${info.target_surface ? `<span><strong>Dónde se aplica:</strong> ${admin.escHtml(info.target_surface)}</span>` : ''}
+          ${info.rollback_summary ? `<span><strong>Reversión:</strong> ${admin.escHtml(info.rollback_summary)}</span>` : ''}
+        </div>`
+      : '';
 
     return `
       <div class="baloa-fix-before-after">
@@ -698,6 +711,7 @@ if (typeof window.BALOA_Admin !== 'undefined') {
           <div class="baloa-fix-diff-content">${admin.escHtml(afterVal)}</div>
         </div>
       </div>
+      ${surfaceNote}
     `;
   };
 
@@ -751,23 +765,9 @@ if (typeof window.BALOA_Admin !== 'undefined') {
       admin.resolutionState.isExecuting = false;
 
       if (res && res.success) {
-        // Transition to Step 4 (Verificar)
         admin.updateStepperUI(4);
-        if (bodyEl) {
-          bodyEl.innerHTML = `
-            <div class="baloa-fix-state-box">
-              <div class="baloa-fix-spinner" style="border-top-color:var(--green);"></div>
-              <h3 class="baloa-fix-state-title">Verificando cambios...</h3>
-              <p class="baloa-fix-state-desc">Comprobando que la optimización se haya aplicado correctamente en la página.</p>
-            </div>
-          `;
-        }
-
-        // Brief delay to convey genuine verification before success screen
-        setTimeout(() => {
-          admin.handleSuccessfulAutoFix(checkId, res.data ? res.data.report_update : null);
-          admin.renderSuccessScreen(checkId, res.data ? res.data.message : 'Problema solucionado');
-        }, 500);
+        admin.handleSuccessfulAutoFix(checkId, res.data ? res.data.report_update : null);
+        admin.renderSuccessScreen(checkId, res.data ? res.data.message : 'Cambio guardado. Puedes deshacerlo en cualquier momento desde Reversión.');
       } else {
         const msg = (res && res.data && res.data.message) ? res.data.message : 'No se pudo completar la operación.';
         admin.renderResolutionErrorView({
@@ -1442,14 +1442,34 @@ if (typeof window.BALOA_Admin !== 'undefined') {
     // 4. Apply solution button
     if (e.target.closest('#baloa-btn-apply-fix')) {
       e.preventDefault();
-      admin.executeResolution(false);
+      const inputs = document.querySelectorAll('.baloa-dyn-input');
+      const info = admin.resolutionState.autofixInfo || {};
+      const allEmpty = inputs.length > 0 && Array.from(inputs).every(el => !el.value.trim());
+      // If no inputs exist (or user left inputs empty on an autogen-capable fix), run autogen; otherwise apply user values.
+      admin.executeResolution((inputs.length === 0 || allEmpty) && info.supports_autogen === true);
       return;
     }
 
-    // 5. Generate with AI / Autogen button
+    // 5. Generate proposal button: populate editable fields for review instead of silently committing
     if (e.target.closest('#baloa-btn-generate-fix')) {
       e.preventDefault();
-      admin.executeResolution(true);
+      const info = admin.resolutionState.autofixInfo || {};
+      const inputs = document.querySelectorAll('.baloa-dyn-input');
+      if (inputs.length > 0 && info.suggested_value) {
+        const firstInput = inputs[0];
+        firstInput.value = typeof info.suggested_value === 'string'
+          ? info.suggested_value
+          : JSON.stringify(info.suggested_value, null, 2);
+        firstInput.dispatchEvent(new Event('input', { bubbles: true }));
+        firstInput.focus();
+      } else {
+        const riskBox = document.querySelector('#baloa-af-accept-risk');
+        if (riskBox && !riskBox.checked) {
+          riskBox.focus();
+          return;
+        }
+        admin.executeResolution(true);
+      }
       return;
     }
 

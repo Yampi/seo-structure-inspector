@@ -99,7 +99,7 @@ if ( ! defined( 'ABSPATH' ) ) {
                     <span class="bsa-hero__badge"><?php echo esc_html__( 'ARQUITECTURA DE ENLACES', 'baloa-structure-auditor-seo' ); ?></span>
                     <h1 class="bsa-hero__title"><?php echo esc_html__( 'Enlaces Internos y Redirecciones', 'baloa-structure-auditor-seo' ); ?></h1>
                     <p class="bsa-hero__description" x-text="heroSummaryText">
-                        <?php echo esc_html__( 'Distribución de link equity, detección de enlaces rotos (404), atributos nofollow y enlaces salientes.', 'baloa-structure-auditor-seo' ); ?>
+                        <?php echo esc_html__( 'Enlaces internos y externos, detección de enlaces rotos (404), atributos nofollow y enlaces salientes.', 'baloa-structure-auditor-seo' ); ?>
                     </p>
                     
                     <div class="bsa-hero__score">
@@ -338,19 +338,19 @@ if ( ! defined( 'ABSPATH' ) ) {
                         <h2 class="baloa-links-section-title"><?php echo esc_html__( 'Oportunidades de optimización', 'baloa-structure-auditor-seo' ); ?></h2>
                         <span class="baloa-pro-pill">PRO</span>
                     </div>
-                    <p class="baloa-links-section-desc"><?php echo esc_html__( 'Métricas avanzadas de Link Equity y análisis de sobre-optimización de textos ancla.', 'baloa-structure-auditor-seo' ); ?></p>
+                    <p class="baloa-links-section-desc"><?php echo esc_html__( 'Proporción de enlaces seguidos (dofollow) y textos ancla repetidos.', 'baloa-structure-auditor-seo' ); ?></p>
                 </div>
 
                 <div class="baloa-links-pro-grid">
                     <!-- 1. Link Equity Balance -->
                     <div class="baloa-links-pro-card">
                         <div class="baloa-links-pro-card-top">
-                            <span class="baloa-links-pro-label"><?php echo esc_html__( 'Balance de Link Equity (Dofollow)', 'baloa-structure-auditor-seo' ); ?></span>
+                            <span class="baloa-links-pro-label"><?php echo esc_html__( 'Enlaces seguidos (dofollow)', 'baloa-structure-auditor-seo' ); ?></span>
                             <span class="baloa-link-pill" x-text="proDetails.internalDofollow + ' Int. / ' + proDetails.externalDofollow + ' Ext.'"></span>
                         </div>
                         <div class="baloa-links-dist-top" style="margin-top: 4px;">
-                            <span style="font-size: 12px; color: var(--text-muted);"><?php echo esc_html__( 'Flujo de autoridad transmitida:', 'baloa-structure-auditor-seo' ); ?></span>
-                            <strong style="font-size: 14px; color: var(--text-primary);" x-text="proDetails.internalDofollow >= proDetails.externalDofollow ? '<?php echo esc_js( __( 'Saludable', 'baloa-structure-auditor-seo' ) ); ?>' : '<?php echo esc_js( __( 'Fuga de autoridad', 'baloa-structure-auditor-seo' ) ); ?>'"></strong>
+                            <span style="font-size: 12px; color: var(--text-muted);"><?php echo esc_html__( 'Proporción:', 'baloa-structure-auditor-seo' ); ?></span>
+                            <strong style="font-size: 14px; color: var(--text-primary);" x-text="proDetails.internalDofollow >= proDetails.externalDofollow ? '<?php echo esc_js( __( 'Más internos que externos', 'baloa-structure-auditor-seo' ) ); ?>' : '<?php echo esc_js( __( 'Más externos que internos', 'baloa-structure-auditor-seo' ) ); ?>'"></strong>
                         </div>
                         <div class="baloa-links-bar-track">
                             <div class="baloa-links-bar-fill bar-internal" :style="'width: ' + (proDetails.totalEquity > 0 ? Math.round((proDetails.internalDofollow / proDetails.totalEquity) * 100) : 50) + '%'"></div>

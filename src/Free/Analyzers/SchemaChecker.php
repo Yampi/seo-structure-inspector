@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace BaloaStructureAuditorSEO\Free\Analyzers;
 
+use BaloaStructureAuditorSEO\Core\Evidence;
 use BaloaStructureAuditorSEO\Core\ScoringEngine;
 use BaloaStructureAuditorSEO\Core\CheckPresenter;
 use BaloaStructureAuditorSEO\Core\BaseAnalyzer;
@@ -57,7 +58,7 @@ class SchemaChecker extends BaseAnalyzer {
                 'id'             => 'schema_present',
                 'severity'       => 'error',
                 'category'       => 'seo',
-                'context'        => [ 'has_schema' => false ],
+                'context'        => [ 'has_schema' => false ], 'evidence' => Evidence::missing( __( 'JSON-LD structured data or microdata', 'baloa-structure-auditor-seo' ) ),
             ];
         } else {
             $checks[] = [
@@ -76,6 +77,7 @@ class SchemaChecker extends BaseAnalyzer {
 
             if ( ! $data ) {
                 $checks[] = [
+                    'evidence'       => Evidence::json( $raw, __( 'invalid JSON', 'baloa-structure-auditor-seo' ) ),
                     'id'             => 'schema_json_ld_valid',
                     'severity'       => 'error',
                     'category'       => 'seo',
@@ -114,6 +116,7 @@ class SchemaChecker extends BaseAnalyzer {
                     // Varias entidades del mismo tipo sin el mismo dato (dos Person sin url): un solo aviso que las nombra.
                     if ( isset( $field_checks[ $id ] ) ) {
                         $field_checks[ $id ]['context']['names'][] = $label;
+                        $field_checks[ $id ]['entries'][]          = $entry;
                         continue;
                     }
                     $field_checks[ $id ] = [
@@ -121,6 +124,7 @@ class SchemaChecker extends BaseAnalyzer {
                         'severity'       => 'warning',
                         'category'       => 'seo',
                         'context'        => [ 'type' => $type_display, 'field' => $field, 'entity' => $type_display, 'names' => [ $label ] ],
+                        'entries'        => [ $entry ],
                     ];
                 }
             } else {
@@ -194,8 +198,12 @@ class SchemaChecker extends BaseAnalyzer {
             $ctx   = $field_check['context'];
             $names = array_values( array_unique( $ctx['names'] ) );
             $field_check['message'] = count( $names ) > 1
-                ? sprintf( 'Las entidades Schema "%s" (%s) no incluyen la propiedad recomendada "%s"', $ctx['type'], implode( ', ', $names ), $ctx['field'] )
-                : sprintf( 'La entidad Schema "%s"%s no incluye la propiedad recomendada "%s"', $ctx['type'], $names[0] !== $ctx['type'] ? ' (' . $names[0] . ')' : '', $ctx['field'] );
+                ? sprintf( __( 'The Schema entities "%s" (%s) do not include the recommended property "%s"', 'baloa-structure-auditor-seo' ), $ctx['type'], implode( ', ', $names ), $ctx['field'] )
+                : sprintf( __( 'The Schema entity "%s"%s does not include the recommended property "%s"', 'baloa-structure-auditor-seo' ), $ctx['type'], $names[0] !== $ctx['type'] ? ' (' . $names[0] . ')' : '', $ctx['field'] );
+            $json = array_map( static fn( array $entry ): string => (string) wp_json_encode( $entry, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ), $field_check['entries'] );
+            /* translators: %s: propiedad de Schema que falta */
+            $field_check['evidence'] = Evidence::json( implode( "\n\n", $json ), sprintf( __( '%s missing', 'baloa-structure-auditor-seo' ), $ctx['field'] ) );
+            unset( $field_check['entries'] );
             $checks[] = $field_check;
         }
     }
@@ -236,12 +244,12 @@ class SchemaChecker extends BaseAnalyzer {
         $baloa  = false;
         foreach ( $groups as $key => $indexes ) {
             $first  = $entries[ $indexes[0] ];
-            $name   = is_string( $first['name'] ?? null ) ? ' «' . $first['name'] . '»' : '';
+            $name   = is_string( $first['name'] ?? null ) ? ' ' . sprintf( /* translators: %s: texto citado de la página */ __( '"%s"', 'baloa-structure-auditor-seo' ), $first['name'] ) : '';
             $mine   = '_baloa_local_schema' === ( $sources[ $indexes[0] ] ?? '' );
             $baloa  = $baloa || $mine;
-            $labels[] = implode( '/', \BaloaStructureAuditorSEO\Services\JsonLdExtractor::types( $first['@type'] ?? '' ) ) . $name . ( $mine ? ' (de Baloa)' : '' );
+            $labels[] = implode( '/', \BaloaStructureAuditorSEO\Services\JsonLdExtractor::types( $first['@type'] ?? '' ) ) . $name . ( $mine ? __( ' (from Baloa)', 'baloa-structure-auditor-seo' ) : '' );
         }
-        return [ 'text' => sprintf( '%d fichas de negocio (%s)', count( $groups ), implode( ', ', $labels ) ), 'baloa' => $baloa ];
+        return [ 'text' => sprintf( __( '%d business profiles (%s)', 'baloa-structure-auditor-seo' ), count( $groups ), implode( ', ', $labels ) ), 'baloa' => $baloa ];
     }
 
     private static function check_duplicate_entities( array $entries, array &$checks, array $sources = [] ): array {
@@ -268,7 +276,7 @@ class SchemaChecker extends BaseAnalyzer {
             $keeper = null;
             foreach ( $groups as $key => $indexes ) {
                 $has_id   = ! str_starts_with( (string) $key, '#' );
-                $labels[] = $has_id ? (string) $key : 'uno sin @id';
+                $labels[] = $has_id ? (string) $key : __( 'one without @id', 'baloa-structure-auditor-seo' );
                 if ( $has_id && null === $keeper ) {
                     $keeper = $indexes[0];
                 }
@@ -279,7 +287,7 @@ class SchemaChecker extends BaseAnalyzer {
                     $skip[ $indexes[0] ] = true;
                 }
             }
-            $found[] = sprintf( '%d entidades %s (%s)', count( $groups ), $type, implode( ', ', $labels ) );
+            $found[] = sprintf( __( '%d %s entities (%s)', 'baloa-structure-auditor-seo' ), count( $groups ), $type, implode( ', ', $labels ) );
         }
 
         if ( [] !== $found ) {
@@ -287,12 +295,13 @@ class SchemaChecker extends BaseAnalyzer {
                 'id'             => 'schema_duplicate_entities',
                 'severity'       => 'warning',
                 'category'       => 'seo',
-                'message'        => 'La página declara la misma entidad varias veces: ' . implode( '; ', $found ) . '. Suele ocurrir cuando dos plugins imprimen su propio Schema.',
+                'message'        => __( 'The page declares the same entity several times: ', 'baloa-structure-auditor-seo' ) . implode( '; ', $found ) . __( '. It usually happens when two plugins print their own Schema.', 'baloa-structure-auditor-seo' ),
                 'recommendation' => ( null !== $business && $business['baloa']
-                        ? 'Tu tema u otro plugin ya publica la ficha de tu negocio: quita la de Baloa en Control de cambios (Schema LocalBusiness) y completa allí los datos que falten. '
+                        ? __( 'Your theme or another plugin already publishes your business profile: remove Baloa\'s in Change control (LocalBusiness Schema) and fill in the missing data there. ', 'baloa-structure-auditor-seo' )
                         : '' )
-                    . 'Deja una sola entidad por tipo: elimina el bloque sobrante o únelo a la principal usando el mismo @id para que se combinen en una sola.',
+                    . __( 'Keep one entity per type: remove the extra block or merge it into the main one using the same @id so they combine into one.', 'baloa-structure-auditor-seo' ),
                 'context'        => [ 'items' => $found ],
+                'evidence'       => Evidence::rows( array_map( static fn( string $item ): array => Evidence::text_row( $item ), $found ) ),
             ];
         }
         return $skip;
